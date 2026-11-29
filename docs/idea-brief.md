@@ -78,12 +78,14 @@ approved proposal before any write, the 10-accepted-note gate for direct mode, a
 
 ## 6. Risks
 
-1. **Ukrainian semantic retrieval may not meet expectations (weakest consequential assumption).**
-   QMD's default embedding model is described by its README as English-optimised. The README
-   recommends Qwen3-Embedding for multilingual corpora ("119 languages"), but Ukrainian is not
-   named and no retrieval quality is measured. The query-expansion model may also be
-   English-centric. If retrieval stays weak, the plugin's core value (§2) fails while QMD remains
-   a hard constraint. Reversible: models can be swapped and re-embedded (`qmd embed -f`).
+1. **Ukrainian semantic retrieval — retired by experiment (2026-11-29).** The concern was that
+   QMD's English-optimised default embedding model, and possibly the query-expansion model, would
+   miss Ukrainian paraphrases. On the owner's real vault (`software-reading-notes`, 69 notes),
+   `qmd query` put a relevant note in the top-3 for 24/24 queries with Qwen3-Embedding-0.6B and
+   22/24 with the default model, against an owner-set pass bar of ≥ 80 %
+   (`experiments/retrieval-uk/RESULTS.md`). Residual risk: the queries were written by Claude, not
+   the owner, and the vault is small and on one topic. Reversible: models can be swapped and
+   re-embedded (`qmd embed -f`).
 2. **Scope ahead of evidence.** v1 includes capture, inbox, review and vault-health commands, but
    the owner did not select those as current pains and has no vault yet. Some commands may be
    built for workflows that never become habits. Mitigation (proposed): roadmap ordering, so
@@ -94,7 +96,11 @@ approved proposal before any write, the 10-accepted-note gate for direct mode, a
    needs its own manifest and marketplace file. The MCP config may differ (`.mcp.json` vs
    portable `mcp.json` with a transport `type`). Serving one repo as both marketplace and plugin
    on Codex is unconfirmed.
-5. **Operational load on the owner.** Node 22+ or Bun, Homebrew SQLite on macOS, about 2 GB of
+5. **Silent model fallback.** QMD ignores a non-default model in a local `.qmd/index.yml` during
+   non-interactive runs and quietly falls back to embeddinggemma, unless `qmd trust` was run or
+   `QMD_TRUST_LOCAL_CONFIG=1` is set (observed in the experiment). The plugin's setup and refresh
+   must make the configured model actually apply, or search silently degrades.
+6. **Operational load on the owner.** Node 22+ or Bun, Homebrew SQLite on macOS, about 2 GB of
    default models (more or different with a multilingual model), and a local index — all
    maintained by the owner as sole operator.
 
@@ -114,6 +120,9 @@ confirm exact wording against the raw page before relying on it):
 | Surfaces: CLI (`search`, `vsearch`, `query`, `get`, `update`, `embed`, …) and `qmd mcp` (stdio/HTTP; tools `query`, `get`, `multi_get`, `status`, `metadata`) | source-verified | QMD README | MCP argument schemas unchecked |
 | Runtime: Node ≥22 or Bun ≥1.0, Homebrew SQLite on macOS, ~2 GB models in `~/.cache/qmd/models/` | source-verified | QMD README | RAM/latency on owner's Mac unknown |
 | No file watcher; refresh via `qmd update` + `qmd embed` | source-verified | QMD README | Whether `embed` is incremental unconfirmed |
+| Lexical search misses paraphrased Ukrainian/English queries | measured | `experiments/retrieval-uk/RESULTS.md` | BM25 0/39 across both test sets |
+| QMD retrieves related Ukrainian notes for paraphrased and English queries | measured | `experiments/retrieval-uk/RESULTS.md`, set B (owner vault, 69 notes, 24 queries) | `query` top-3: Qwen3-Embedding-0.6B 24/24, embeddinggemma 22/24; deterministic over 2 runs; queries written by Claude |
+| A non-default model in local `.qmd/index.yml` is ignored without trust | observed | experiment run, QMD 2.9.0 | Fallback to embeddinggemma, without an error |
 | Claude Code plugin: `.claude-plugin/plugin.json`, `skills/`, `.mcp.json`; a repo can be marketplace and plugin (`source: "./"`) | source-verified | https://code.claude.com/docs/en/plugins-reference ; https://code.claude.com/docs/en/plugins/marketplace-reference.md | — |
 | Codex plugin: portable root `plugin.json`, `skills/`, `mcp.json`; marketplace `.agents/plugins/marketplace.json`; accepts Claude-compatible manifests | source-verified | https://developers.openai.com/codex/plugins/build/ | Repo-root-as-plugin on Codex documented only for Git URL sources; earlier sources showed `.codex-plugin/plugin.json` as primary (format change) |
 
@@ -137,30 +146,30 @@ commands before their need is observed (§6 risk 2).
 **Rejected alternatives:**
 
 - Obsidian community plugin — not the owner's target hosts.
-- QMD with default models — the README states English optimisation, which defeats the stated pain.
+- QMD with the default embedding model — it passes the bar (22/24) despite the README's
+  "English-optimised" note, but Qwen3-Embedding-0.6B is better on the real vault (24/24, 18 vs 14
+  at rank 1). Kept as the fallback if Qwen3 proves impractical.
 - An English-language vault — conflicts with the owner's Ukrainian-first convention.
 - Going straight to roadmap with the experiment as its first feature — the owner preferred
   evidence first.
 
-**Outcome: needs-evidence**
+**Outcome: proceed** (was needs-evidence; retrieval experiment passed 2026-11-29)
 
-**Next action — retrieval experiment:**
+**Evidence — retrieval experiment** (`experiments/retrieval-uk/RESULTS.md`): the owner fixed the
+bar before the run (relevant note in the top-3 of `qmd query` for ≥ 80 % of queries). A synthetic
+set of 23 notes was misleading (Qwen3 11/15, default 14/15). The owner's real vault passed with
+both models, and Qwen3-Embedding-0.6B was best (24/24). Chosen search configuration:
+Qwen3-Embedding-0.6B plus QMD's default reranker and query expansion.
 
-1. Install QMD and configure a multilingual embedding model (Qwen3-Embedding suggested by the
-   README).
-2. Index a small test set of Ukrainian notes, with some English terms, that includes known
-   paraphrase pairs and cross-language pairs.
-3. Check whether `query` / `vsearch` return the known related note among the top results.
-
-The owner fixes the exact pass threshold before running it. Pass → `/sdd:roadmap`. Fail → revisit
-the model choice before any specification.
+**Next action:** `/sdd:roadmap`.
 
 ## 8. Open questions
 
 | Unknown | Consequence | Blocking? | Verification action | Owner |
 | --- | --- | --- | --- | --- |
-| Does QMD with a multilingual embedding model retrieve paraphrased and cross-language related Ukrainian notes well enough? | Core value of the plugin; failure forces a model or tool rethink | **Blocking** | Retrieval experiment in §7 with an owner-set pass threshold | neskor |
-| Is a Qwen3-Embedding GGUF loadable by QMD, and how does the query-expansion model behave on Cyrillic? | Determines which model configuration the experiment can use | Blocking (part of the experiment) | Try it during the experiment; read QMD issues/docs if it fails | neskor |
+| ~~Does QMD with a multilingual embedding model retrieve paraphrased and cross-language related Ukrainian notes well enough?~~ | — | **Resolved 2026-11-29**: yes, 24/24 with Qwen3 on the owner's vault (`experiments/retrieval-uk/RESULTS.md`) | — | neskor |
+| ~~Is a Qwen3-Embedding GGUF loadable by QMD, and how does the query-expansion model behave on Cyrillic?~~ | — | **Resolved 2026-11-29**: loads with trust; the hybrid `query` (with expansion + rerank) beats `vsearch` on the vault | — | neskor |
+| Does retrieval hold with the owner's own query phrasing and as the vault grows? | Confidence in the chosen model | Nonblocking | Re-run `experiments/retrieval-uk/run.sh` with owner-written queries, then periodically on the growing vault | neskor |
 | Can one repo serve both hosts (shared `skills/`, per-host manifests/MCP config; Codex repo-root-as-plugin)? | Repo layout and duplication | Nonblocking | `claude plugin validate` plus a real local Codex install during design | unassigned |
 | How is the QMD index kept fresh after note writes (skill-triggered `update`+`embed`, hook, schedule)? | Stale search results | Nonblocking | Decide in spec/design; check whether `qmd embed` is incremental | unassigned |
 | Which commands go into the first roadmap slice? | Delivery order and risk 2 | Nonblocking | `/sdd:roadmap` after the experiment passes | neskor |

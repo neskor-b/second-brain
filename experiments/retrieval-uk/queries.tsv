@@ -1,0 +1,16 @@
+id	kind	expected	query
+q01	uk-para	01-interval-repetition	як краще запам'ятовувати, якщо повертатися до теми не одразу, а через щораз довші паузи
+q02	en-cross	02-active-recall	testing yourself instead of rereading improves memory
+q03	uk-para	03-deep-work	чому кілька годин без відволікань над однією складною справою дають більше, ніж цілий день уривками
+q04	en-cross	04-atomic-notes	one idea per card in a slip-box
+q05	uk-para	05-procrastination-emotions	відкладаю завдання, бо боюся, що вийде погано
+q06	en-cross	06-sleep-consolidation	what happens to learning while we are asleep
+q07	uk-para	07-feynman	розкажи тему так, ніби пояснюєш дитині, і побачиш, чого не знаєш
+q08	en-cross	08-pareto	a small share of causes produces most of the effects
+q09	uk-para	09-habit-loop	певна ситуація запускає автоматичну дію, а приємне відчуття після неї її закріплює
+q10	en-cross	10-tech-debt	shortcuts in code that you pay for later
+q11	uk-para	11-premature-optimization	не варто пришвидшувати програму, поки не з'ясував, де вона гальмує
+q12	en-cross	12-small-changes-review	why pull requests should be small
+q13	uk-para	13-dichotomy-of-control	не хвилюватися через те, на що не можеш вплинути
+q14	en-cross	14-compounding	tiny daily gains add up over years
+q15	uk-para	15-context-switching	чому після переходу з однієї справи на іншу важко знову зібратися

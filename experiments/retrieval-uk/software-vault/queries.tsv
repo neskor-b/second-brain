@@ -1,0 +1,25 @@
+id	kind	expected	query
+v01	uk-para	deep-modules-hide-complexity,ch-04-modules-should-be-deep	модуль із простим API, за яким ховається багато роботи
+v02	en-cross	ch-04-modules-should-be-deep,deep-modules-hide-complexity	a class whose interface is almost as complicated as its implementation is a warning sign
+v03	uk-para	concept-information-leakage-couples-modules,ch-05-information-hiding-and-leakage	коли дві частини коду знають той самий формат файлу, зміна формату ламає обидві
+v04	en-cross	concept-temporal-decomposition-duplicates-knowledge,ch-05-information-hiding-and-leakage	splitting code into read, process and write steps spreads the same knowledge across several places
+v05	uk-para	single-responsibility-means-one-actor,ch-07-single-responsibility-principle	клас має змінюватися лише через вимоги однієї групи людей у бізнесі
+v06	en-cross	liskov-substitution-preserves-client-behavior,ch-09-liskov-substitution-principle	a subclass that breaks callers' expectations, like a square that is not really a rectangle
+v07	uk-para	dependency-inversion,ch-11-dependency-inversion-principle	бізнес-логіка не повинна знати про конкретну базу даних, обидві спираються на інтерфейс
+v08	en-cross	interface-segregation-avoids-dependencies-on-unused-operations,ch-10-interface-segregation-principle	clients should not be forced to rely on methods they never call
+v09	uk-para	open-closed-protects-high-level-policy,ch-08-open-closed-principle	щоб додати нову можливість, хочеться дописувати новий код, а не правити старий
+v10	en-cross	ch-03-strategic-vs-tactical-programming	quick hacks to ship features fast make the codebase worse; invest a little in good design every time
+v11	uk-para	complexity-accumulates-incrementally,ch-02-nature-of-complexity	код псується потроху, через багато дрібних поступок, а не через одну велику помилку
+v12	en-cross	tests-falsify-not-prove-correctness,ch-04-structured-programming	tests can show the presence of bugs but never their absence
+v13	uk-para	ch-11-design-it-twice	спершу накидати кілька різних варіантів інтерфейсу й порівняти їх, перш ніж обрати один
+v14	en-cross	ch-15-write-the-comments-first	write the documentation for a method before implementing it
+v15	uk-para	ch-14-choosing-names	ідентифікатор має одразу створювати в читача правильний образ того, що він означає
+v16	en-cross	ch-13-comments-describe-the-nonobvious,ch-12-why-write-comments	comments should explain what is not obvious from the code itself
+v17	uk-para	ch-08-pull-complexity-downwards	розв'язувати складні речі всередині модуля, а не перекладати їх на тих, хто його викликає
+v18	en-cross	concept-defaults-hide-uncommon-options	sensible default values so that most callers do not need to configure anything
+v19	uk-para	system-design-starts-with-requirements-and-trade-offs,approach-a-system-design-problem	перед проєктуванням великої системи спершу з'ясувати, що вона має робити і яке навантаження витримувати
+v20	en-cross	concept-decorator-wraps-behavior	a wrapper object that adds logging around another object with the same interface
+v21	uk-para	component-cohesion-balances-release-change-and-reuse,ch-13-component-cohesion	класи, які змінюються разом, треба пакувати в одну одиницю розгортання
+v22	en-cross	ch-02-a-tale-of-two-values,architecture-governs-cost-of-change	why the ability to change software matters more than whether it works today
+v23	uk-para	concept-shared-settings	незручно тягнути конфігурацію через усі шари викликів — краще один спільний об'єкт контексту
+v24	en-cross	ch-07-different-layer-different-abstraction	pass-through methods that only forward calls to another layer

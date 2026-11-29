@@ -1,0 +1,46 @@
+id	kind	expected	mode	rank	top3
+q01	uk-para	01-interval-repetition	search	-	
+q01	uk-para	01-interval-repetition	vsearch	1	01-interval-repetition,21-forgetting-curve,02-active-recall
+q01	uk-para	01-interval-repetition	query	1	01-interval-repetition,02-active-recall,21-forgetting-curve
+q02	en-cross	02-active-recall	search	-	
+q02	en-cross	02-active-recall	vsearch	1	02-active-recall,01-interval-repetition,21-forgetting-curve
+q02	en-cross	02-active-recall	query	1	02-active-recall,01-interval-repetition,21-forgetting-curve
+q03	uk-para	03-deep-work	search	-	
+q03	uk-para	03-deep-work	vsearch	3	22-multitasking-myth,14-compounding,03-deep-work
+q03	uk-para	03-deep-work	query	2	14-compounding,03-deep-work,22-multitasking-myth
+q04	en-cross	04-atomic-notes	search	-	
+q04	en-cross	04-atomic-notes	vsearch	1	04-atomic-notes,19-writing-as-thinking,09-habit-loop
+q04	en-cross	04-atomic-notes	query	1	04-atomic-notes,18-walking-creativity,09-habit-loop
+q05	uk-para	05-procrastination-emotions	search	-	
+q05	uk-para	05-procrastination-emotions	vsearch	9	22-multitasking-myth,16-second-order-thinking,17-confirmation-bias
+q05	uk-para	05-procrastination-emotions	query	9	22-multitasking-myth,01-interval-repetition,16-second-order-thinking
+q06	en-cross	06-sleep-consolidation	search	-	
+q06	en-cross	06-sleep-consolidation	vsearch	1	06-sleep-consolidation,01-interval-repetition,21-forgetting-curve
+q06	en-cross	06-sleep-consolidation	query	1	06-sleep-consolidation,01-interval-repetition,21-forgetting-curve
+q07	uk-para	07-feynman	search	-	
+q07	uk-para	07-feynman	vsearch	1	07-feynman,19-writing-as-thinking,06-sleep-consolidation
+q07	uk-para	07-feynman	query	1	07-feynman,19-writing-as-thinking,02-active-recall
+q08	en-cross	08-pareto	search	-	
+q08	en-cross	08-pareto	vsearch	1	08-pareto,14-compounding,12-small-changes-review
+q08	en-cross	08-pareto	query	1	08-pareto,14-compounding,13-dichotomy-of-control
+q09	uk-para	09-habit-loop	search	-	
+q09	uk-para	09-habit-loop	vsearch	3	18-walking-creativity,06-sleep-consolidation,09-habit-loop
+q09	uk-para	09-habit-loop	query	5	18-walking-creativity,06-sleep-consolidation,05-procrastination-emotions
+q10	en-cross	10-tech-debt	search	-	
+q10	en-cross	10-tech-debt	vsearch	2	11-premature-optimization,10-tech-debt,21-forgetting-curve
+q10	en-cross	10-tech-debt	query	2	11-premature-optimization,10-tech-debt,01-interval-repetition
+q11	uk-para	11-premature-optimization	search	-	
+q11	uk-para	11-premature-optimization	vsearch	1	11-premature-optimization,10-tech-debt,07-feynman
+q11	uk-para	11-premature-optimization	query	1	11-premature-optimization,12-small-changes-review,10-tech-debt
+q12	en-cross	12-small-changes-review	search	-	
+q12	en-cross	12-small-changes-review	vsearch	1	12-small-changes-review,10-tech-debt,14-compounding
+q12	en-cross	12-small-changes-review	query	1	12-small-changes-review,10-tech-debt,14-compounding
+q13	uk-para	13-dichotomy-of-control	search	-	
+q13	uk-para	13-dichotomy-of-control	vsearch	3	17-confirmation-bias,16-second-order-thinking,13-dichotomy-of-control
+q13	uk-para	13-dichotomy-of-control	query	4	17-confirmation-bias,09-habit-loop,16-second-order-thinking
+q14	en-cross	14-compounding	search	-	
+q14	en-cross	14-compounding	vsearch	1	14-compounding,12-small-changes-review,11-premature-optimization
+q14	en-cross	14-compounding	query	1	14-compounding,12-small-changes-review,08-pareto
+q15	uk-para	15-context-switching	search	-	
+q15	uk-para	15-context-switching	vsearch	-	22-multitasking-myth,16-second-order-thinking,06-sleep-consolidation
+q15	uk-para	15-context-switching	query	9	22-multitasking-myth,21-forgetting-curve,06-sleep-consolidation

@@ -1,0 +1,73 @@
+id	kind	expected	mode	rank	top3
+v01	uk-para	deep-modules-hide-complexity,ch-04-modules-should-be-deep	search	-	
+v01	uk-para	deep-modules-hide-complexity,ch-04-modules-should-be-deep	vsearch	1	ch-04-modules-should-be-deep,modular-design-encapsulates-complexity,ch-05-information-hiding-and-leakage
+v01	uk-para	deep-modules-hide-complexity,ch-04-modules-should-be-deep	query	1	ch-04-modules-should-be-deep,deep-modules-hide-complexity,ch-05-information-hiding-and-leakage
+v02	en-cross	ch-04-modules-should-be-deep,deep-modules-hide-complexity	search	-	
+v02	en-cross	ch-04-modules-should-be-deep,deep-modules-hide-complexity	vsearch	1	deep-modules-hide-complexity,ch-04-modules-should-be-deep,red-flags-guide-design-judgment
+v02	en-cross	ch-04-modules-should-be-deep,deep-modules-hide-complexity	query	1	ch-04-modules-should-be-deep,deep-modules-hide-complexity,ch-11-design-it-twice
+v03	uk-para	concept-information-leakage-couples-modules,ch-05-information-hiding-and-leakage	search	-	
+v03	uk-para	concept-information-leakage-couples-modules,ch-05-information-hiding-and-leakage	vsearch	2	ch-09-better-together-or-better-apart,concept-information-leakage-couples-modules,ch-10-interface-segregation-principle
+v03	uk-para	concept-information-leakage-couples-modules,ch-05-information-hiding-and-leakage	query	1	concept-information-leakage-couples-modules,concept-temporal-decomposition-duplicates-knowledge,ch-09-better-together-or-better-apart
+v04	en-cross	concept-temporal-decomposition-duplicates-knowledge,ch-05-information-hiding-and-leakage	search	-	
+v04	en-cross	concept-temporal-decomposition-duplicates-knowledge,ch-05-information-hiding-and-leakage	vsearch	5	ch-09-better-together-or-better-apart,ch-07-single-responsibility-principle,concept-information-leakage-couples-modules
+v04	en-cross	concept-temporal-decomposition-duplicates-knowledge,ch-05-information-hiding-and-leakage	query	2	ch-09-better-together-or-better-apart,concept-temporal-decomposition-duplicates-knowledge,ch-07-single-responsibility-principle
+v05	uk-para	single-responsibility-means-one-actor,ch-07-single-responsibility-principle	search	-	
+v05	uk-para	single-responsibility-means-one-actor,ch-07-single-responsibility-principle	vsearch	-	ch-p4-component-principles,ch-02-a-tale-of-two-values,deep-modules-hide-complexity
+v05	uk-para	single-responsibility-means-one-actor,ch-07-single-responsibility-principle	query	9	ch-13-component-cohesion,ch-p4-component-principles,ch-02-a-tale-of-two-values
+v06	en-cross	liskov-substitution-preserves-client-behavior,ch-09-liskov-substitution-principle	search	-	
+v06	en-cross	liskov-substitution-preserves-client-behavior,ch-09-liskov-substitution-principle	vsearch	1	ch-09-liskov-substitution-principle,concept-temporal-decomposition-duplicates-knowledge,liskov-substitution-preserves-client-behavior
+v06	en-cross	liskov-substitution-preserves-client-behavior,ch-09-liskov-substitution-principle	query	1	ch-09-liskov-substitution-principle,liskov-substitution-preserves-client-behavior,ch-07-single-responsibility-principle
+v07	uk-para	dependency-inversion,ch-11-dependency-inversion-principle	search	-	
+v07	uk-para	dependency-inversion,ch-11-dependency-inversion-principle	vsearch	1	dependency-inversion,complexity-is-the-central-design-problem,interface-segregation-avoids-dependencies-on-unused-operations
+v07	uk-para	dependency-inversion,ch-11-dependency-inversion-principle	query	1	dependency-inversion,open-closed-protects-high-level-policy,ch-04-modules-should-be-deep
+v08	en-cross	interface-segregation-avoids-dependencies-on-unused-operations,ch-10-interface-segregation-principle	search	-	
+v08	en-cross	interface-segregation-avoids-dependencies-on-unused-operations,ch-10-interface-segregation-principle	vsearch	-	playbook-solid-in-code,ch-05-information-hiding-and-leakage,ch-09-better-together-or-better-apart
+v08	en-cross	interface-segregation-avoids-dependencies-on-unused-operations,ch-10-interface-segregation-principle	query	2	playbook-solid-in-code,ch-10-interface-segregation-principle,interface-segregation-avoids-dependencies-on-unused-operations
+v09	uk-para	open-closed-protects-high-level-policy,ch-08-open-closed-principle	search	-	
+v09	uk-para	open-closed-protects-high-level-policy,ch-08-open-closed-principle	vsearch	-	ch-13-comments-describe-the-nonobvious,ch-12-why-write-comments,deep-modules-hide-complexity
+v09	uk-para	open-closed-protects-high-level-policy,ch-08-open-closed-principle	query	2	deep-modules-hide-complexity,ch-08-open-closed-principle,ch-13-comments-describe-the-nonobvious
+v10	en-cross	ch-03-strategic-vs-tactical-programming	search	-	
+v10	en-cross	ch-03-strategic-vs-tactical-programming	vsearch	1	ch-03-strategic-vs-tactical-programming,ch-13-comments-describe-the-nonobvious,ch-12-why-write-comments
+v10	en-cross	ch-03-strategic-vs-tactical-programming	query	1	ch-03-strategic-vs-tactical-programming,ch-01-design-and-architecture,ch-12-why-write-comments
+v11	uk-para	complexity-accumulates-incrementally,ch-02-nature-of-complexity	search	-	
+v11	uk-para	complexity-accumulates-incrementally,ch-02-nature-of-complexity	vsearch	4	ch-13-comments-describe-the-nonobvious,design-is-continuous-and-incremental,deep-modules-hide-complexity
+v11	uk-para	complexity-accumulates-incrementally,ch-02-nature-of-complexity	query	2	ch-13-comments-describe-the-nonobvious,complexity-accumulates-incrementally,ch-02-nature-of-complexity
+v12	en-cross	tests-falsify-not-prove-correctness,ch-04-structured-programming	search	-	
+v12	en-cross	tests-falsify-not-prove-correctness,ch-04-structured-programming	vsearch	1	ch-04-structured-programming,tests-falsify-not-prove-correctness,dependency-inversion
+v12	en-cross	tests-falsify-not-prove-correctness,ch-04-structured-programming	query	1	ch-04-structured-programming,tests-falsify-not-prove-correctness,dependency-inversion
+v13	uk-para	ch-11-design-it-twice	search	-	
+v13	uk-para	ch-11-design-it-twice	vsearch	2	red-flags-guide-design-judgment,ch-11-design-it-twice,ch-06-general-purpose-modules-are-deeper
+v13	uk-para	ch-11-design-it-twice	query	2	red-flags-guide-design-judgment,ch-11-design-it-twice,ch-15-write-the-comments-first
+v14	en-cross	ch-15-write-the-comments-first	search	-	
+v14	en-cross	ch-15-write-the-comments-first	vsearch	1	ch-15-write-the-comments-first,ch-12-why-write-comments,ch-13-comments-describe-the-nonobvious
+v14	en-cross	ch-15-write-the-comments-first	query	1	ch-15-write-the-comments-first,ch-12-why-write-comments,ch-13-comments-describe-the-nonobvious
+v15	uk-para	ch-14-choosing-names	search	-	
+v15	uk-para	ch-14-choosing-names	vsearch	6	ch-03-strategic-vs-tactical-programming,A Philosophy of Software Design,ch-12-why-write-comments
+v15	uk-para	ch-14-choosing-names	query	1	ch-14-choosing-names,ch-09-better-together-or-better-apart,ch-03-strategic-vs-tactical-programming
+v16	en-cross	ch-13-comments-describe-the-nonobvious,ch-12-why-write-comments	search	-	
+v16	en-cross	ch-13-comments-describe-the-nonobvious,ch-12-why-write-comments	vsearch	1	ch-13-comments-describe-the-nonobvious,ch-15-write-the-comments-first,ch-12-why-write-comments
+v16	en-cross	ch-13-comments-describe-the-nonobvious,ch-12-why-write-comments	query	1	ch-13-comments-describe-the-nonobvious,A Philosophy of Software Design,ch-15-write-the-comments-first
+v17	uk-para	ch-08-pull-complexity-downwards	search	-	
+v17	uk-para	ch-08-pull-complexity-downwards	vsearch	6	ch-05-information-hiding-and-leakage,concept-defaults-hide-uncommon-options,deep-modules-hide-complexity
+v17	uk-para	ch-08-pull-complexity-downwards	query	6	ch-05-information-hiding-and-leakage,complexity-in-software-design,ch-07-different-layer-different-abstraction
+v18	en-cross	concept-defaults-hide-uncommon-options	search	-	
+v18	en-cross	concept-defaults-hide-uncommon-options	vsearch	1	concept-defaults-hide-uncommon-options,ch-10-interface-segregation-principle,ch-07-different-layer-different-abstraction
+v18	en-cross	concept-defaults-hide-uncommon-options	query	1	concept-defaults-hide-uncommon-options,ch-07-different-layer-different-abstraction,ch-13-comments-describe-the-nonobvious
+v19	uk-para	system-design-starts-with-requirements-and-trade-offs,approach-a-system-design-problem	search	-	
+v19	uk-para	system-design-starts-with-requirements-and-trade-offs,approach-a-system-design-problem	vsearch	1	approach-a-system-design-problem,ch-03-strategic-vs-tactical-programming,ch-02-a-tale-of-two-values
+v19	uk-para	system-design-starts-with-requirements-and-trade-offs,approach-a-system-design-problem	query	1	approach-a-system-design-problem,ch-02-nature-of-complexity,system-design-starts-with-requirements-and-trade-offs
+v20	en-cross	concept-decorator-wraps-behavior	search	-	
+v20	en-cross	concept-decorator-wraps-behavior	vsearch	2	00-Concepts,concept-decorator-wraps-behavior,ch-11-dependency-inversion-principle
+v20	en-cross	concept-decorator-wraps-behavior	query	1	concept-decorator-wraps-behavior,00-Concepts,ch-07-different-layer-different-abstraction
+v21	uk-para	component-cohesion-balances-release-change-and-reuse,ch-13-component-cohesion	search	-	
+v21	uk-para	component-cohesion-balances-release-change-and-reuse,ch-13-component-cohesion	vsearch	-	ch-07-different-layer-different-abstraction,concept-temporal-decomposition-duplicates-knowledge,ch-09-liskov-substitution-principle
+v21	uk-para	component-cohesion-balances-release-change-and-reuse,ch-13-component-cohesion	query	2	ch-p4-component-principles,ch-13-component-cohesion,concept-temporal-decomposition-duplicates-knowledge
+v22	en-cross	ch-02-a-tale-of-two-values,architecture-governs-cost-of-change	search	-	
+v22	en-cross	ch-02-a-tale-of-two-values,architecture-governs-cost-of-change	vsearch	1	ch-02-a-tale-of-two-values,ch-12-components,architecture-governs-cost-of-change
+v22	en-cross	ch-02-a-tale-of-two-values,architecture-governs-cost-of-change	query	1	ch-02-a-tale-of-two-values,ch-12-components,architecture-governs-cost-of-change
+v23	uk-para	concept-shared-settings	search	-	
+v23	uk-para	concept-shared-settings	vsearch	10	ch-07-different-layer-different-abstraction,concept-information-leakage-couples-modules,ch-10-interface-segregation-principle
+v23	uk-para	concept-shared-settings	query	2	ch-07-different-layer-different-abstraction,concept-shared-settings,concept-information-leakage-couples-modules
+v24	en-cross	ch-07-different-layer-different-abstraction	search	-	
+v24	en-cross	ch-07-different-layer-different-abstraction	vsearch	8	concept-decorator-wraps-behavior,ch-03-paradigm-overview,ch-10-interface-segregation-principle
+v24	en-cross	ch-07-different-layer-different-abstraction	query	2	concept-decorator-wraps-behavior,ch-07-different-layer-different-abstraction,concept-shared-settings
