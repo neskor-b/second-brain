@@ -44,7 +44,6 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D1 | Does Codex install a repo whose root is both the marketplace (`source.path: "./"`) and the plugin, from a local path? Docs allow `./` paths and a root `plugin.json` but show no such example | prototype | agent | 1 |
 | D2 | `obsidian-skills` lives in another marketplace: allowlist it via `allowCrossMarketplaceDependenciesOn` in our `marketplace.json`, or require a manual install first? | grilling | human | 2 |
 | D3 | What triggers the index refresh after a write — the skill itself, a host hook, or a schedule? (`qmd embed` is incremental, so per-write refresh is cheap) | grilling | human | 4 |
 | D5 | Which parts of the base skill's contract (guided mode by default, approval before writes, the 10-note direct-mode gate, minimal `id`/`type`/`status` schema) are kept, changed or dropped — and how is it split into plugin skills? The brief lists the contract only as *proposed* | grilling | human | 2 |
@@ -57,6 +56,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 - The base skill is a starting point, not a frozen contract: it may be extended, decomposed, or complemented by new skills when that improves the plugin → owner instruction in the roadmap session; [`docs/idea-brief.md` §5](idea-brief.md) marks the contract as proposed
 - v1 includes the full command set (owner chose it over the narrower scope) → [`docs/idea-brief.md` §5](idea-brief.md)
 - `qmd embed` is incremental (only new/changed hashes; `-f` forces a full re-embed) → `@tobilu/qmd` `dist/store.js` `getHashesNeedingEmbedding`
+- D1 resolved: Codex installs this repo as both marketplace and plugin from a local path, reading `.codex-plugin/plugin.json` (with `"skills": "./skills/"`) + `.agents/plugins/marketplace.json` (`source: {source: "local", path: "./"}`); a root `plugin.json` is ignored → scaffold S4 prototype, `codex-cli 0.172.0`, isolated `CODEX_HOME`, verified by version probe
 - Claude Code plugins may declare `dependencies`; cross-marketplace ones need an allowlist or a prior install → <https://code.claude.com/docs/en/plugins/dependencies.md>
 
 ## Dependency graph
