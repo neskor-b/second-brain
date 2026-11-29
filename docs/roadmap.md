@@ -20,8 +20,8 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
 | 1 | Plugin skeleton (scaffold) — one repo installable as a Claude Code and a Codex plugin: manifests, `skills/`, MCP config, passes `claude plugin validate` | idea-brief.md §5 Out of scope | S | idea |
-| 2 | Zettelkasten skill as a plugin — the `obsidian-zettelkasten` skill ported with its contract intact (guided mode, approval before writes, 10-note direct-mode gate); `obsidian-skills` declared as a plugin dependency | idea-brief.md §5 Out of scope | S | idea |
-| 3 | New-vault setup — creates the vault layout and `_system/`, registers the QMD collection with Qwen3-Embedding-0.6B and makes the model actually apply (trust), no silent fallback | idea-brief.md §6 Risks | M | idea |
+| 2 | Zettelkasten skills in the plugin — `obsidian-zettelkasten` as the starting point, free to be extended, split into several skills, or complemented by new ones where that improves the plugin (e.g. style calibration around `_system/style-profile.md`); `obsidian-skills` declared as a plugin dependency | idea-brief.md §7 Recommendation | M | idea |
+| 3 | New-vault setup — creates the vault layout and `_system/` (vault agreements, style profile), registers the QMD collection with Qwen3-Embedding-0.6B and makes the model actually apply (trust), no silent fallback | idea-brief.md §6 Risks | M | idea |
 | 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed after every write | idea-brief.md §2 Problem | M | idea |
 | 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope | S | idea |
 | 6 | Review command — learning review (recall, prediction, application) over existing notes, as the base skill defines it | idea-brief.md §5 Out of scope | S | idea |
@@ -47,12 +47,14 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 | D1 | Does Codex install a repo whose root is both the marketplace (`source.path: "./"`) and the plugin, from a local path? Docs allow `./` paths and a root `plugin.json` but show no such example | prototype | agent | 1 |
 | D2 | `obsidian-skills` lives in another marketplace: allowlist it via `allowCrossMarketplaceDependenciesOn` in our `marketplace.json`, or require a manual install first? | grilling | human | 2 |
 | D3 | What triggers the index refresh after a write — the skill itself, a host hook, or a schedule? (`qmd embed` is incremental, so per-write refresh is cheap) | grilling | human | 4 |
+| D5 | Which parts of the base skill's contract (guided mode by default, approval before writes, the 10-note direct-mode gate, minimal `id`/`type`/`status` schema) are kept, changed or dropped — and how is it split into plugin skills? The brief lists the contract only as *proposed* | grilling | human | 2 |
 | D4 | Does retrieval hold with owner-written queries and as the vault grows? Re-run `experiments/retrieval-uk/run.sh` with the owner's own queries | task | human | — |
 
 ## Decisions so far
 
 - Distribution: a personal Claude Code + Codex plugin in its own repo, based on `obsidian-zettelkasten` → [`docs/idea-brief.md` §7](idea-brief.md)
 - Search: QMD `query` with Qwen3-Embedding-0.6B + default reranker and query expansion; default model kept as fallback → [`experiments/retrieval-uk/RESULTS.md`](../experiments/retrieval-uk/RESULTS.md)
+- The base skill is a starting point, not a frozen contract: it may be extended, decomposed, or complemented by new skills when that improves the plugin → owner instruction in the roadmap session; [`docs/idea-brief.md` §5](idea-brief.md) marks the contract as proposed
 - v1 includes the full command set (owner chose it over the narrower scope) → [`docs/idea-brief.md` §5](idea-brief.md)
 - `qmd embed` is incremental (only new/changed hashes; `-f` forces a full re-embed) → `@tobilu/qmd` `dist/store.js` `getHashesNeedingEmbedding`
 - Claude Code plugins may declare `dependencies`; cross-marketplace ones need an allowlist or a prior install → <https://code.claude.com/docs/en/plugins/dependencies.md>
@@ -61,7 +63,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 
 ```mermaid
 flowchart LR
-  s1["1 · Plugin skeleton"] -->|skill needs a plugin to live in| s2["2 · Zettelkasten skill"]
+  s1["1 · Plugin skeleton"] -->|skill needs a plugin to live in| s2["2 · Zettelkasten skills"]
   s1 -->|setup command needs a plugin to live in| s3["3 · New-vault setup"]
   s2 -->|replaces the skill's lexical overlap search| s4["4 · Semantic search-before-create"]
   s3 -->|needs the QMD collection + model config| s4
@@ -76,7 +78,7 @@ flowchart LR
 | Wave | Steps | Zone per step (why parallel-safe) | Unlocks |
 |:---:|---|---|---|
 | 1 | 1 | 1: repo root — `.claude-plugin/`, `plugin.json`, marketplace + MCP config `(new)` | 2, 3 |
-| 2 | 2 ∥ 3 | 2: `skills/zettelkasten/` `(new)` · 3: `skills/vault-setup/` `(new)` (disjoint skill folders) | 4, 6, 7 |
+| 2 | 2 ∥ 3 | 2: `skills/zettelkasten/` + any skills split from it `(new)` · 3: `skills/vault-setup/` `(new)` (disjoint skill folders) | 4, 6, 7 |
 | 3 | 4 | 4: `skills/zettelkasten/` `(new)` — overlap-search step + post-write refresh | 5 |
 | 4 | 5 ∥ 6 ∥ 7 | 5: `skills/link/` `(new)` · 6: `skills/review/` `(new)` · 7: `skills/vault-health/` `(new)` (disjoint skill folders) | — |
 
