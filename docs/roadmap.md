@@ -1,0 +1,91 @@
+---
+status: living
+updated_at: "2026-11-29"
+---
+
+# Roadmap — second-brain
+
+> **A decomposition, not a promise.** The overall idea broken into incremental steps: what each
+> step is, where it comes from, how big it is — or that nobody has looked at it yet — and in which
+> order, and parallel lanes, we walk them. **No dates** (except shipped history), **no scores** —
+> order is the prioritization. The *solution* for any step lives in its `docs/features/<slug>/`
+> spec, not here.
+
+## Destination
+
+The owner runs one Second Brain plugin from both Claude Code and Codex to set up and grow a Ukrainian-first Zettelkasten vault in which every proposed or linked note surfaces semantically related existing thoughts through QMD, with capture, inbox, review, link and vault-health commands on top.
+
+## Steps
+
+| # | Step | Source | Size | Status |
+|---|---|---|:---:|---|
+| 1 | Plugin skeleton (scaffold) — one repo installable as a Claude Code and a Codex plugin: manifests, `skills/`, MCP config, passes `claude plugin validate` | idea-brief.md §5 Out of scope | S | idea |
+| 2 | Zettelkasten skill as a plugin — the `obsidian-zettelkasten` skill ported with its contract intact (guided mode, approval before writes, 10-note direct-mode gate); `obsidian-skills` declared as a plugin dependency | idea-brief.md §5 Out of scope | S | idea |
+| 3 | New-vault setup — creates the vault layout and `_system/`, registers the QMD collection with Qwen3-Embedding-0.6B and makes the model actually apply (trust), no silent fallback | idea-brief.md §6 Risks | M | idea |
+| 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed after every write | idea-brief.md §2 Problem | M | idea |
+| 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope | S | idea |
+| 6 | Review command — learning review (recall, prediction, application) over existing notes, as the base skill defines it | idea-brief.md §5 Out of scope | S | idea |
+| 7 | Vault-health command — reports orphans and broken links | idea-brief.md §5 Out of scope | S | idea |
+| 8 | Capture & inbox → see [Not yet specified](#not-yet-specified) | idea-brief.md §5 Out of scope | fog | idea |
+
+## Not yet specified
+
+| Area | What we'd have to learn | Blocks | How it gets sharpened |
+|---|---|:---:|---|
+| Capture & inbox | What gets captured (fleeting thought, link, excerpt), where it lands before processing, and how processing an inbox item fits guided mode's own-explanation + approval contract — neither the brief nor the base skill defines either workflow | 8 | A conversation with the owner after real vault use shows what they actually capture |
+
+## Out of scope
+
+- Public marketplace distribution, other operating systems, existing third-party vaults — deferred until the plugin proves itself for the owner ("спочатку для себе").
+- An Obsidian community (in-app TypeScript) plugin — not the chosen plugin type.
+- Vendoring `obsidian-skills` into this repo — declared as a plugin dependency instead.
+
+## Open decisions
+
+| # | Question | Type | Owner | Blocks |
+|---|---|:---:|:---:|:---:|
+| D1 | Does Codex install a repo whose root is both the marketplace (`source.path: "./"`) and the plugin, from a local path? Docs allow `./` paths and a root `plugin.json` but show no such example | prototype | agent | 1 |
+| D2 | `obsidian-skills` lives in another marketplace: allowlist it via `allowCrossMarketplaceDependenciesOn` in our `marketplace.json`, or require a manual install first? | grilling | human | 2 |
+| D3 | What triggers the index refresh after a write — the skill itself, a host hook, or a schedule? (`qmd embed` is incremental, so per-write refresh is cheap) | grilling | human | 4 |
+| D4 | Does retrieval hold with owner-written queries and as the vault grows? Re-run `experiments/retrieval-uk/run.sh` with the owner's own queries | task | human | — |
+
+## Decisions so far
+
+- Distribution: a personal Claude Code + Codex plugin in its own repo, based on `obsidian-zettelkasten` → [`docs/idea-brief.md` §7](idea-brief.md)
+- Search: QMD `query` with Qwen3-Embedding-0.6B + default reranker and query expansion; default model kept as fallback → [`experiments/retrieval-uk/RESULTS.md`](../experiments/retrieval-uk/RESULTS.md)
+- v1 includes the full command set (owner chose it over the narrower scope) → [`docs/idea-brief.md` §5](idea-brief.md)
+- `qmd embed` is incremental (only new/changed hashes; `-f` forces a full re-embed) → `@tobilu/qmd` `dist/store.js` `getHashesNeedingEmbedding`
+- Claude Code plugins may declare `dependencies`; cross-marketplace ones need an allowlist or a prior install → <https://code.claude.com/docs/en/plugins/dependencies.md>
+
+## Dependency graph
+
+```mermaid
+flowchart LR
+  s1["1 · Plugin skeleton"] -->|skill needs a plugin to live in| s2["2 · Zettelkasten skill"]
+  s1 -->|setup command needs a plugin to live in| s3["3 · New-vault setup"]
+  s2 -->|replaces the skill's lexical overlap search| s4["4 · Semantic search-before-create"]
+  s3 -->|needs the QMD collection + model config| s4
+  s4 -->|reuses the QMD retrieval wiring| s5["5 · Link command"]
+  s2 -->|uses the skill's review workflow + note schema| s6["6 · Review command"]
+  s2 -->|uses the skill's note schema + link rules| s7["7 · Vault-health command"]
+  s8["8 · Capture & inbox (fog)"]
+```
+
+## Execution path
+
+| Wave | Steps | Zone per step (why parallel-safe) | Unlocks |
+|:---:|---|---|---|
+| 1 | 1 | 1: repo root — `.claude-plugin/`, `plugin.json`, marketplace + MCP config `(new)` | 2, 3 |
+| 2 | 2 ∥ 3 | 2: `skills/zettelkasten/` `(new)` · 3: `skills/vault-setup/` `(new)` (disjoint skill folders) | 4, 6, 7 |
+| 3 | 4 | 4: `skills/zettelkasten/` `(new)` — overlap-search step + post-write refresh | 5 |
+| 4 | 5 ∥ 6 ∥ 7 | 5: `skills/link/` `(new)` · 6: `skills/review/` `(new)` · 7: `skills/vault-health/` `(new)` (disjoint skill folders) | — |
+
+Steps 6 and 7 could technically run in wave 3. The owner held them back to wave 4 so the commands
+land after the vault and semantic search are in real use (idea-brief.md §6 Risks, risk 2). That is an
+ordering choice, not a graph edge. Capture & inbox (8) is fog and enters no wave until it is
+reconnoitred.
+
+## Shipped
+
+| Step | Shipped | Link |
+|---|---|---|
