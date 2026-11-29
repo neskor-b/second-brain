@@ -1,0 +1,61 @@
+{
+  "slug": "_scaffold",
+  "source": "docs/architecture-map.md (mode: greenfield-bootstrap); ADR-0001..0003; roadmap step 1",
+  "smoke_test": "claude plugin validate . passes + npm test runs green (empty suite + smoke test) + node scripts/qmd.mjs version prints JSON + npm run check passes",
+  "tasks": [
+    {
+      "id": "S1",
+      "title": "Create the plugin layout and Claude Code manifests with a placeholder skill",
+      "layer": "scaffold",
+      "deps": [],
+      "acs": [],
+      "dod": "`.claude-plugin/plugin.json` (name second-brain, version 0.1.0) and `.claude-plugin/marketplace.json` (one plugin, source \"./\") exist; `skills/second-brain/SKILL.md` placeholder with valid name/description frontmatter; `scripts/`, `tests/fixtures/` exist; `claude plugin validate .` exits 0",
+      "files_hint": [".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "skills/second-brain/SKILL.md", "scripts/", "tests/fixtures/"]
+    },
+    {
+      "id": "S2",
+      "title": "Wire package.json, the node:test harness and a skeleton smoke test",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "`package.json` (type module, private, engines node >=22, scripts test/lint/validate/check); `npm test` runs `node --test` green; `tests/skeleton.test.mjs` asserts the manifests parse as JSON and every `skills/*/SKILL.md` has name + description frontmatter",
+      "files_hint": ["package.json", "tests/skeleton.test.mjs"]
+    },
+    {
+      "id": "S3",
+      "title": "Add the QMD wrapper entry point with a version subcommand",
+      "layer": "scaffold",
+      "deps": ["S2"],
+      "acs": [],
+      "dod": "`node scripts/qmd.mjs version` prints `{\"qmd\":\"<version>\"}` to stdout and exits 0 when qmd is on PATH; when it is absent prints `second-brain: qmd not found` to stderr and exits non-zero; every qmd child process gets QMD_TRUST_LOCAL_CONFIG=1; `tests/qmd.test.mjs` covers both paths (the real-qmd case skips when qmd is absent). No search/refresh logic yet — that is roadmap steps 3–4",
+      "files_hint": ["scripts/qmd.mjs", "scripts/lib/", "tests/qmd.test.mjs"]
+    },
+    {
+      "id": "S4",
+      "title": "Prototype and add the Codex manifests (roadmap D1)",
+      "layer": "scaffold",
+      "deps": ["S1"],
+      "acs": [],
+      "dod": "Codex plugin + marketplace manifests added in the layout a real local Codex install accepts (try root `plugin.json` + `.agents/plugins/marketplace.json` with source `./` first, fall back to `.codex-plugin/plugin.json`); the placeholder skill is visible in Codex; the outcome of D1 is recorded in `docs/roadmap.md` Decisions so far and the Codex row of `docs/architecture-map.md` §Module inventory; `tests/skeleton.test.mjs` also parses the Codex manifests",
+      "files_hint": ["plugin.json", ".codex-plugin/plugin.json", ".agents/plugins/marketplace.json", "skills/second-brain/agents/openai.yaml"]
+    },
+    {
+      "id": "S5",
+      "title": "Add Biome lint and the local npm run check gate",
+      "layer": "scaffold",
+      "deps": ["S2"],
+      "acs": [],
+      "dod": "`@biomejs/biome` is the only devDependency; `biome.json` covers scripts/ and tests/; `npm run lint` exits 0; `npm run check` runs validate + test + lint and exits 0. No CI workflow — the repo has no remote (architecture-map §Stack)",
+      "files_hint": ["biome.json", "package.json", "package-lock.json"]
+    },
+    {
+      "id": "S6",
+      "title": "Write CLAUDE.md and AGENTS.md from the foundation conventions",
+      "layer": "scaffold",
+      "deps": ["S1", "S3", "S5"],
+      "acs": [],
+      "dod": "`CLAUDE.md` states the conventions of docs/architecture-map.md §Conventions (skill/script boundary, QMD only via scripts/qmd.mjs, JSON stdout + stderr errors, node:test layout, English code/docs + Ukrainian chat/vault, npm run check before commit) and links ADR-0001..0003; `AGENTS.md` carries the same for Codex (or points to CLAUDE.md); both match the map",
+      "files_hint": ["CLAUDE.md", "AGENTS.md"]
+    }
+  ]
+}
