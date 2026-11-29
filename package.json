@@ -1,0 +1,19 @@
+{
+  "name": "second-brain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Claude Code + Codex plugin for a Ukrainian-first Obsidian Zettelkasten with QMD search.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "biome check",
+    "validate": "claude plugin validate .",
+    "check": "npm run validate && npm test && npm run lint"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9"
+  }
+}

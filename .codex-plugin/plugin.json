@@ -1,0 +1,8 @@
+{
+  "name": "second-brain",
+  "version": "0.1.0",
+  "description": "Build a Ukrainian-first Obsidian Zettelkasten with semantic search through QMD.",
+  "author": { "name": "neskor" },
+  "license": "UNLICENSED",
+  "skills": "./skills/"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "second-brain",
+  "owner": {
+    "name": "neskor"
+  },
+  "metadata": {
+    "description": "Local marketplace for the Second Brain plugin."
+  },
+  "plugins": [
+    {
+      "name": "second-brain",
+      "source": "./",
+      "description": "Build a Ukrainian-first Obsidian Zettelkasten with semantic search through QMD."
+    }
+  ]
+}
