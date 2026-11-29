@@ -82,7 +82,7 @@ Target modules (all `(new)` — created by scaffold or by the roadmap step named
 | Module | Path | Layers | Wired at | Responsibility |
 |---|---|---|---|---|
 | Claude Code manifests | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | manifest | repo root (marketplace `source: "./"`) | Install the repo as a Claude Code plugin + local marketplace (roadmap step 1) |
-| Codex manifests | root `plugin.json` / `.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json` — exact form settled by D1 prototype | manifest | repo root | Install the same repo as a Codex plugin (roadmap step 1) |
+| Codex manifests | `.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json` (local source `./`) — D1 resolved by the scaffold prototype; a root `plugin.json` is ignored by Codex | manifest | repo root | Install the same repo as a Codex plugin (roadmap step 1) |
 | Skills | `skills/<name>/` (`SKILL.md`, `references/`, `agents/openai.yaml`) | workflow | discovered by both hosts from `skills/` | One folder per skill — `zettelkasten` (step 2), `vault-setup` (3), `link` (5), `review` (6), `vault-health` (7); a scaffold placeholder until step 2 |
 | Helper scripts | `scripts/*.mjs`, shared code in `scripts/lib/` | mechanics | invoked by skills as `node <plugin-root>/scripts/<x>.mjs` | QMD wrapper (`qmd.mjs`) + later link/orphan scanners; JSON on stdout |
 | Tests | `tests/*.test.mjs`, fixture vaults in `tests/fixtures/` | test | `npm test` | Unit tests of scripts; integration tests against real `qmd` (skipped when absent); manifest checks |
@@ -151,8 +151,8 @@ concrete example of each.
 - **Silent model fallback** (brief §6 risk 5) — every QMD call goes through the wrapper's trust +
   model check; index and query must use the same model.
 - **Index freshness** (brief §6 risk 3) — QMD has no watcher; trigger choice is open decision D3.
-- **Codex layout unconfirmed** (roadmap D1) — the Codex manifest location may change after the
-  step-1 prototype; the shared `skills/` tree does not depend on it.
+- **Codex layout** (roadmap D1, resolved) — confirmed against `codex-cli 0.172.0`; Codex has no
+  validator yet, so `tests/skeleton.test.mjs` guards the Codex manifests.
 - **Cross-marketplace dependency** on `obsidian-skills` (roadmap D2) — allowlist vs manual install open.
 
 ## Reconciliation with the authored architecture doc
