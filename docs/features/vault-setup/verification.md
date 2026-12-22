@@ -20,6 +20,23 @@ implementing agent answered the approval prompts, not the Owner. Models were alr
 Durations are the agent's working time per turn; waiting for approval is excluded. Longest silence:
 at most 22 s, the longest whole turn.
 
+## Claude Code, damaged or missing agreements and a declined rewrite — passed
+
+Added by the review on 2026-12-22. Same host and setup, three disposable vaults brought to `ready`
+and then damaged, prompts in Ukrainian, approvals answered by the reviewing agent, models cached.
+File hashes (without `index.sqlite`) were compared before and after.
+
+| Case | Result |
+|---|---|
+| Agreements cut off in rule 3 | `ready`; rule 3 named as cut off and rule 4 as missing; file unchanged (AC-13) |
+| Agreements missing | Proposal, then approved: file created in Ukrainian with all four rules; `ready` (AC-13, AC-12) |
+| Search settings edited, proposal declined | Diff shown; nothing changed, marker stayed `ready`, no trial run |
+
+One limit seen: with `permissions.blockReadsOutsideWorkingDirectories` set and the plugin loaded by
+`--plugin-dir`, the agent could not read `references/agreements.md`. It said that it could not do the
+comparison. The first case passed after `--add-dir` of the skill folder. Whether an installed plugin
+is affected was not checked.
+
 ## Codex — not run
 
 Claude Code's auto mode blocked the Codex probe in T1, and no Codex run was attempted afterwards.
