@@ -52,7 +52,7 @@ outside this repo, on the owner's machine.
 ```mermaid
 C4Container
     title Target containers — second-brain plugin
-    Person(owner, "Owner", "Single learner building a Ukrainian-first Zettelkasten")
+    Person(owner, "Owner", "Single learner building a Zettelkasten in their own language")
     System_Ext(host, "Agent host", "Claude Code or Codex - loads the plugin and runs its skills")
     System_Boundary(plugin, "Second Brain plugin (this repo)") {
         Container(skills, "Skills", "Markdown Agent Skills", "Zettelkasten workflows - guided notes, vault setup, search-before-create, link, review, vault health")
