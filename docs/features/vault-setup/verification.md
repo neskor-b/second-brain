@@ -1,11 +1,10 @@
 # Verification — vault-setup (T12)
 
-Run 2026-12-22 on the Owner's Mac. **Status: incomplete — the Codex run and the download visibility
-check were not done.**
+Run 2026-12-22 on the Owner's Mac. **Status: incomplete — the Codex run was not done.**
 
 ## Claude Code, repeated on the current code — passed
 
-Added by the round-4 review on 2026-12-22, code at 39ea8cd. Claude Code 2.1.356, headless
+Added by the round-4 review, last run on 2026-12-23, code at 1fa1a08. Claude Code 2.1.356, headless
 (`claude -p`), plugin loaded with `--plugin-dir`, user MCP servers off, tools limited to `node`,
 reading and writing. Disposable folders; prompts in Ukrainian; the reviewing agent answered the
 approval prompts, not the Owner. Models were already in the Owner's cache (the plugin ignores
@@ -14,14 +13,14 @@ approval prompts, not the Owner. Models were already in the Owner's cache (the p
 
 | Run | Result | Duration | Target |
 |---|---|---:|---|
-| Proposal, then declined | Folder never created (AC-04) | 16 s + 1 s | nothing created |
-| First run: proposal, then approved | `ready`; agreements and style profile in Ukrainian; no sample left | 11 s + 16 s | ≤ 180 s |
-| Repeat 1, 2, 3 on the healthy vault | `ready`, no approval asked, files unchanged | 21 s, 20 s, 19 s | ≤ 60 s |
-| Agreements cut off in rule 3 | `ready`; rule 3 named as cut off and rule 4 as missing; unchanged (AC-13) | 21 s | — |
-| Agreements missing: proposal, then approved | File created in Ukrainian with all four rules; `ready` (AC-13, AC-12) | 13 s + 14 s | — |
-| Search settings edited, proposal declined | Diff shown; files unchanged, marker stayed `ready`, no trial | 16 s + 3 s | — |
+| Proposal, then declined | Folder never created (AC-04) | 11 s + 2 s | nothing created |
+| First run: proposal, then approved | `ready`; agreements and style profile in Ukrainian; no sample left | 13 s + 16 s | ≤ 180 s |
+| Repeat 1, 2, 3 on the healthy vault | `ready`, no approval asked, files unchanged | 28 s, 23 s, 19 s | ≤ 60 s |
+| Agreements cut off in rule 3 | `ready`; rule 3 named as cut off and rule 4 as missing; unchanged (AC-13) | 27 s | — |
+| Agreements missing: proposal, then approved | File created in Ukrainian with all four rules; `ready` (AC-13, AC-12) | 11 s + 22 s | — |
+| Search settings edited, proposal declined | Diff shown; files unchanged, marker stayed `ready`, no trial | 14 s + 2 s | — |
 
-Longest silence: at most 21 s, the longest whole turn.
+Longest silence: at most 28 s, the longest whole turn.
 
 Limit seen on this Mac, where `permissions.blockReadsOutsideWorkingDirectories` is set: the runs
 needed the whole repository added with `--add-dir`. With only the skill folder added, the scripts
@@ -74,21 +73,18 @@ To run it: install the plugin in Codex from this repository, ask it to set up a 
 temporary folder, approve, then ask it to check the same vault. Note any step the sandbox blocks,
 both durations and the longest silence.
 
-## Download visibility — measured, target not met
+## Download visibility — passed
 
-Added by the review on 2026-12-22, code at 39ea8cd. One headless Claude Code 2.1.356 session kept
-open over `stream-json`, plugin loaded with `--plugin-dir`, repository added with `--add-dir`,
-prompts in Ukrainian, approval sent by the reviewing agent. A preload gave the plugin's scripts and
-their `qmd` processes an empty `HOME`, so all three models were really downloaded (2,560,742,688
-bytes); the Owner's cache was not used.
+Added by the review. One headless Claude Code 2.1.356 session kept open over `stream-json`, plugin
+loaded with `--plugin-dir`, repository added with `--add-dir`, prompts in Ukrainian, approval sent by
+the reviewing agent. A preload gave the plugin's scripts and their `qmd` processes an empty `HOME`,
+so all three models were really downloaded (2,560,742,688 bytes); the Owner's cache was not used.
 
-| Check | Result | Target |
-|---|---|---|
-| Size stated before approval | yes, about 2.6 GB | stated before approval |
-| Setup | `ready`; download about 7 min | — |
-| Longest gap between messages to the user, after approval | **92 s**; gaps in seconds: 60, 62, 62, 62, 62, 62, 92, 60 | ≤ 60 s |
+| Code | Size stated before approval | Setup | Longest gap between messages, after approval | Target |
+|---|---|---|---:|---|
+| 39ea8cd | yes, about 2.6 GB | `ready` | 92 s — **failed** | ≤ 60 s |
+| 1fa1a08 | yes, about 2.6 GB | `ready`; download about 5 min | 35 s | ≤ 60 s |
 
-The agent waited with `sleep 60` (once `sleep 90`) and only then reported, so each gap was the wait
-plus its own working time. The scripts print progress every 30 s, but into the background task's
-output, which the user does not see. Whether an interactive session shows a waiting notice of its own
-during these waits was not checked.
+In the failed run the agent waited with `sleep 60` (once `sleep 90`) and only then reported. The
+scripts print progress every 30 s, but into the background task's output, which the user does not
+see. The skill now limits one wait to 30 s. An interactive session was not checked.
