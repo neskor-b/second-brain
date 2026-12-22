@@ -23,9 +23,17 @@ by source reading. No real `qmd pull` and no agent-host run was done.
 |---|---|---|---|---|---|
 | 1 | 1 | The by-hand and timed Claude Code runs predate the last skill and script changes; the Codex and empty-cache download runs were never done (round-3 finding 2) | `verification.md:3-4,39-55` | AC-04, AC-12, AC-13 | Fix now — Claude Code runs repeated at once; Codex and download runs before ship |
 
+## Runs repeated during this review
+
+The Claude Code by-hand and timed runs were repeated on 39ea8cd and all passed; see
+[verification.md](../verification.md). This closes the AC-04, AC-12 and AC-13 part of finding 1.
+
+Seen in those runs, not triaged as a finding: with `permissions.blockReadsOutsideWorkingDirectories`
+set, the host denies the script path form that `SKILL.md` gives (`<skill-folder>/../../scripts/`),
+and the agent runs the direct path instead of asking for approval. Only headless `--plugin-dir` runs
+were checked.
+
 ## Follow-up work
 
-- **Reviewer, now:** repeat the Claude Code by-hand and timed runs on the current code and record them
-  in `verification.md`.
 - **Before ship:** one Codex run and one empty-cache download run, recorded in `verification.md`;
   then T1 and T12 can leave `blocked`.
