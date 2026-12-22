@@ -17,7 +17,7 @@ The Owner is starting a new personal Zettelkasten and has no vault yet. Before t
 
 No deadline drives the timing. Vault setup is the first roadmap step with no open decision in front of it, and search-before-create (step 4) depends on it.
 
-The committed approach: one vault setup action that creates or repairs a vault in the folder the Owner chooses (the current one, or a new one to be created), and reports success only after a trial search has proven that the chosen multilingual model is the one in use.
+The committed approach: one vault setup action that creates or repairs a vault in the folder the Owner chooses (the current one, or a new one to be created), and reports success only after a trial search has proven that the chosen multilingual model (recorded in the roadmap's decisions) is the one in use.
 
 Carried to design as risks: the action must act on the folder the Owner chose and never on the plugin's own; search may be weaker while the vault holds only a few short notes; where the search index lives must not break the rule that nothing about a vault is remembered outside it (downloaded models are shared by the whole machine).
 
@@ -69,14 +69,14 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 ## 5. Acceptance criteria
 
 ### AC-01 (US-01) — happy path
-**Given** the Owner has chosen an empty or not yet existing folder, where files left by the operating system or the note application do not count as content
+**Given** the Owner has chosen an empty or not yet existing folder; only the .DS_Store file, the .obsidian settings folder and a .git folder are ignored, and any visible file, even the note application's starter note, means the folder is not empty
 **When** the Owner runs vault setup and approves the proposal
-**Then** the vault holds areas for notes, maps, sources and attachments, plus a system area with the vault agreements, the style profile and the vault marker, and the Owner is told it is ready
+**Then** the vault holds areas named notes, maps, sources and attachments, plus a system area named _system (these names are the same in every language) with the vault agreements, the style profile and the vault marker, and the Owner is told it is ready; a new style profile has empty sections and a count of zero accepted notes, with no questionnaire
 
 ### AC-02 (US-02) — happy path
 **Given** the vault structure has been created
 **When** setup runs the trial search
-**Then** the Owner is told the vault is ready only if the trial proves that the chosen model served it, and every model that a later search needs is already on the machine
+**Then** the Owner is told the vault is ready only if a search using every model that a later search needs finds a temporary sample text and the trial proves that the chosen model served it; a failure of any of those models means not ready, and the sample is removed afterwards
 
 ### AC-03 (US-02) — domain invariant violation
 **Given** the chosen model cannot be proven to be the one in use
@@ -94,29 +94,29 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 **Then** setup refuses, explains why and changes nothing
 
 ### AC-06 (US-01) — domain invariant violation
-**Given** the current folder lies inside an existing vault
-**When** the Owner runs vault setup there
+**Given** the chosen folder lies inside a vault that carries the plugin's vault marker
+**When** the Owner runs vault setup on it
 **Then** setup refuses and names the vault that already contains the folder
 
 ### AC-07 (US-04) — happy path
 **Given** a vault with a marker, whether healthy, incomplete, interrupted or moved
-**When** the Owner runs vault setup again and approves
-**Then** setup adds or reconnects only what is missing or wrong, changes no note, agreement or style profile, rewrites only the search settings and index that the plugin itself created, and repeats the trial search
+**When** the Owner runs vault setup again
+**Then** setup adds or reconnects only what is missing or wrong, changes no note, agreement or style profile, rewrites only the search settings and index that the plugin itself created (settings the Owner edited by hand only after the proposal has shown that change), and repeats the trial search; a proposal and approval are needed only when something would be created, rewritten or downloaded, otherwise the checks run at once
 
 ### AC-08 (US-04) — error
 **Given** setup is interrupted or a model download fails
 **When** the Owner looks at the result
-**Then** the vault is reported as unfinished with the reason, and running setup again continues from there
+**Then** the vault carries its marker in an unfinished state, written before anything else, running setup again continues from there, the reason is reported whenever setup could catch the failure, and other actions do not accept the vault until it is ready
 
 ### AC-09 (US-05) — cross-context
 **Given** the search tool or another prerequisite on the machine is missing
 **When** the Owner runs vault setup
-**Then** setup names what is missing and how to get it, installs nothing and does not claim success
+**Then** setup checks this before showing any proposal, names what is missing and how to get it, leaves the folder unchanged, installs nothing and does not claim success
 
 ### AC-10 (US-06) — domain invariant
 **Given** a ready vault
 **When** a search is run over it
-**Then** files from the system area never appear among the results
+**Then** notes, maps and source records can all appear among the results, and attachments and files from the system area never do
 
 ### AC-11 (US-01) — happy path
 **Given** setup has created a vault
@@ -127,6 +127,11 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 **Given** the Owner talks to the agent in a particular language
 **When** setup creates the vault agreements and the style profile
 **Then** both are written in that language, and no language is fixed in advance by the plugin
+
+### AC-13 (US-04) — error
+**Given** a vault whose existing agreements file is empty, cut off or lacks some of the starting rules
+**When** the Owner runs vault setup again
+**Then** setup leaves the file unchanged, names what is missing compared with the starting rules, and this alone does not stop the vault from being ready; a missing agreements file is created anew after approval, in the language of the current conversation
 
 ## 6. Non-functional requirements
 
@@ -146,7 +151,7 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 - **AuthZ/AuthN impact:** none; the only control is the Owner's approval.
 - **Abuse cases:**
   - wrong folder: refused unless empty or marked as a vault;
-  - accidental overwrite: existing files are never changed;
+  - accidental overwrite: notes, agreements and the style profile are never changed; only the plugin's own search settings and index may be rewritten;
   - note content leaving the machine: search runs locally.
 - **Security review:** N/A — single local user, no new access boundary.
 
