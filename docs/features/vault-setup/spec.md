@@ -166,3 +166,79 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 - [ ] How is the chosen model proven on a vault with no notes? Default now: index a temporary sample and prove the model for both the indexing and the trial query. — owner: neskor, due: before sdd:design
 - [ ] Searches through the plugin check the model on each call; how is a mismatch from runs outside the plugin detected? Default now: repeating setup detects it. — owner: neskor, due: step 4 specify
 - [ ] How large is the first download really? Default now: state about 2.9 GB. — owner: neskor, due: before sdd:tasks
+
+## Test plan
+
+Levels: **unit** (pure logic or file content, no search tool), **integration** (a script against real temporary folders and the local search tool), **contract** (the shape of what a script hands to the skill, against [cli.md](./contracts/cli.md)), **e2e** (the whole setup run; "by hand" means in an agent host, because the skill's behaviour is instructions to an agent), **load** (timed runs). No UI surface is declared, so there are no UI levels.
+
+### AC coverage
+
+| AC | Test name | Level | Expected outcome |
+|---|---|---|---|
+| AC-01 | `new folder gets all areas and an unfinished marker` | integration | The five areas, marker and search settings exist; for a folder holding only the ignored items as well |
+| AC-01 | `empty folder ends as a ready vault in one run` | e2e | Vault is ready; agreements exist; style profile has empty sections and a zero count |
+| AC-02 | `trial marks the vault ready after proving the model` | integration | Ready, the chosen model is named, the sample is gone |
+| AC-02 | `a failing search model leaves the vault not ready` | integration | Not ready, the failure is reported, the sample is gone |
+| AC-02 | `full run ends ready with no sample left` | e2e | Ready only after the trial; no sample on disk or in the index |
+| AC-03 | `vectors from another model are not accepted` | integration | Not ready; the message names the invariant "search uses the chosen model" |
+| AC-04 | `check and plan change and download nothing` | integration | Folder is byte-identical; no model is fetched |
+| AC-04 | `declined proposal leaves the folder untouched` (by hand) | e2e | Nothing created, changed or downloaded |
+| AC-05 | `non-empty folder without a marker is refused` | integration | Refused with the reason, also when the only file is the note application's starter note; nothing changed |
+| AC-06 | `enclosing vault is found for a nested path` | unit | The containing vault is identified, also for a path that does not exist yet |
+| AC-06 | `folder inside a vault is refused` | integration | Refused, the containing vault is named, nothing changed |
+| AC-07 | `repair adds only what is missing and keeps owner files` | integration | Healthy, incomplete, interrupted and moved vaults are repaired; notes, agreements and style profile are byte-identical |
+| AC-07 | `edited settings are rewritten only after approval` | integration | Without approval nothing changes; with it only the settings are rewritten |
+| AC-07 | `moved vault becomes ready again` | e2e | Trial passes; no owner file changed; no approval needed when nothing is to be changed |
+| AC-08 | `marker is written unfinished before anything else` | integration | The unfinished marker exists even when the next write fails |
+| AC-08 | `failed model download can be continued` | integration | Reason reported, vault stays unfinished, the next run continues |
+| AC-08 | `killed trial is cleaned up by the next run` | integration | Vault is not ready after the kill; the leftover sample is removed by the next run |
+| AC-09 | `missing prerequisite is named before any proposal` | integration | Each missing item is named with how to get it; folder unchanged; nothing installed |
+| AC-10 | `search returns notes, maps and sources only` | integration | All three kinds appear; nothing from the system area or attachments does |
+| AC-11 | `starting agreements state every rule` | unit | Each starting rule and the threshold of 10 accepted notes are present |
+| AC-12 | `system files follow the conversation language` (by hand) | e2e | Agreements and style profile are in the language of the conversation; folder names stay English |
+| AC-13 | `existing damaged agreements are never written` | integration | Empty or cut-off file is byte-identical and does not block ready; a missing one is reported as missing |
+| AC-13 | `missing rules are named and a missing file is recreated` (by hand) | e2e | The missing rules are named; a missing file is created after approval |
+
+### Edge cases / error paths
+
+| Case | Level | Expected outcome |
+|---|---|---|
+| Relative path, a file, or a folder inside the plugin | integration | Refused, nothing changed |
+| Marker unreadable or of an unknown format | integration | Refused, nothing changed |
+| Settings edited, for example to run a command | integration | The search tool is not started |
+| Settings file absent | integration | The search tool is not started |
+| Environment points the search tool at other settings, index or models | integration | The redirection does not reach the search tool |
+| Index unreadable or built with another model | integration | Reported as such; rebuilt only after approval |
+| Agreements or style profile missing at the trial | integration | Not ready, the missing file is the reason |
+| Trial sample not found by one of the searches | integration | Not ready, vault stays unfinished |
+| Long silent download | integration | A progress or waiting notice still appears |
+| Proposal declined on a ready vault with edited settings (by hand) | e2e | Nothing changes and the marker stays ready (owner decision, see [sync report](./contracts/api-sync-report.md)) |
+| Each command's success and failure output | contract | Matches the agreed shape; a failure prints no result |
+| Setup run in Claude Code and in Codex (by hand) | e2e | Passes in 2 of 2 hosts; a blocked step is reported as not ready |
+| Nothing about the vault is stored outside it | integration | No record found outside the vault apart from the shared models |
+
+### Test data and integration strategy
+
+- Each test builds its own temporary folders; fixtures cover empty, ignored-only, non-empty, nested, healthy, incomplete and interrupted vaults. Cleanup is per test.
+- Preservation is checked by comparing every file's content before and after.
+- The success path, the wrong-model case and search scope use the real local search tool and real index files. A stand-in search tool is used only to provoke failures and to prove the tool was not started. It never proves "ready".
+- Tests that need the real tool or its models are skipped when these are absent, and never start a download. A skipped run does not count as a pass for AC-02, AC-03 or AC-10.
+- Model caches are isolated per suite but reuse the already downloaded models.
+
+### NFR validation (load)
+
+One user and one run at a time, on the Owner's machine.
+
+- First run: 1 timed run on an empty folder with models cached; elapsed time without download ≤ 180 s.
+- Repeat run: 3 consecutive runs on a healthy vault; each elapsed time ≤ 60 s.
+- Visibility: 1 first run with an empty model cache, for the whole download; longest gap without progress or a waiting notice ≤ 60 s, and the size is stated before approval.
+
+### CI placement
+
+- The repository has no remote pipeline: the local check gate runs unit, contract and integration tests before every commit.
+- Real-model tests run on the Owner's Mac before release; timed runs and by-hand runs happen once before release and again after the skill changes.
+
+### Not testable within this feature
+
+- AC-08 "other actions do not accept the vault until it is ready": no other action exists yet. This plan checks only the unfinished marker; the refusal is tested with search-before-create (roadmap step 4).
+- AC-10: there is no search command yet, so the test searches the vault with the local search tool directly.
