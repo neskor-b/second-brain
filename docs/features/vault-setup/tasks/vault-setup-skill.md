@@ -9,8 +9,8 @@ files_hint: ["skills/vault-setup/SKILL.md", "skills/vault-setup/agents/openai.ya
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Write the `vault-setup` skill that runs check, propose, apply, prove, report

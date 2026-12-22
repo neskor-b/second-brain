@@ -1,0 +1,5 @@
+interface:
+  display_name: "Vault setup"
+  short_description: "Create or repair a Second Brain vault and prove its search"
+policy:
+  allow_implicit_invocation: true

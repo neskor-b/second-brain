@@ -206,7 +206,7 @@
         "skills/vault-setup/agents/openai.yaml"
       ],
       "file": "docs/features/vault-setup/tasks/vault-setup-skill.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
