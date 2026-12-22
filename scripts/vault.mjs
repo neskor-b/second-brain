@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Creates and repairs the structure of a vault (vault-setup ADR-0002). `plan` only reads;
+// skills call `node <plugin-root>/scripts/vault.mjs <command> <vault>` and own the approval.
+import { existsSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { CliError, printJson, runMain } from "./lib/cli.mjs";
+import { diffSettings, SETTINGS_PATH, settingsStatus } from "./lib/search-settings.mjs";
+import { vaultPath } from "./lib/vault-path.mjs";
+import { findEnclosingVault, MARKER_PATH, readMarker } from "./lib/vault-state.mjs";
+
+const AREAS = ["notes", "maps", "sources", "attachments", "_system"];
+const AGREEMENTS_PATH = "_system/agreements.md";
+const STYLE_PROFILE_PATH = "_system/style-profile.md";
+// What may already be there in a folder that still counts as empty (spec AC-01).
+const IGNORED = { ".DS_Store": "isFile", ".obsidian": "isDirectory", ".git": "isDirectory" };
+
+const isEmpty = (vault) =>
+  !existsSync(vault) ||
+  readdirSync(vault, { withFileTypes: true }).every(
+    (entry) => Object.hasOwn(IGNORED, entry.name) && entry[IGNORED[entry.name]](),
+  );
+
+const isFolder = (path) => existsSync(path) && statSync(path).isDirectory();
+
+// Refuses the wrong folder, otherwise reports what setup would do to its structure.
+function inspect(vault) {
+  const enclosing = findEnclosingVault(vault);
+  if (enclosing) throw new CliError(`vault.nested: folder is inside the vault ${enclosing}`);
+
+  const marker = readMarker(vault);
+  if (marker.kind === "bad") {
+    throw new CliError(`vault.bad_marker: ${MARKER_PATH} cannot be read or has an unknown format`);
+  }
+  if (marker.kind === "none" && !isEmpty(vault)) {
+    throw new CliError(`vault.not_empty: the folder has content and is not a vault: ${vault}`);
+  }
+
+  const settings = settingsStatus(vault);
+  if (settings === "shadowed") {
+    throw new CliError(
+      "vault.settings_differ: .qmd/index.yaml overrides the plugin's search settings; remove it and run setup again",
+    );
+  }
+
+  const create = [
+    ...(marker.kind === "none" ? [MARKER_PATH] : []),
+    ...AREAS.filter((area) => !isFolder(join(vault, area))).map((area) => `${area}/`),
+    ...(settings === "missing" ? [SETTINGS_PATH] : []),
+  ];
+  const file = (path) => ({ path, exists: existsSync(join(vault, path)) });
+  return {
+    vault,
+    kind: marker.kind === "none" ? "new" : "existing",
+    state: marker.kind === "none" ? null : marker.state,
+    create,
+    settings: {
+      action: { missing: "create", differs: "rewrite", identical: "none" }[settings],
+      diff: settings === "differs" ? diffSettings(vault) : null,
+    },
+    agreements: file(AGREEMENTS_PATH),
+    styleProfile: file(STYLE_PROFILE_PATH),
+  };
+}
+
+const commands = {
+  plan: { flags: [], run: (vault) => printJson(inspect(vault)) },
+};
+
+const usage = () => new CliError(`cli.usage: vault.mjs <${Object.keys(commands).join("|")}> <vault>`, 2);
+
+await runMain(async ([name, path, ...flags]) => {
+  const command = Object.hasOwn(commands, name ?? "") ? commands[name] : undefined;
+  if (!command || !path || flags.some((flag) => !command.flags.includes(flag))) throw usage();
+  command.run(vaultPath(path), flags);
+});

@@ -120,6 +120,7 @@ The skill builds the proposal from `create`, `settings`, the two `exists` flags 
 | `vault.not_empty` | visible content and no marker (`.DS_Store`, `.obsidian`, `.git` ignored) | 1 |
 | `vault.nested` | inside a marked vault; the message names that vault | 1 |
 | `vault.bad_marker` | marker file cannot be parsed or has an unknown format number | 1 |
+| `vault.settings_differ` | `.qmd/index.yaml` exists; QMD would read it before the generated `index.yml`, and setup never removes a file, so the Owner removes it | 1 |
 
 ```text
 second-brain: vault.nested: folder is inside the vault /Users/<user>/vault

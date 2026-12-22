@@ -77,7 +77,7 @@
         "tests/fixtures/"
       ],
       "file": "docs/features/vault-setup/tasks/vault-plan.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

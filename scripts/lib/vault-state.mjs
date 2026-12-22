@@ -50,7 +50,7 @@ export function writeMarker(vaultDir, state) {
 export function realPath(path) {
   const absolute = resolve(path);
   try {
-    return realpathSync(absolute);
+    return realpathSync.native(absolute);
   } catch (error) {
     if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error;
     const parent = dirname(absolute);

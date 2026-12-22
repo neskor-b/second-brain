@@ -9,8 +9,8 @@ files_hint: ["scripts/vault.mjs", "tests/vault.test.mjs", "tests/fixtures/"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Add the read-only `vault.mjs plan` command
