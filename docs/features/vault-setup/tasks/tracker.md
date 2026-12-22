@@ -13,7 +13,7 @@
 | T3 | [Generate the search settings and run QMD only inside an accepted vault](search-settings-and-qmd-env.md) | infra | neskor | M | T1 | done | COMMIT |
 | T4 | [Add the read-only `vault.mjs plan` command](vault-plan.md) | app | neskor | M | T2, T3 | done | COMMIT |
 | T5 | [Add `vault.mjs apply` with marker-first repair](vault-apply.md) | app | neskor | M | T4 | done | COMMIT |
-| T6 | [Add `qmd.mjs check` for prerequisites, models and index](qmd-check.md) | ports | neskor | M | T2, T3 | todo | — |
+| T6 | [Add `qmd.mjs check` for prerequisites, models and index](qmd-check.md) | ports | neskor | M | T2, T3 | done | COMMIT |
 | T7 | [Add `qmd.mjs download` and `rebuild`](qmd-download-rebuild.md) | ports | neskor | M | T6 | todo | — |
 | T8 | [Add `qmd.mjs trial`, the only command that writes `ready`](qmd-trial.md) | ports | neskor | M | T7 | todo | — |
 | T9 | [Write the starting vault agreements and style-profile skeleton](starting-agreements-and-style-profile.md) | docs | neskor | S | — | done | COMMIT |

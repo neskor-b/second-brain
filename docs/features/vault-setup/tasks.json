@@ -121,7 +121,7 @@
         "package.json"
       ],
       "file": "docs/features/vault-setup/tasks/qmd-check.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

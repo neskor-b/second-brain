@@ -9,8 +9,8 @@ files_hint: ["scripts/qmd.mjs", "scripts/lib/model-state.mjs", "tests/qmd.test.m
 owner: "neskor"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Add `qmd.mjs check` for prerequisites, models and index
