@@ -5,7 +5,7 @@ updated_at: "2026-11-29"
 reflects_commit: "1a7d586"
 # machine-readable keys — encode the DECIDED toolchain (greenfield); "" = not decided / not applicable.
 # implement's command-detection cascade reads test_cmd/lint_cmd right after the settings override.
-language: "javascript (node >=22, ESM, no build step)"
+language: "javascript (node >=22.13, ESM, no build step)"
 build_cmd: "claude plugin validate ."
 test_cmd: "npm test"
 lint_cmd: "npm run lint"
@@ -24,13 +24,13 @@ frontend: ""                 # no frontend
 ## Stack
 
 - **What it is:** a personal agent plugin — one repo installed into both **Claude Code** and
-  **Codex** — that helps the owner build a Ukrainian-first Obsidian Zettelkasten, with semantic
+  **Codex** — that helps the owner build an Obsidian Zettelkasten in their own language, with semantic
   search through QMD (`idea-brief.md` §7). No server, no UI, no own database.
 - **Skills (the product surface):** Markdown Agent Skills — `skills/<name>/SKILL.md` +
   `references/` — one shared tree read by both hosts. Skill instructions are written in English;
-  vault content follows the vault language (Ukrainian), per the base skill
+  vault content follows the owner's language (no language is hardcoded), per the base skill
   (`skills` repo, `skills/knowledge/obsidian-zettelkasten/SKILL.md`). → [ADR-0002](adr/0002-skills-first-plugin-with-shared-skills-tree.md)
-- **Helper scripts:** JavaScript, Node ≥ 22, ES modules (`.mjs`), **zero runtime dependencies**,
+- **Helper scripts:** JavaScript, Node ≥ 22.13, ES modules (`.mjs`), **zero runtime dependencies**,
   no build/transpile step. Node is already required by QMD, so no new runtime is introduced.
   → [ADR-0001](adr/0001-write-helper-scripts-in-dependency-free-node-esm.md)
 - **Search engine:** QMD (`@tobilu/qmd`, verified with 2.9.0) via its **CLI only**, behind one
@@ -98,7 +98,8 @@ concrete example of each.
   discover it, no per-host registration code. Per-skill Codex metadata in `agents/openai.yaml`, as
   in the base skill (`skills` repo, `skills/knowledge/obsidian-zettelkasten/agents/openai.yaml`). → ADR-0002
 - **Skill ↔ script boundary:** skills own judgement (guided mode, proposals, approvals); scripts
-  own deterministic mechanics and never write notes or decide. A skill references a script by a
+  own deterministic mechanics and never write notes or decide (except the vault-setup trial's
+  temporary sample in `notes/`, removed at once). A skill references a script by a
   path relative to its own folder (`../../scripts/<x>.mjs`), per the base skill's rule "resolve
   bundled paths relative to this skill" (`…/obsidian-zettelkasten/SKILL.md`, §Resolve context). → ADR-0002
 - **QMD access:** only through `scripts/qmd.mjs`; no skill calls `qmd` directly. The wrapper sets
@@ -111,8 +112,9 @@ concrete example of each.
 - **IDs:** each note's `id` is a UUID generated once and preserved through revisions and renames
   (`skills` repo, `…/obsidian-zettelkasten/references/notes.md:21`). The plugin generates no other IDs.
 - **Persistence / DB access:** none owned. The vault's Markdown files are the source of truth;
-  the QMD index is derived and rebuildable (`qmd embed -f`). Scripts read the vault; only
-  skills write notes, and only after approval. → ADR-0003
+  the QMD index is derived and rebuildable (`qmd embed -f`). Scripts never write notes; only
+  skills do, after approval. Vault-setup scripts write the marker, areas and search settings after
+  approval, and the trial writes then removes a sample in `notes/`. → ADR-0003, vault-setup ADR-0002
 - **Migrations:** none (no datastore). A change to the index shape or embedding model is a
   re-embed, not a migration.
 - **Tests:** `node:test` + `node:assert/strict`, files `tests/<unit>.test.mjs`; fixture vaults
@@ -120,8 +122,8 @@ concrete example of each.
   absent. Skill behaviour can later be checked with `claude plugin eval` (`evals/`) — not in the scaffold.
 - **Inter-module communication:** skill → script via shell invocation and JSON stdout; script →
   QMD via child process. No network, no MCP server in v1. → ADR-0003
-- **Language:** code, skill instructions, manifests and docs in English; chat and vault content
-  in Ukrainian (`.claude/sdd.local.md` `artifact_language: en`; brief §3).
+- **Language:** code, skill instructions, manifests and docs in English (`.claude/sdd.local.md`
+  `artifact_language: en`); chat and vault content in the owner's language (roadmap §Decisions so far).
 - **UI / styling:** N/A — no frontend.
 
 ## Datastores
@@ -129,7 +131,7 @@ concrete example of each.
 | Store | Engine | Accessed via | Notes |
 |---|---|---|---|
 | Obsidian vault | Markdown files on the owner's disk (outside this repo) | skills (write, after approval; mechanics via `obsidian-skills`); scripts (read-only scan) | Source of truth; layout + `_system/` created by vault-setup (step 3) |
-| QMD index | SQLite managed by QMD, one per vault | `scripts/qmd.mjs` only | Derived; models in `~/.cache/qmd/models/` (~2.9 GB); exact index/config location decided in step 3 |
+| QMD index | SQLite managed by QMD, one per vault | `scripts/qmd.mjs` only | Derived; models in `~/.cache/qmd/models/` (~2.6 GB); config and index in the vault's `.qmd/` (vault-setup ADR-0001) |
 
 ## Frontend / UI foundation
 
@@ -146,7 +148,7 @@ concrete example of each.
 ## Constraints & known tech-debt
 
 - **macOS only, single operator** (brief §3, §5) — no cross-OS paths or Windows support in v1.
-- **QMD runtime:** Node ≥ 22, Homebrew SQLite on macOS, ~2.9 GB of models — a precondition the
+- **QMD runtime:** Node ≥ 22.13, Homebrew SQLite on macOS, ~2.6 GB of models — a precondition the
   vault-setup step must check, not install silently (base skill: "do not silently install dependencies").
 - **Silent model fallback** (brief §6 risk 5) — every QMD call goes through the wrapper's trust +
   model check; index and query must use the same model.

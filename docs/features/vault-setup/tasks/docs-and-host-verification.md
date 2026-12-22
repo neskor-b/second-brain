@@ -9,8 +9,8 @@ files_hint: ["AGENTS.md", "docs/architecture-map.md", "docs/features/vault-setup
 owner: "neskor"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "blocked"
+step: "GATE — Codex host run and download visibility check not done"
 ---
 
 # T12 — Update the project conventions and verify timing in both hosts
