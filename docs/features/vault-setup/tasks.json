@@ -182,7 +182,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/vault-setup/tasks/starting-agreements-and-style-profile.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

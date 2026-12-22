@@ -9,8 +9,8 @@ files_hint: ["skills/vault-setup/references/", "tests/skill-references.test.mjs"
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Write the starting vault agreements and style-profile skeleton
