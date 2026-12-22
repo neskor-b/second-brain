@@ -346,6 +346,113 @@
       ],
       "file": "docs/features/vault-setup/tasks/review-text-fixes.md",
       "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Report the cause of a failed qmd run, not its last line",
+      "layer": "ports",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "With multi-line stderr as qmd and Node print it, the reported reason is the error line, not the Node version or the qmd doctor hint.",
+      "files_hint": [
+        "scripts/lib/qmd-process.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/vault-setup/tasks/report-failure-cause.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "Pull a model beside local placeholders and pin that cached models survive",
+      "layer": "ports",
+      "deps": [
+        "T18"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-08"
+      ],
+      "dod": "The pull settings name the model once; the other roles are a local placeholder. A test fails if the pull can see cached models.",
+      "files_hint": [
+        "scripts/lib/search-settings.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/",
+        "docs/features/vault-setup/contracts/cli.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/pin-cached-models.md",
+      "status": "todo"
+    },
+    {
+      "id": "T20",
+      "title": "Test the link refusal of download, rebuild and trial",
+      "layer": "tests",
+      "deps": [
+        "T19"
+      ],
+      "acs": [],
+      "dod": "Removing the link check in assertAcceptedVault makes a test fail.",
+      "files_hint": [
+        "tests/qmd-trial.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/test-linked-folders-in-qmd.md",
+      "status": "todo"
+    },
+    {
+      "id": "T21",
+      "title": "Finish the trial when the progress pipe is closed",
+      "layer": "ports",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "A closed stderr does not crash the trial; no sample is left.",
+      "files_hint": [
+        "scripts/lib/qmd-process.mjs",
+        "tests/qmd-trial.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/survive-closed-progress-pipe.md",
+      "status": "todo"
+    },
+    {
+      "id": "T22",
+      "title": "List a qmd that does not run as a missing prerequisite",
+      "layer": "ports",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "check lists qmd with howToGet and the reason when qmd --version fails.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/model-state.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/vault-setup/tasks/report-broken-qmd.md",
+      "status": "todo"
+    },
+    {
+      "id": "T23",
+      "title": "Fix the README wording, status and Node version",
+      "layer": "docs",
+      "deps": [
+        "T22"
+      ],
+      "acs": [],
+      "dod": "No broken sentence; status names the vault-setup skill; Node >= 22.13.",
+      "files_hint": [
+        "README.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/fix-readme.md",
+      "status": "todo"
     }
   ]
 }

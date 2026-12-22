@@ -79,7 +79,10 @@ test("a failed pull reports why and leaves every cached model in place", () => {
     home,
     env: { TMPDIR: temporary, FAKE_QMD: JSON.stringify({ offline: [MODELS.expand.file] }) },
   });
-  assert.match(refused(result, "models.download_failed"), /expand model: .*no network.*run setup again/);
+  assert.match(
+    refused(result, "models.download_failed"),
+    /expand model: .*StatusCodeError: no network \(Status code: 403\); run setup again/,
+  );
   assert.deepEqual(
     readdirSync(join(home, ".cache", "qmd", "models")).sort(),
     [MODELS.rerank.file, MODELS.embed.file].sort(),
@@ -168,4 +171,15 @@ test("a failed rebuild leaves the vault unfinished", () => {
   });
   assert.match(refused(result, "index.rebuild_failed"), /out of memory/);
   assert.equal(readMarker(vault).state, "unfinished");
+});
+
+test("a failure qmd reports itself names the cause, not its closing advice", () => {
+  const standIn = fakeQmd(`exec "${process.execPath}" "${join(root, "tests", "helpers", "stand-in-qmd.mjs")}" "$@"`);
+  const result = run("rebuild", acceptedVault(), {
+    qmd: standIn,
+    env: { FAKE_QMD: JSON.stringify({ htmlModel: "embed" }) },
+  });
+  const line = refused(result, "index.rebuild_failed");
+  assert.match(line, /: Downloaded model file is an HTML page, not a GGUF model/);
+  assert.doesNotMatch(line, /qmd doctor/);
 });

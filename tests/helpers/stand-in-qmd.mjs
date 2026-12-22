@@ -8,10 +8,35 @@ import { MODELS } from "../../scripts/lib/search-settings.mjs";
 const behaviour = JSON.parse(process.env.FAKE_QMD ?? "{}");
 const [command] = process.argv.slice(2);
 
+// As Node prints an uncaught error: the source line first, the version last.
+const crash = (message) => {
+  console.error(
+    [
+      "file:///qmd/dist/llm.js:12",
+      "        throw error;",
+      "        ^",
+      "",
+      message,
+      "    at pullModels (file:///qmd/dist/llm.js:12:9)",
+      "",
+      "Node.js v24.18.0",
+    ].join("\n"),
+  );
+  process.exit(1);
+};
+
 const notes = () => readdirSync("notes").filter((name) => name.endsWith(".md"));
 
 if (behaviour.fail === command) {
   console.error("model failed to load");
+  process.exit(1);
+}
+
+// As qmd reports an error it caught: the message first, then its own advice.
+if (behaviour.htmlModel === command) {
+  console.error("Downloaded model file is an HTML page, not a GGUF model (1.2 KB).");
+  console.error("Something is intercepting the download from huggingface.co.");
+  console.error("If qmd still behaves unexpectedly, run 'qmd doctor' for diagnostics.");
   process.exit(1);
 }
 
@@ -30,8 +55,8 @@ if (command === "pull") {
     const path = join(cache, file);
     if (behaviour.offline?.includes(file)) {
       rmSync(path, { force: true });
-      console.error("no network");
-      process.exit(1);
+      console.error("Gathering information");
+      crash("StatusCodeError: no network (Status code: 403)");
     }
     if (!existsSync(path)) writeFileSync(path, "");
   }

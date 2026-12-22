@@ -46,11 +46,6 @@ function childOptions(args, vault, env) {
   return { cwd: vault, env: qmdEnv(env, vault) };
 }
 
-function failure(args, status, stderr, stdout) {
-  const detail = (stderr || stdout || "").trim().split("\n")[0];
-  return new CliError(`qmd ${args.join(" ")} exited ${status}${detail ? `: ${detail}` : ""}`);
-}
-
 const startFailure = (error) =>
   new CliError(error.code === "ENOENT" ? "qmd not found" : `qmd failed to start: ${error.message}`);
 
@@ -62,15 +57,28 @@ export function runQmd(args, { vault, env = process.env } = {}) {
   return result.stdout;
 }
 
-// Terminal control sequences and redrawn lines, as QMD's progress bars print them.
-const lastLine = (text) =>
+// The lines of qmd's output, without the terminal control sequences and redraws of its progress bars.
+const lines = (text) =>
   text
     // biome-ignore lint/suspicious/noControlCharactersInRegex: the escape character is what is stripped
     .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
     .split(/[\r\n]+/)
     .map((line) => line.trim())
-    .filter(Boolean)
-    .at(-1);
+    .filter(Boolean);
+
+// What surrounds the reason of a failure: Node's source echo, stack and version, qmd's progress and advice.
+const NOISE = /^(at |file:|throw |\^|[{}]|Node\.js v|Gathering information|If qmd still behaves unexpectedly)|\d%/;
+
+/** The line that says why qmd failed: its error line if there is one, else the first that is not noise. */
+const reason = (stderr, stdout) => {
+  const said = lines(stderr).filter((line) => !NOISE.test(line));
+  return said.find((line) => /^\w*Error\b[^:]*:/.test(line)) ?? said[0] ?? lines(stdout).at(-1);
+};
+
+function failure(args, status, stderr, stdout) {
+  const detail = reason(stderr ?? "", stdout ?? "");
+  return new CliError(`qmd ${args.join(" ")} exited ${status}${detail ? `: ${detail}` : ""}`);
+}
 
 /**
  * `runQmd` for work that can take minutes. Writes a progress line to stderr at once and then
@@ -107,7 +115,7 @@ async function watch(args, options, { label, env }) {
   let stderr = "";
   let latest;
   const collect = (chunk, previous) => {
-    latest = lastLine(chunk) ?? latest;
+    latest = lines(chunk).at(-1) ?? latest;
     return previous + chunk;
   };
   child.stdout.setEncoding("utf8").on("data", (chunk) => {
@@ -132,7 +140,7 @@ async function watch(args, options, { label, env }) {
       child.on("close", (code, signal) => resolve(code ?? signal));
     });
     if (stoppedBy) throw new CliError(`qmd ${args.join(" ")} was interrupted by ${stoppedBy}`);
-    if (status !== 0) throw failure(args, status, lastLine(stderr), lastLine(stdout));
+    if (status !== 0) throw failure(args, status, stderr, stdout);
     return { stdout, stderr };
   } finally {
     clearInterval(timer);
