@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/search-settings.mjs", "scripts/lib/qmd-process.mjs", "
 owner: "neskor"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Generate the search settings and run QMD only inside an accepted vault
