@@ -35,5 +35,6 @@
 | T25 | [End the download at once when it is stopped](stop-download-on-signal.md) | ports | neskor | S | T24 | done | COMMIT |
 | T26 | [Keep qmd warnings out of the reported failure reason](skip-qmd-warnings-in-reason.md) | ports | neskor | S | T25 | done | COMMIT |
 | T27 | [Report download progress more often than once a minute](report-progress-often.md) | docs | neskor | S | T26 | done | COMMIT |
+| T28 | [Report progress during a rebuild and a trial on a vault with notes](report-rebuild-progress.md) | docs | neskor | S | T27 | done | COMMIT |
 
-**Total:** 27 tasks; T13–T27 are review follow-ups.
+**Total:** 28 tasks; T13–T28 are review follow-ups.

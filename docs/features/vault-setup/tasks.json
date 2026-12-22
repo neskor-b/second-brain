@@ -524,6 +524,21 @@
       ],
       "file": "docs/features/vault-setup/tasks/report-progress-often.md",
       "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Report progress during a rebuild and a trial on a vault with notes",
+      "layer": "docs",
+      "deps": [
+        "T27"
+      ],
+      "acs": [],
+      "dod": "The skill sends a rebuild and a trial to the background, with the download's reporting rule, unless the vault holds only a few notes.",
+      "files_hint": [
+        "skills/vault-setup/SKILL.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/report-rebuild-progress.md",
+      "status": "done"
     }
   ]
 }
