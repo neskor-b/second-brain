@@ -9,8 +9,8 @@ files_hint: ["scripts/qmd.mjs", "scripts/lib/qmd-process.mjs", "tests/qmd.test.m
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Add `qmd.mjs download` and `rebuild`

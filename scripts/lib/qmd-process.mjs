@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { CliError } from "./cli.mjs";
 import { settingsStatus } from "./search-settings.mjs";
 import { readMarker } from "./vault-state.mjs";
@@ -34,22 +34,77 @@ export function assertAcceptedVault(vault) {
   }
 }
 
-export function runQmd(args, { vault, env = process.env } = {}) {
+// The one place a qmd child is configured; both runners go through its guards.
+function childOptions(args, vault, env) {
   if (vault) assertAcceptedVault(vault);
   else if (args.join(" ") !== "--version") throw new CliError(`qmd ${args.join(" ")} needs a vault`);
-  const result = spawnSync("qmd", args, {
-    cwd: vault,
-    encoding: "utf8",
-    env: qmdEnv(env, vault),
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (result.error?.code === "ENOENT") throw new CliError("qmd not found");
-  if (result.error) throw new CliError(`qmd failed to start: ${result.error.message}`);
-  if (result.status !== 0) {
-    const detail = (result.stderr || result.stdout || "").trim().split("\n")[0];
-    throw new CliError(`qmd ${args.join(" ")} exited ${result.status}${detail ? `: ${detail}` : ""}`);
-  }
+  return { cwd: vault, env: qmdEnv(env, vault) };
+}
+
+function failure(args, status, stderr, stdout) {
+  const detail = (stderr || stdout || "").trim().split("\n")[0];
+  return new CliError(`qmd ${args.join(" ")} exited ${status}${detail ? `: ${detail}` : ""}`);
+}
+
+const startFailure = (error) =>
+  new CliError(error.code === "ENOENT" ? "qmd not found" : `qmd failed to start: ${error.message}`);
+
+export function runQmd(args, { vault, env = process.env } = {}) {
+  const options = childOptions(args, vault, env);
+  const result = spawnSync("qmd", args, { ...options, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  if (result.error) throw startFailure(result.error);
+  if (result.status !== 0) throw failure(args, result.status, result.stderr, result.stdout);
   return result.stdout;
+}
+
+// Terminal control sequences and redrawn lines, as QMD's progress bars print them.
+const lastLine = (text) =>
+  text
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the escape character is what is stripped
+    .replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "")
+    .split(/[\r\n]+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .at(-1);
+
+/**
+ * `runQmd` for work that can take minutes. Writes a progress line to stderr at once and then
+ * every interval: qmd's latest output line if it said anything new, else how long it has run.
+ */
+export async function runQmdWithProgress(args, { vault, label, env = process.env }) {
+  const options = childOptions(args, vault, env);
+  const report = (text) => process.stderr.write(`second-brain: progress: ${text}\n`);
+  const interval = Number(env.SECOND_BRAIN_PROGRESS_MS) || 30_000;
+  const started = Date.now();
+  report(label);
+  const child = spawn("qmd", args, { ...options, stdio: ["ignore", "pipe", "pipe"] });
+  let stdout = "";
+  let stderr = "";
+  let latest;
+  const collect = (chunk, previous) => {
+    latest = lastLine(chunk) ?? latest;
+    return (previous + chunk).slice(-16_384);
+  };
+  child.stdout.setEncoding("utf8").on("data", (chunk) => {
+    stdout = collect(chunk, stdout);
+  });
+  child.stderr.setEncoding("utf8").on("data", (chunk) => {
+    stderr = collect(chunk, stderr);
+  });
+  const timer = setInterval(() => {
+    report(latest ?? `still ${label} (${Math.round((Date.now() - started) / 1000)} s)`);
+    latest = undefined;
+  }, interval);
+  try {
+    const status = await new Promise((resolve, reject) => {
+      child.on("error", (error) => reject(startFailure(error)));
+      child.on("close", (code, signal) => resolve(code ?? signal));
+    });
+    if (status !== 0) throw failure(args, status, lastLine(stderr), lastLine(stdout));
+    return stdout;
+  } finally {
+    clearInterval(timer);
+  }
 }
 
 export function parseVersion(output) {

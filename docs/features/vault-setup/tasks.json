@@ -142,7 +142,7 @@
         "tests/qmd.test.mjs"
       ],
       "file": "docs/features/vault-setup/tasks/qmd-download-rebuild.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

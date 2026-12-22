@@ -14,7 +14,7 @@
 | T4 | [Add the read-only `vault.mjs plan` command](vault-plan.md) | app | neskor | M | T2, T3 | done | COMMIT |
 | T5 | [Add `vault.mjs apply` with marker-first repair](vault-apply.md) | app | neskor | M | T4 | done | COMMIT |
 | T6 | [Add `qmd.mjs check` for prerequisites, models and index](qmd-check.md) | ports | neskor | M | T2, T3 | done | COMMIT |
-| T7 | [Add `qmd.mjs download` and `rebuild`](qmd-download-rebuild.md) | ports | neskor | M | T6 | todo | — |
+| T7 | [Add `qmd.mjs download` and `rebuild`](qmd-download-rebuild.md) | ports | neskor | M | T6 | done | COMMIT |
 | T8 | [Add `qmd.mjs trial`, the only command that writes `ready`](qmd-trial.md) | ports | neskor | M | T7 | todo | — |
 | T9 | [Write the starting vault agreements and style-profile skeleton](starting-agreements-and-style-profile.md) | docs | neskor | S | — | done | COMMIT |
 | T10 | [Write the `vault-setup` skill that runs check, propose, apply, prove, report](vault-setup-skill.md) | wiring | neskor | M | T5, T8, T9 | todo | — |
