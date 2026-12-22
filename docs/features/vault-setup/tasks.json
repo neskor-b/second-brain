@@ -509,6 +509,21 @@
       ],
       "file": "docs/features/vault-setup/tasks/skip-qmd-warnings-in-reason.md",
       "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "Report download progress more often than once a minute",
+      "layer": "docs",
+      "deps": [
+        "T26"
+      ],
+      "acs": [],
+      "dod": "In a setup from an empty model cache, no gap between messages to the user is longer than 60 s.",
+      "files_hint": [
+        "skills/vault-setup/SKILL.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/report-progress-often.md",
+      "status": "done"
     }
   ]
 }

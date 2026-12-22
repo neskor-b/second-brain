@@ -80,8 +80,9 @@ questionnaire.
 ### 5. Download and rebuild
 
 If `models.missing` was not empty, run `qmd.mjs download`. It can outlast the host's command time
-limit, so run it in the background and check on it, telling the user the latest progress line at
-least once a minute. If it fails or is cut off, running setup again continues it.
+limit, so run it in the background. The user does not see its output: until it ends, never wait more
+than 30 seconds at a time, and after every wait tell the user the latest progress line, even if it
+has barely changed. If it fails or is cut off, running setup again continues it.
 
 If `index` was `unreadable` or `wrong_model`, then run `qmd.mjs rebuild`, also in the background for
 a large vault.
@@ -92,8 +93,8 @@ Run `qmd.mjs trial` with a time limit of at least 10 minutes. It adds a temporar
 checks that the chosen model embedded it and that search finds it, and removes it.
 
 It also indexes whatever notes are not indexed yet. When `index` was `absent` or the vault has many
-notes, run it in the background like the download, without the time limit, and tell the user the
-latest progress line at least once a minute.
+notes, run it in the background like the download, without the time limit, and report its progress
+in the same way.
 
 ### 7. Report
 

@@ -34,5 +34,6 @@
 | T24 | [Fail the trial when qmd skips the reranker](fail-on-skipped-reranker.md) | ports | neskor | S | T23 | done | COMMIT |
 | T25 | [End the download at once when it is stopped](stop-download-on-signal.md) | ports | neskor | S | T24 | done | COMMIT |
 | T26 | [Keep qmd warnings out of the reported failure reason](skip-qmd-warnings-in-reason.md) | ports | neskor | S | T25 | done | COMMIT |
+| T27 | [Report download progress more often than once a minute](report-progress-often.md) | docs | neskor | S | T26 | done | COMMIT |
 
-**Total:** 26 tasks; T13–T26 are review follow-ups.
+**Total:** 27 tasks; T13–T27 are review follow-ups.
