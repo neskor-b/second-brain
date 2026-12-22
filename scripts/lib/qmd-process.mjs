@@ -107,6 +107,9 @@ export async function pullModel(uri, { label, env = process.env }) {
 // What a host or a terminal sends to stop a command.
 const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
 
+// Progress is best effort: a reader that closed the pipe must not end the run before it cleans up.
+process.stderr.on("error", () => {});
+
 // While qmd runs, a stop signal kills it and fails the call, so the caller still cleans up.
 async function watch(args, options, { label, env }) {
   const report = (text) => process.stderr.write(`second-brain: progress: ${text}\n`);

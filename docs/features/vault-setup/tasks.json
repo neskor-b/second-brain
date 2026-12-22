@@ -418,7 +418,7 @@
         "tests/qmd-trial.test.mjs"
       ],
       "file": "docs/features/vault-setup/tasks/survive-closed-progress-pipe.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T22",

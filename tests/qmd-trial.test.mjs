@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -259,4 +259,18 @@ test("download, rebuild and trial refuse a linked folder or index before qmd run
     assert.deepEqual(snapshot(outside), before, path);
     assert.equal(existsSync(qmd.log), false, path);
   }
+});
+
+test("a trial whose progress pipe closes still finishes and leaves no sample", async () => {
+  const vault = acceptedVault();
+  const before = snapshot(vault);
+  const qmd = fakeQmd(`sleep 0.2; exec "${process.execPath}" "${STAND_IN}" "$@"`);
+  const env = { ...process.env, PATH: qmd.dir, HOME: homeWithModels() };
+  const child = spawn(process.execPath, [join(root, "scripts", "qmd.mjs"), "trial", vault], { env });
+  child.stderr.destroy();
+  child.stdout.resume();
+  const status = await new Promise((resolve) => child.on("close", resolve));
+  assert.equal(status, 0);
+  assert.equal(readMarker(vault).state, "ready");
+  assertOnlyPluginFilesChanged(before, snapshot(vault));
 });

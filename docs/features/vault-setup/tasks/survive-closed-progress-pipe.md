@@ -7,8 +7,8 @@ blocks: []
 acs: ["AC-08"]
 files_hint: ["scripts/lib/qmd-process.mjs", "tests/qmd-trial.test.mjs"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T21 — Finish the trial when the progress pipe is closed
