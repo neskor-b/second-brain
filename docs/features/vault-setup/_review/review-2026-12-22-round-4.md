@@ -22,6 +22,7 @@ by source reading. No real `qmd pull` and no agent-host run was done.
 | # | Stage | Finding | Where | AC | Verdict |
 |---|---|---|---|---|---|
 | 1 | 1 | The by-hand and timed Claude Code runs predate the last skill and script changes; the Codex and empty-cache download runs were never done (round-3 finding 2) | `verification.md:3-4,39-55` | AC-04, AC-12, AC-13 | Fix now — Claude Code runs repeated at once; Codex and download runs before ship |
+| 2 | 1 | With an empty model cache the user gets no message for up to 92 s during setup; the skill allows a wait of a whole minute before reporting | `skills/vault-setup/SKILL.md:81-82` | spec §6 Visibility | Fix now |
 
 ## Runs repeated during this review
 
@@ -35,5 +36,6 @@ were checked.
 
 ## Follow-up work
 
+- **Now:** 2 — no single wait longer than 30 s, then repeat the empty-cache download run.
 - **Before ship:** one Codex run and one empty-cache download run, recorded in `verification.md`;
   then T1 and T12 can leave `blocked`.
