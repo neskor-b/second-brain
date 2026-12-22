@@ -18,18 +18,23 @@ import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker, writeMarker } from "./lib/vault-state.mjs";
 
-const hasQmd = () => {
+// Null when qmd runs, else why it does not; "qmd not found" means it is not installed at all.
+const qmdProblem = () => {
   try {
     runQmd(["--version"]);
-    return true;
+    return null;
   } catch (error) {
-    if (error.message === "qmd not found") return false;
-    throw error;
+    return error.message;
   }
 };
 
 async function check(vault) {
-  const missing = missingPrerequisites({ hasQmd: hasQmd() });
+  const problem = qmdProblem();
+  const missing = missingPrerequisites({ hasQmd: problem === null });
+  if (problem !== null && problem !== "qmd not found") {
+    const qmd = missing.find((item) => item.name === "qmd");
+    qmd.howToGet += ` (the installed qmd does not run: ${problem})`;
+  }
   const ok = missing.length === 0;
   return {
     prerequisites: { ok, missing },

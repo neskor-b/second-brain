@@ -7,8 +7,8 @@ blocks: []
 acs: ["AC-09"]
 files_hint: ["scripts/qmd.mjs", "scripts/lib/model-state.mjs", "tests/"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T22 — List a qmd that does not run as a missing prerequisite

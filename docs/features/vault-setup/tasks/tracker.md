@@ -29,7 +29,7 @@
 | T19 | [Pull a model beside local placeholders and pin that cached models survive](pin-cached-models.md) | ports | neskor | S | T18 | done | COMMIT |
 | T20 | [Test the link refusal of download, rebuild and trial](test-linked-folders-in-qmd.md) | tests | neskor | S | T19 | done | COMMIT |
 | T21 | [Finish the trial when the progress pipe is closed](survive-closed-progress-pipe.md) | ports | neskor | S | T20 | done | COMMIT |
-| T22 | [List a qmd that does not run as a missing prerequisite](report-broken-qmd.md) | ports | neskor | S | T21 | todo | — |
+| T22 | [List a qmd that does not run as a missing prerequisite](report-broken-qmd.md) | ports | neskor | S | T21 | done | COMMIT |
 | T23 | [Fix the README wording, status and Node version](fix-readme.md) | docs | neskor | S | T22 | todo | — |
 
 **Total:** 23 tasks; T13–T23 are review follow-ups.

@@ -75,7 +75,7 @@ directly and does **not** run QMD inside `<vault>`, because the folder is not ye
 | Field | Type | Values |
 |---|---|---|
 | `prerequisites.ok` | boolean | `false` stops the run before any proposal (AC-09) |
-| `prerequisites.missing[]` | `{ name, howToGet }` | `name`: `node` (< 22.13), `qmd`, `sqlite` (Homebrew SQLite) |
+| `prerequisites.missing[]` | `{ name, howToGet }` | `name`: `node` (< 22.13), `qmd` (not installed, or `--version` fails: `howToGet` then gives the reason), `sqlite` (Homebrew SQLite) |
 | `models.missing[]` | array of `embed` \| `rerank` \| `expand` | empty when all three are cached |
 | `models.downloadBytes` | integer | expected size of the missing files; `0` when none |
 | `index` | string | `absent` \| `ok` \| `unreadable` \| `wrong_model` |

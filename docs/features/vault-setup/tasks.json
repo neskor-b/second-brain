@@ -437,7 +437,7 @@
         "tests/"
       ],
       "file": "docs/features/vault-setup/tasks/report-broken-qmd.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T23",

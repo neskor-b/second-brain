@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { missingPrerequisites } from "../scripts/lib/model-state.mjs";
@@ -100,4 +100,15 @@ test("check refuses a bad path", () => {
   assert.equal(result.status, 1);
   assert.equal(result.stdout, "");
   assert.match(result.stderr, /^second-brain: vault\.bad_path: /);
+});
+
+test("a qmd that does not run is a missing prerequisite, with the reason", () => {
+  const broken = fakeQmd();
+  writeFileSync(join(broken.dir, "qmd"), '#!/bin/sh\necho "Error: ERR_DLOPEN_FAILED" >&2\nexit 1\n');
+  const { prerequisites, models, index } = check(tmp(), { qmd: broken });
+  assert.equal(prerequisites.ok, false);
+  const [missing] = prerequisites.missing;
+  assert.equal(missing.name, "qmd");
+  assert.match(missing.howToGet, /^npm install -g @tobilu\/qmd \(.*ERR_DLOPEN_FAILED.*\)$/);
+  assert.deepEqual([models, index], [null, null]);
 });
