@@ -7,8 +7,8 @@ blocks: []
 acs: ["AC-08"]
 files_hint: ["scripts/vault.mjs","scripts/qmd.mjs","scripts/lib/vault-state.mjs"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Continue after an interrupted first marker write and keep one error shape

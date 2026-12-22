@@ -22,7 +22,7 @@
 | T12 | [Update the project conventions and verify timing in both hosts](docs-and-host-verification.md) | docs | neskor | M | T10, T11 | blocked | GATE — Codex host run and download visibility check not done |
 | T13 | [Keep cached models on a failed download and report the reason](keep-cached-models.md) | ports | neskor | S | T7 | done | COMMIT |
 | T14 | [Refuse linked system folders and an index with other collections](refuse-links-and-foreign-index.md) | ports | neskor | S | T13 | done | COMMIT |
-| T15 | [Continue after an interrupted first marker write and keep one error shape](interrupted-marker-and-error-shape.md) | domain | neskor | S | T14 | todo | — |
+| T15 | [Continue after an interrupted first marker write and keep one error shape](interrupted-marker-and-error-shape.md) | domain | neskor | S | T14 | done | COMMIT |
 | T16 | [Clean up an interrupted trial and accept any note name](trial-signals-and-names.md) | ports | neskor | S | T15 | todo | — |
 | T17 | [Fix the skill instructions and the language wording](review-text-fixes.md) | docs | neskor | S | T16 | todo | — |
 

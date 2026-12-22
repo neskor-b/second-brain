@@ -19,7 +19,7 @@ export function readMarker(vaultDir) {
     text = readFileSync(join(vaultDir, MARKER_PATH), "utf8");
   } catch (error) {
     if (error.code === "ENOENT" || error.code === "ENOTDIR") return { kind: "none" };
-    throw error;
+    return { kind: "bad", ours: false };
   }
   let marker;
   try {
@@ -31,6 +31,9 @@ export function readMarker(vaultDir) {
   if (marker.format !== FORMAT || !STATES.includes(marker.state)) return { kind: "bad", ours: true };
   return { kind: "vault", state: marker.state };
 }
+
+/** A temporary file a killed `writeMarker` can leave beside the marker. */
+export const isMarkerLeftover = (name) => /^vault\.json\.\d+\.tmp$/.test(name);
 
 // Writes through a temporary file, so a killed run never leaves a half marker.
 export function writeMarker(vaultDir, state) {

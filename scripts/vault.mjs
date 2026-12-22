@@ -8,6 +8,7 @@ import { diffSettings, SETTINGS_PATH, settingsStatus, writeSettings } from "./li
 import { vaultPath } from "./lib/vault-path.mjs";
 import {
   findEnclosingVault,
+  isMarkerLeftover,
   linkedPath,
   linkedRefusal,
   MARKER_PATH,
@@ -21,10 +22,14 @@ const STYLE_PROFILE_PATH = "_system/style-profile.md";
 // What may already be there in a folder that still counts as empty (spec AC-01).
 const IGNORED = { ".DS_Store": "isFile", ".obsidian": "isDirectory", ".git": "isDirectory" };
 
+// A `_system/` without even a marker is what a run killed during its first write leaves behind.
+const isLeftover = (vault, entry) =>
+  entry.name === "_system" && entry.isDirectory() && readdirSync(join(vault, entry.name)).every(isMarkerLeftover);
+
 const isEmpty = (vault) =>
   !existsSync(vault) ||
   readdirSync(vault, { withFileTypes: true }).every(
-    (entry) => Object.hasOwn(IGNORED, entry.name) && entry[IGNORED[entry.name]](),
+    (entry) => (Object.hasOwn(IGNORED, entry.name) && entry[IGNORED[entry.name]]()) || isLeftover(vault, entry),
   );
 
 const isFolder = (path) => existsSync(path) && statSync(path).isDirectory();

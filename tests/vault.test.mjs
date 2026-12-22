@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, lstatSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
+import { chmodSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { SEARCH_SETTINGS } from "../scripts/lib/search-settings.mjs";
@@ -300,4 +300,26 @@ test("a linked system folder, area or index is refused and nothing outside chang
     }
     assert.deepEqual(snapshot(outside), before, path);
   }
+});
+
+test("a run killed before the first marker was written can be continued", () => {
+  for (const leftovers of [[], ["vault.json.4242.tmp"]]) {
+    const vault = tmp();
+    mkdirSync(join(vault, "_system"));
+    for (const name of leftovers) put(vault, `_system/${name}`, "{");
+    assert.equal(plan(vault).kind, "new");
+    assert.equal(vaultScript("apply", vault).status, 0);
+    assert.equal(readMarker(vault).state, "unfinished");
+  }
+  for (const other of ["_system/agreements.md", "_system/vault.json.old", "notes/a.md"]) {
+    const vault = tmp();
+    put(vault, other, "mine");
+    refused(["plan", vault], "vault.not_empty");
+  }
+});
+
+test("a marker that cannot be opened is refused as a bad marker", () => {
+  const vault = tmp();
+  mkdirSync(join(vault, "_system", "vault.json"), { recursive: true });
+  refused(["plan", vault], "vault.bad_marker");
 });

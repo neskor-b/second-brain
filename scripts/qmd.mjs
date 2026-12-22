@@ -183,7 +183,7 @@ const commands = {
 await runMain(async ([name, ...args]) => {
   const command = Object.hasOwn(commands, name ?? "") ? commands[name] : undefined;
   if (!command) {
-    throw new CliError(`unknown command "${name ?? ""}" (expected: ${Object.keys(commands).join(", ")})`, 2);
+    throw new CliError(`cli.usage: unknown command "${name ?? ""}" (expected: ${Object.keys(commands).join(", ")})`, 2);
   }
   if (args.length !== (command.vault ? 1 : 0)) {
     throw new CliError(`cli.usage: qmd.mjs ${name}${command.vault ? " <vault>" : ""}`, 2);

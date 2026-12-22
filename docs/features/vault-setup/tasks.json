@@ -304,7 +304,7 @@
         "scripts/lib/vault-state.mjs"
       ],
       "file": "docs/features/vault-setup/tasks/interrupted-marker-and-error-shape.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T16",

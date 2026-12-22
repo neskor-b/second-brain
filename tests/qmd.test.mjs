@@ -45,7 +45,7 @@ test("version fails loudly when qmd is absent", () => {
 test("an unknown command is rejected", () => {
   const result = run(["nope"], {});
   assert.equal(result.status, 2);
-  assert.match(result.stderr, /^second-brain: unknown command "nope"/);
+  assert.match(result.stderr, /^second-brain: cli\.usage: unknown command "nope"/);
 });
 
 test("version reports the real qmd", { skip: !qmdOnPath && "qmd not on PATH" }, () => {
