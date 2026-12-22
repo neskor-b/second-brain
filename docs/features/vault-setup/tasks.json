@@ -15,7 +15,7 @@
         "experiments/vault-setup/"
       ],
       "file": "docs/features/vault-setup/tasks/probe-qmd-and-codex.md",
-      "status": "todo"
+      "status": "blocked"
     },
     {
       "id": "T2",

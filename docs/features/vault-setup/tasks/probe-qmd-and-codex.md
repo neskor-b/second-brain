@@ -9,8 +9,8 @@ files_hint: ["experiments/vault-setup/"]
 owner: "neskor"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "blocked"
+step: "GATE — Codex sandbox probe blocked by auto mode; checklist items 1-4 done"
 ---
 
 # T1 — Probe the QMD and Codex facts that setup depends on
