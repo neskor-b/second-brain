@@ -8,8 +8,8 @@ check were not done.**
 Added by the round-4 review on 2026-12-22, code at 39ea8cd. Claude Code 2.1.356, headless
 (`claude -p`), plugin loaded with `--plugin-dir`, user MCP servers off, tools limited to `node`,
 reading and writing. Disposable folders; prompts in Ukrainian; the reviewing agent answered the
-approval prompts, not the Owner. Models came from a copy of the cache (`XDG_CACHE_HOME`), so nothing
-was downloaded. File hashes (without `index.sqlite` and lock files) were compared where a case says
+approval prompts, not the Owner. Models were already in the Owner's cache (the plugin ignores
+`XDG_CACHE_HOME`), so nothing was downloaded. File hashes (without `index.sqlite` and lock files) were compared where a case says
 "unchanged".
 
 | Run | Result | Duration | Target |
