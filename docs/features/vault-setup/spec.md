@@ -167,6 +167,7 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 - [ ] Searches through the plugin check the model on each call; how is a mismatch from runs outside the plugin detected? Default now: repeating setup detects it. — owner: neskor, due: step 4 specify
 - [ ] How large is the first download really? Default now: state about 2.9 GB. — owner: neskor, due: before sdd:tasks
 - [ ] A stop signal does not end a trial when `qmd` is a launcher with a child process, as in a bun install. Default now: the recommended npm install runs in one process and is unaffected. — owner: neskor, due: step 4 specify
+- [ ] A `qmd` whose native database module cannot load passes the prerequisite check and fails only at the trial, possibly after the download. Default now: the check runs `qmd --version` only. — owner: neskor, due: step 4 specify
 
 ## Test plan
 
