@@ -26,7 +26,7 @@
 | T16 | [Clean up an interrupted trial and accept any note name](trial-signals-and-names.md) | ports | neskor | S | T15 | done | COMMIT |
 | T17 | [Fix the skill instructions and the language wording](review-text-fixes.md) | docs | neskor | S | T16 | done | COMMIT |
 | T18 | [Report the cause of a failed qmd run, not its last line](report-failure-cause.md) | ports | neskor | S | T16 | done | COMMIT |
-| T19 | [Pull a model beside local placeholders and pin that cached models survive](pin-cached-models.md) | ports | neskor | S | T18 | todo | — |
+| T19 | [Pull a model beside local placeholders and pin that cached models survive](pin-cached-models.md) | ports | neskor | S | T18 | done | COMMIT |
 | T20 | [Test the link refusal of download, rebuild and trial](test-linked-folders-in-qmd.md) | tests | neskor | S | T19 | todo | — |
 | T21 | [Finish the trial when the progress pipe is closed](survive-closed-progress-pipe.md) | ports | neskor | S | T20 | todo | — |
 | T22 | [List a qmd that does not run as a missing prerequisite](report-broken-qmd.md) | ports | neskor | S | T21 | todo | — |

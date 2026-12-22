@@ -385,7 +385,7 @@
         "docs/features/vault-setup/contracts/cli.md"
       ],
       "file": "docs/features/vault-setup/tasks/pin-cached-models.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T20",

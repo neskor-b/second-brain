@@ -89,12 +89,15 @@ export async function runQmdWithProgress(args, { vault, label, env = process.env
   return watch(args, childOptions(args, vault, env), { label, env });
 }
 
-/** Downloads one model, from a temporary folder whose generated settings name nothing else. */
+/** Downloads one model, from a temporary folder whose generated settings name no other. */
 export async function pullModel(uri, { label, env = process.env }) {
   const folder = mkdtempSync(join(tmpdir(), "second-brain-pull-"));
   try {
     mkdirSync(join(folder, ".qmd"));
-    writeFileSync(join(folder, SETTINGS_PATH), pullSettings(uri));
+    // A GGUF header is all qmd checks; the name must not contain a model's file name.
+    const placeholder = join(folder, "placeholder.gguf");
+    writeFileSync(placeholder, "GGUF");
+    writeFileSync(join(folder, SETTINGS_PATH), pullSettings(uri, placeholder));
     await watch(["pull", "--progress"], { cwd: folder, env: qmdEnv(env, folder) }, { label, env });
   } finally {
     rmSync(folder, { recursive: true, force: true });

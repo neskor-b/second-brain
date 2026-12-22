@@ -156,9 +156,10 @@ Downloads the missing models into the machine's shared cache. Writes a progress 
 stderr at least every 60 s. It can outlast a host's command limit, so the skill runs it in the
 background; running it again continues the setup.
 
-Each missing model is pulled on its own, from a temporary folder whose generated settings name only
-that model: `qmd pull` deletes a cached model whose version it cannot confirm, so it is never shown
-one. This folder is the one place besides an accepted vault where QMD runs.
+Each missing model is pulled on its own, from a temporary folder whose generated settings name that
+model in one role and a local placeholder file in the other two: `qmd pull` deletes a cached model
+whose version it cannot confirm, so it is shown no other model and the new one only once. This folder
+is the one place besides an accepted vault where QMD runs.
 
 ```json
 { "downloaded": ["embed", "rerank", "expand"], "downloadBytes": 2560000000 }

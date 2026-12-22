@@ -7,8 +7,8 @@ blocks: []
 acs: ["AC-04", "AC-08"]
 files_hint: ["scripts/lib/search-settings.mjs", "scripts/lib/qmd-process.mjs", "tests/", "docs/features/vault-setup/contracts/cli.md"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T19 — Pull a model beside local placeholders and pin that cached models survive

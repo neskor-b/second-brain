@@ -77,7 +77,7 @@ test("a failed pull reports why and leaves every cached model in place", () => {
   const result = run("download", acceptedVault(), {
     qmd: standIn,
     home,
-    env: { TMPDIR: temporary, FAKE_QMD: JSON.stringify({ offline: [MODELS.expand.file] }) },
+    env: { TMPDIR: temporary, FAKE_QMD: JSON.stringify({ offline: Object.values(MODELS).map((model) => model.file) }) },
   });
   assert.match(
     refused(result, "models.download_failed"),
@@ -182,4 +182,16 @@ test("a failure qmd reports itself names the cause, not its closing advice", () 
   const line = refused(result, "index.rebuild_failed");
   assert.match(line, /: Downloaded model file is an HTML page, not a GGUF model/);
   assert.doesNotMatch(line, /qmd doctor/);
+});
+
+test("a pull never looks again at the model it has just downloaded", () => {
+  const home = homeWithModels(["embed", "rerank"]);
+  const standIn = fakeQmd(`exec "${process.execPath}" "${join(root, "tests", "helpers", "stand-in-qmd.mjs")}" "$@"`);
+  const result = run("download", acceptedVault(), {
+    qmd: standIn,
+    home,
+    env: { FAKE_QMD: JSON.stringify({ dropsAfterDownload: true }) },
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readdirSync(join(home, ".cache", "qmd", "models")).length, 3);
 });

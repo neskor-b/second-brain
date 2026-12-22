@@ -53,6 +53,11 @@ if (command === "pull") {
   for (const [, uri] of readFileSync(".qmd/index.yml", "utf8").matchAll(/: (hf:\S+)/g)) {
     const { file } = Object.values(MODELS).find((model) => model.uri === uri);
     const path = join(cache, file);
+    // The connection drops after a download, before qmd can confirm the file it then sees again.
+    if (behaviour.dropsAfterDownload && existsSync(path)) {
+      rmSync(path);
+      crash("StatusCodeError: connection lost");
+    }
     if (behaviour.offline?.includes(file)) {
       rmSync(path, { force: true });
       console.error("Gathering information");
