@@ -489,7 +489,7 @@
         "tests/"
       ],
       "file": "docs/features/vault-setup/tasks/stop-download-on-signal.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T26",

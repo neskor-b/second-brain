@@ -32,7 +32,7 @@
 | T22 | [List a qmd that does not run as a missing prerequisite](report-broken-qmd.md) | ports | neskor | S | T21 | done | COMMIT |
 | T23 | [Fix the README wording, status and Node version](fix-readme.md) | docs | neskor | S | T22 | done | COMMIT |
 | T24 | [Fail the trial when qmd skips the reranker](fail-on-skipped-reranker.md) | ports | neskor | S | T23 | done | COMMIT |
-| T25 | [End the download at once when it is stopped](stop-download-on-signal.md) | ports | neskor | S | T24 | todo | — |
+| T25 | [End the download at once when it is stopped](stop-download-on-signal.md) | ports | neskor | S | T24 | done | COMMIT |
 | T26 | [Keep qmd warnings out of the reported failure reason](skip-qmd-warnings-in-reason.md) | ports | neskor | S | T25 | todo | — |
 
 **Total:** 26 tasks; T13–T26 are review follow-ups.

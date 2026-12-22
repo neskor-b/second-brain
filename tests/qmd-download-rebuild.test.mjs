@@ -98,6 +98,14 @@ test("a terminated download stops qmd and removes its temporary folder", async (
   assert.deepEqual(readdirSync(result.temporary), []);
 });
 
+test("a download stopped after the model file arrived fetches nothing more", async () => {
+  const home = homeWithModels([]);
+  const result = await interrupt("download", acceptedVault(), { hang: "pulled", home });
+  assert.equal(result.status, 1, `${result.signal} ${result.stderr}`);
+  assert.match(result.stderr, /^second-brain: models\.download_failed: .*SIGTERM.*run setup again$/m);
+  assert.deepEqual(readFileSync(result.log, "utf8").trim().split("\n"), ["pull --progress"]);
+});
+
 test("a pull that exits 0 without the models is a failure", () => {
   refused(run("download", acceptedVault(), { home: homeWithModels([]) }), "models.download_failed");
 });

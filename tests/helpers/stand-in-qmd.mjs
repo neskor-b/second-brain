@@ -64,6 +64,11 @@ if (command === "pull") {
       crash("StatusCodeError: no network (Status code: 403)");
     }
     if (!existsSync(path)) writeFileSync(path, "");
+    // The file is in place and qmd is still busy confirming it.
+    if (behaviour.hang === "pulled") {
+      writeFileSync(behaviour.pidFile, String(process.pid));
+      await new Promise((resolve) => setTimeout(resolve, 60_000));
+    }
   }
 }
 

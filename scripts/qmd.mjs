@@ -53,6 +53,8 @@ async function download(vault) {
     try {
       await pullModel(MODELS[name].uri, { label: `downloading the ${name} search model` });
     } catch (error) {
+      // A stop ends the download, even when the file is already in place.
+      if (error.stoppedBy) throw new CliError(`models.download_failed: ${error.message}; run setup again`);
       cause = error.message;
     }
     if (modelState(homedir()).missing.includes(name)) {

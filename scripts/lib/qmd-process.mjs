@@ -145,7 +145,10 @@ async function watch(args, options, { label, env }) {
       child.on("error", (error) => reject(startFailure(error)));
       child.on("close", (code, signal) => resolve(code ?? signal));
     });
-    if (stoppedBy) throw new CliError(`qmd ${args.join(" ")} was interrupted by ${stoppedBy}`);
+    if (stoppedBy) {
+      // Marked, so that a caller running several commands does not go on to the next one.
+      throw Object.assign(new CliError(`qmd ${args.join(" ")} was interrupted by ${stoppedBy}`), { stoppedBy });
+    }
     if (status !== 0) throw failure(args, status, stderr, stdout);
     return { stdout, stderr };
   } finally {

@@ -55,7 +55,7 @@ export const interrupt = async (command, vault, { hang, home }) => {
   } catch {
     alive = false;
   }
-  return { ...result, stderr, alive, temporary };
+  return { ...result, stderr, alive, temporary, log: qmd.log };
 };
 
 /** A minimal QMD index: one active document per `[path, embedding model]`. */

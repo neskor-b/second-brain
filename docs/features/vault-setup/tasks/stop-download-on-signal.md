@@ -7,8 +7,8 @@ blocks: []
 acs: ["AC-08"]
 files_hint: ["scripts/qmd.mjs", "scripts/lib/qmd-process.mjs", "tests/"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T25 — End the download at once when it is stopped
