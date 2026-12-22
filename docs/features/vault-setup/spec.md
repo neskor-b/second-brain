@@ -166,6 +166,7 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 - [ ] How is the chosen model proven on a vault with no notes? Default now: index a temporary sample and prove the model for both the indexing and the trial query. — owner: neskor, due: before sdd:design
 - [ ] Searches through the plugin check the model on each call; how is a mismatch from runs outside the plugin detected? Default now: repeating setup detects it. — owner: neskor, due: step 4 specify
 - [ ] How large is the first download really? Default now: state about 2.9 GB. — owner: neskor, due: before sdd:tasks
+- [ ] A stop signal does not end a trial when `qmd` is a launcher with a child process, as in a bun install. Default now: the recommended npm install runs in one process and is unaffected. — owner: neskor, due: step 4 specify
 
 ## Test plan
 
