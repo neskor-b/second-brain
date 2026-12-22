@@ -213,7 +213,130 @@ sequenceDiagram
     end
 ```
 
-**Critical flow 2: repair run** — same participants. The proposal combines the vault script's structure plan with the wrapper's report on missing models and on an index that is absent, unreadable or built with another model. Approval is skipped only when nothing would be created, rewritten, rebuilt or downloaded. The trial always runs, and the marker is set to `unfinished` before it writes anything, so an interrupted run never stays `ready`. The `sequences` stage covers it and the remaining acceptance criteria.
+### Trial search and model proof
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+    participant X as External system
+
+    Note over C,S: Precondition: the structure, search settings and models are in place
+    C->>S: run the trial search
+    S->>D: read marker, agreements, style profile and search settings
+    D-->>S: current state
+    alt agreements or style profile missing, or settings differ from the generated ones
+        S-->>C: not ready with the reason, search tool not run
+    else checks pass
+        S->>D: write marker as unfinished
+        Note over S,D: persists vault marker
+        S->>D: remove a leftover sample, add a uniquely named temporary sample to notes
+        Note over S,D: persists temporary sample
+        S->>X: index and embed the vault
+        X->>D: write chunks and vectors
+        Note over X,D: persists search index
+        S->>D: read which model made the sample vectors
+        D-->>S: model record
+        S->>X: search for the sample by meaning, then with every search model
+        X-->>S: results or failure
+        S->>D: remove the sample from the notes and the index
+        alt chosen model proven and both searches find the sample
+            S->>D: write marker as ready
+            Note over S,D: persists vault marker
+            S-->>C: ready
+        else model not proven, a model fails or the sample is not found
+            S-->>C: not ready, names the invariant "search uses the chosen model" when the model is not proven
+        end
+    end
+    Note over C,D: Postcondition: marker says ready only after a passed proof, the sample is gone
+```
+
+**Critical flow 2: repair run** — same participants. The proposal combines the vault script's structure plan with the wrapper's report on missing models and on an index that is absent, unreadable or built with another model. Approval is skipped only when nothing would be created, rewritten, rebuilt or downloaded. The trial always runs, and the marker is set to `unfinished` before it writes anything, so an interrupted run never stays `ready`. It is drawn below.
+
+### Repair run
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+    participant X as External system
+
+    Note over C,S: Precondition: the folder carries the vault marker (healthy, incomplete, interrupted or moved)
+    C->>S: run setup on the folder again
+    S->>X: check prerequisites
+    alt a prerequisite is missing
+        S-->>C: what is missing and how to get it, nothing changed
+    else prerequisites present
+        S->>D: read marker, structure, search settings, agreements, models and index
+        D-->>S: current state
+        S-->>C: plan of what is missing or wrong
+        Note over C,D: agreements that are empty, cut off or lack rules stay unchanged, the client names what is missing
+        opt something would be created, rewritten, rebuilt or downloaded
+            Note over C: shows the proposal with download size and any change to hand-edited settings
+        end
+        alt proposal not approved
+            C->>S: decline
+            S-->>C: nothing changed or downloaded
+        else approved, or nothing to approve
+            opt something to change
+                C->>S: apply the plan
+                S->>D: write marker as unfinished before any other change
+                Note over S,D: persists vault marker
+                S->>D: add missing areas and search settings
+                Note over S,D: persists vault areas and search settings
+                C->>D: create missing agreements or style profile in the conversation language
+                Note over C,D: persists agreements and style profile
+                S->>X: download missing models with progress, rebuild a bad index
+                X->>D: write the index
+                Note over X,D: persists search index
+            end
+            alt download or rebuild fails
+                S-->>C: reason, marker stays unfinished
+            else nothing failed
+                C->>S: run the trial search
+                S-->>C: ready, or not ready with the reason
+            end
+        end
+    end
+    Note over C,D: Postcondition: notes and existing agreements and style profile unchanged, an interrupted run continues on the next run
+```
+
+### Search over a ready vault
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+    participant X as External system
+
+    Note over C,S: Precondition: setup reported the vault ready
+    C->>S: search the vault
+    S->>D: read marker and search settings
+    D-->>S: state and settings
+    alt vault unfinished or settings differ from the generated ones
+        S-->>C: search not run, run setup again
+    else vault ready
+        S->>X: run the search inside the vault
+        X->>D: read the index of notes, maps and source records
+        D-->>X: matches, never from attachments or the system area
+        X-->>S: results
+        S-->>C: matching notes, maps and source records
+    end
+    Note over C,D: Postcondition: nothing in the vault is changed
+```
+
+**Notes on the runtime view:**
+- The generic participants map to §5 as follows: Client is the `vault-setup` skill acting for the Owner; Service is the vault script and the QMD wrapper; Data store is the vault files and the index; External system is the QMD CLI and, for downloads, the model source. Flow 1 keeps the concrete names.
+- Flagged for implementation: flow 1 checks models and index before the folder is inspected. That check must not run QMD inside a folder that has not been accepted (§3 trust boundary).
+- Flagged, open: when a ready vault has edited search settings or a wrong index and the Owner declines the rewrite, nothing is changed, so the marker still says `ready`. Spec AC-03 and AC-04 pull apart here; settle before the task breakdown.
+- This feature builds no search command. The not-ready refusal and the settings check in "Search over a ready vault" bind the later steps that search.
+- AC-11 is not a runtime step: it is the content of the starting agreements in `skills/vault-setup/references/`.
 
 ## 7. Deployment view
 
