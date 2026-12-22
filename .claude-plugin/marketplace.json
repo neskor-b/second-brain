@@ -10,7 +10,7 @@
     {
       "name": "second-brain",
       "source": "./",
-      "description": "Build a Ukrainian-first Obsidian Zettelkasten with semantic search through QMD."
+      "description": "Build an Obsidian Zettelkasten in your own language with semantic search through QMD."
     }
   ]
 }

@@ -1,7 +1,7 @@
 # Second Brain
 
 A personal agent plugin, installed into both Claude Code and Codex, that helps build a
-Ukrainian-first Obsidian Zettelkasten. Skills guide note creation, linking and review; helper
+An Obsidian Zettelkasten in your own language. Skills guide note creation, linking and review; helper
 scripts handle deterministic mechanics; semantic search runs through the QMD CLI.
 
 **Status:** skeleton (v0.1.0). The only skill is a placeholder; the workflows arrive per

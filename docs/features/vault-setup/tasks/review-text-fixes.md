@@ -7,8 +7,8 @@ blocks: []
 acs: ["AC-12"]
 files_hint: ["skills/vault-setup/SKILL.md",".claude-plugin/",".codex-plugin/","package.json","README.md"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Fix the skill instructions and the language wording

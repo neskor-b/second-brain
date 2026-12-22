@@ -25,8 +25,8 @@ has proven that the chosen model serves it. Speak and write in the user's langua
 Scripts are relative to this skill's folder. Each prints one JSON object on success.
 
 ```bash
-node <skill-folder>/../../scripts/qmd.mjs check|download|rebuild|trial "<vault>"
-node <skill-folder>/../../scripts/vault.mjs plan|apply "<vault>" [--rewrite-settings]
+node "<skill-folder>/../../scripts/qmd.mjs" check|download|rebuild|trial "<vault>"
+node "<skill-folder>/../../scripts/vault.mjs" plan|apply "<vault>" [--rewrite-settings]
 ```
 
 `<vault>` is the chosen folder as an absolute path. If the user has not said which folder, ask; offer
@@ -90,6 +90,10 @@ a large vault.
 
 Run `qmd.mjs trial` with a time limit of at least 10 minutes. It adds a temporary sample to `notes/`,
 checks that the chosen model embedded it and that search finds it, and removes it.
+
+It also indexes whatever notes are not indexed yet. When `index` was `absent` or the vault has many
+notes, run it in the background like the download, without the time limit, and tell the user the
+latest progress line at least once a minute.
 
 ### 7. Report
 

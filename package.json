@@ -2,7 +2,7 @@
   "name": "second-brain",
   "version": "0.1.0",
   "private": true,
-  "description": "Claude Code + Codex plugin for a Ukrainian-first Obsidian Zettelkasten with QMD search.",
+  "description": "Claude Code + Codex plugin for an Obsidian Zettelkasten in the owner's language with QMD search.",
   "type": "module",
   "engines": {
     "node": ">=22.13"
