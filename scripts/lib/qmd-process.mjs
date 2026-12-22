@@ -1,6 +1,9 @@
 import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { CliError } from "./cli.mjs";
-import { settingsStatus } from "./search-settings.mjs";
+import { pullSettings, SETTINGS_PATH, settingsStatus } from "./search-settings.mjs";
 import { readMarker } from "./vault-state.mjs";
 
 // Variables that would point QMD at another config, index or models (experiments/vault-setup).
@@ -73,7 +76,22 @@ const lastLine = (text) =>
  * Returns both streams: qmd reports some failures only on stderr and still exits 0.
  */
 export async function runQmdWithProgress(args, { vault, label, env = process.env }) {
-  const options = childOptions(args, vault, env);
+  return watch(args, childOptions(args, vault, env), { label, env });
+}
+
+/** Downloads one model, from a temporary folder whose generated settings name nothing else. */
+export async function pullModel(uri, { label, env = process.env }) {
+  const folder = mkdtempSync(join(tmpdir(), "second-brain-pull-"));
+  try {
+    mkdirSync(join(folder, ".qmd"));
+    writeFileSync(join(folder, SETTINGS_PATH), pullSettings(uri));
+    await watch(["pull", "--progress"], { cwd: folder, env: qmdEnv(env, folder) }, { label, env });
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+async function watch(args, options, { label, env }) {
   const report = (text) => process.stderr.write(`second-brain: progress: ${text}\n`);
   const interval = Number(env.SECOND_BRAIN_PROGRESS_MS) || 30_000;
   const started = Date.now();

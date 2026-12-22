@@ -43,6 +43,15 @@ models:
   rerank: ${MODELS.rerank.uri}
 `;
 
+// Settings that name one model in every role, so `qmd pull` can see no other cached file: it
+// deletes a cached model whose version it cannot confirm, for example without a network.
+export const pullSettings = (uri) => `collections: {}
+models:
+  embed: ${uri}
+  generate: ${uri}
+  rerank: ${uri}
+`;
+
 const read = (vaultDir) => {
   try {
     return readFileSync(join(vaultDir, SETTINGS_PATH), "utf8");

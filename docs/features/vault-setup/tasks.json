@@ -249,6 +249,103 @@
       ],
       "file": "docs/features/vault-setup/tasks/docs-and-host-verification.md",
       "status": "blocked"
+    },
+    {
+      "id": "T13",
+      "title": "Keep cached models on a failed download and report the reason",
+      "layer": "ports",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-08"
+      ],
+      "dod": "Pull each missing model by itself from a temporary folder whose generated settings name only that model, so qmd never looks at a cached file. Put the failure's cause in `models.download_failed`.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/qmd-download-rebuild.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/keep-cached-models.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Refuse linked system folders and an index with other collections",
+      "layer": "ports",
+      "deps": [
+        "T13"
+      ],
+      "acs": [],
+      "dod": "A symlinked `.qmd`, area or index is refused before anything is written. An index whose collections are not the generated one is `unreadable` (rebuilt after approval) and the trial does not start qmd on it.",
+      "files_hint": [
+        "scripts/vault.mjs",
+        "scripts/qmd.mjs",
+        "scripts/lib/"
+      ],
+      "file": "docs/features/vault-setup/tasks/refuse-links-and-foreign-index.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Continue after an interrupted first marker write and keep one error shape",
+      "layer": "domain",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "A folder holding only `_system/` with temporary marker files counts as new. An unreadable marker is `vault.bad_marker`; an unknown command is `cli.usage`.",
+      "files_hint": [
+        "scripts/vault.mjs",
+        "scripts/qmd.mjs",
+        "scripts/lib/vault-state.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/interrupted-marker-and-error-shape.md",
+      "status": "todo"
+    },
+    {
+      "id": "T16",
+      "title": "Clean up an interrupted trial and accept any note name",
+      "layer": "ports",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "SIGINT, SIGTERM or SIGHUP stops qmd, removes the sample and exits non-zero. A search result path with `%` does not fail the trial.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/qmd-trial.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/trial-signals-and-names.md",
+      "status": "todo"
+    },
+    {
+      "id": "T17",
+      "title": "Fix the skill instructions and the language wording",
+      "layer": "docs",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "The trial runs like the download when it has much to index; the script path is quoted; no text says the plugin is Ukrainian-first.",
+      "files_hint": [
+        "skills/vault-setup/SKILL.md",
+        ".claude-plugin/",
+        ".codex-plugin/",
+        "package.json",
+        "README.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/review-text-fixes.md",
+      "status": "todo"
     }
   ]
 }

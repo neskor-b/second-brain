@@ -7,7 +7,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
 import { indexModels, indexState, missingPrerequisites, modelState } from "./lib/model-state.mjs";
-import { assertAcceptedVault, parseVersion, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
+import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
 import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker, writeMarker } from "./lib/vault-state.mjs";
@@ -37,16 +37,16 @@ async function download(vault) {
   assertAcceptedVault(vault);
   const before = modelState(homedir());
   if (before.missing.length === 0) return { downloaded: [], downloadBytes: 0 };
-  let cause;
-  try {
-    await runQmdWithProgress(["pull", "--progress"], { vault, label: "downloading the search models" });
-  } catch (error) {
-    cause = error;
-  }
-  const [still] = modelState(homedir()).missing;
-  if (cause || still) {
-    const what = still ? `the ${still} model` : "the models";
-    throw new CliError(`models.download_failed: could not download ${what}; run setup again`);
+  for (const name of before.missing) {
+    let cause = "qmd finished without the file";
+    try {
+      await pullModel(MODELS[name].uri, { label: `downloading the ${name} search model` });
+    } catch (error) {
+      cause = error.message;
+    }
+    if (modelState(homedir()).missing.includes(name)) {
+      throw new CliError(`models.download_failed: could not download the ${name} model: ${cause}; run setup again`);
+    }
   }
   return { downloaded: before.missing, downloadBytes: before.downloadBytes };
 }

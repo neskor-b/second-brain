@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { MODELS, SEARCH_SETTINGS, writeSettings } from "../scripts/lib/search-settings.mjs";
 import { readMarker, writeMarker } from "../scripts/lib/vault-state.mjs";
 import { fakeQmd, homeWithModels } from "./helpers/qmd.mjs";
-import { put, runScript, snapshot, tmp } from "./helpers/vault.mjs";
+import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
 
 const acceptedVault = (state = "unfinished") => {
   const vault = tmp();
@@ -44,7 +45,7 @@ test("download fetches the missing models and changes nothing in the vault", () 
     downloadBytes: MODELS.rerank.bytes + MODELS.expand.bytes,
   });
   assert.match(result.stderr, /^second-brain: progress: /);
-  assert.deepEqual(calls(qmd), ["pull --progress"]);
+  assert.deepEqual(calls(qmd), ["pull --progress", "pull --progress"]);
   assert.deepEqual(snapshot(vault), before);
 });
 
@@ -67,6 +68,23 @@ test("a failed download keeps the vault unfinished and can be continued", () => 
 
   const again = run("download", vault, { qmd: fakeQmd(pull("rerank", "expand")), home });
   assert.deepEqual(JSON.parse(again.stdout).downloaded, ["rerank", "expand"]);
+});
+
+test("a failed pull reports why and leaves every cached model in place", () => {
+  const home = homeWithModels(["embed", "rerank"]);
+  const standIn = fakeQmd(`exec "${process.execPath}" "${join(root, "tests", "helpers", "stand-in-qmd.mjs")}" "$@"`);
+  const temporary = tmp();
+  const result = run("download", acceptedVault(), {
+    qmd: standIn,
+    home,
+    env: { TMPDIR: temporary, FAKE_QMD: JSON.stringify({ offline: [MODELS.expand.file] }) },
+  });
+  assert.match(refused(result, "models.download_failed"), /expand model: .*no network.*run setup again/);
+  assert.deepEqual(
+    readdirSync(join(home, ".cache", "qmd", "models")).sort(),
+    [MODELS.rerank.file, MODELS.embed.file].sort(),
+  );
+  assert.deepEqual(readdirSync(temporary), []);
 });
 
 test("a pull that exits 0 without the models is a failure", () => {

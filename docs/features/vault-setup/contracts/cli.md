@@ -28,7 +28,8 @@ the SAD §6 flows and §8 conventions, and the three ADRs. Origins are listed in
 - No command asks a question or reads stdin. Approval belongs to the skill.
 - QMD is run only by `qmd.mjs`, only inside an accepted vault whose `.qmd/index.yml` is identical to
   the generated one, with `QMD_TRUST_LOCAL_CONFIG=1` and with variables that redirect the config,
-  index or models removed. The one exception is `qmd --version`, which reads no vault.
+  index or models removed. The exceptions are `qmd --version`, which reads no vault, and the model
+  download below.
 
 ## Commands
 
@@ -151,6 +152,10 @@ Downloads the missing models into the machine's shared cache. Writes a progress 
 stderr at least every 60 s. It can outlast a host's command limit, so the skill runs it in the
 background; running it again continues the setup.
 
+Each missing model is pulled on its own, from a temporary folder whose generated settings name only
+that model: `qmd pull` deletes a cached model whose version it cannot confirm, so it is never shown
+one. This folder is the one place besides an accepted vault where QMD runs.
+
 ```json
 { "downloaded": ["embed", "rerank", "expand"], "downloadBytes": 2560000000 }
 ```
@@ -159,7 +164,7 @@ Errors: `vault.not_vault`, `vault.settings_differ`, `models.download_failed`. Th
 `unfinished`.
 
 ```text
-second-brain: models.download_failed: could not download the embed model; run setup again
+second-brain: models.download_failed: could not download the embed model: <reason from qmd>; run setup again
 ```
 
 ## `qmd.mjs rebuild <vault>`

@@ -1,6 +1,7 @@
 // A stand-in `qmd` for failures that the real one cannot be provoked into. It indexes `notes/`
 // into a minimal index and answers searches; FAKE_QMD (JSON) says how it should misbehave.
-import { readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { MODELS } from "../../scripts/lib/search-settings.mjs";
 
@@ -12,6 +13,22 @@ const notes = () => readdirSync("notes").filter((name) => name.endsWith(".md"));
 if (behaviour.fail === command) {
   console.error("model failed to load");
   process.exit(1);
+}
+
+// As qmd 2.9.0 does without a network: a cached file is deleted before the download that fails.
+if (command === "pull") {
+  const cache = join(process.env.HOME, ".cache", "qmd", "models");
+  mkdirSync(cache, { recursive: true });
+  for (const [, uri] of readFileSync(".qmd/index.yml", "utf8").matchAll(/: (hf:\S+)/g)) {
+    const { file } = Object.values(MODELS).find((model) => model.uri === uri);
+    const path = join(cache, file);
+    if (behaviour.offline?.includes(file)) {
+      rmSync(path, { force: true });
+      console.error("no network");
+      process.exit(1);
+    }
+    if (!existsSync(path)) writeFileSync(path, "");
+  }
 }
 
 if (command === "update" || command === "embed") {
