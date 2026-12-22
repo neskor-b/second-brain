@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -236,4 +236,27 @@ test("an index with other collections is not searched and is offered for rebuild
   const vault = acceptedVault();
   withCollections(vault, GENERATED);
   assert.equal(run(vault).status, 0);
+});
+
+test("download, rebuild and trial refuse a linked folder or index before qmd runs", () => {
+  for (const path of [".qmd", "_system", "notes", "attachments", ".qmd/index.sqlite"]) {
+    const vault = acceptedVault();
+    put(vault, "attachments/a.txt");
+    put(vault, ".qmd/index.sqlite", "mine");
+    const outside = tmp();
+    // The link's target holds what the vault had there, so only the link itself can be the reason.
+    const target = join(outside, "target");
+    renameSync(join(vault, path), target);
+    symlinkSync(target, join(vault, path));
+    const before = snapshot(outside);
+    const qmd = fakeQmd();
+    for (const command of ["download", "rebuild", "trial"]) {
+      const result = runScript("qmd.mjs", [command, vault], {
+        env: { ...process.env, PATH: qmd.dir, HOME: homeWithModels([]) },
+      });
+      refused(result, "vault.linked_folder");
+    }
+    assert.deepEqual(snapshot(outside), before, path);
+    assert.equal(existsSync(qmd.log), false, path);
+  }
 });

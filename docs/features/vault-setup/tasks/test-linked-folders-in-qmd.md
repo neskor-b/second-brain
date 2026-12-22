@@ -7,8 +7,8 @@ blocks: []
 acs: []
 files_hint: ["tests/qmd-trial.test.mjs"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T20 — Test the link refusal of download, rebuild and trial
