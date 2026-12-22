@@ -9,8 +9,8 @@ files_hint: ["tests/vault-setup.e2e.test.mjs", "tests/fixtures/"]
 owner: "neskor"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — Add real-QMD end-to-end tests for search scope, repair and self-containment

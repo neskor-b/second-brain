@@ -227,7 +227,7 @@
         "tests/fixtures/"
       ],
       "file": "docs/features/vault-setup/tasks/end-to-end-tests.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",

@@ -18,7 +18,7 @@
 | T8 | [Add `qmd.mjs trial`, the only command that writes `ready`](qmd-trial.md) | ports | neskor | M | T7 | done | COMMIT |
 | T9 | [Write the starting vault agreements and style-profile skeleton](starting-agreements-and-style-profile.md) | docs | neskor | S | — | done | COMMIT |
 | T10 | [Write the `vault-setup` skill that runs check, propose, apply, prove, report](vault-setup-skill.md) | wiring | neskor | M | T5, T8, T9 | done | COMMIT |
-| T11 | [Add real-QMD end-to-end tests for search scope, repair and self-containment](end-to-end-tests.md) | tests | neskor | M | T5, T8 | todo | — |
+| T11 | [Add real-QMD end-to-end tests for search scope, repair and self-containment](end-to-end-tests.md) | tests | neskor | M | T5, T8 | done | COMMIT |
 | T12 | [Update the project conventions and verify timing in both hosts](docs-and-host-verification.md) | docs | neskor | M | T10, T11 | todo | — |
 
 **Total:** 12 tasks, ~11 person-days (S = half a day, M = one day).
