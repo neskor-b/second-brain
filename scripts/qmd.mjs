@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 // The only entry point to QMD (ADR-0003). Skills call
 // `node <plugin-root>/scripts/qmd.mjs <command> [vault]`. Search and refresh arrive in step 4.
-import { rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
-import { indexState, missingPrerequisites, modelState } from "./lib/model-state.mjs";
+import { indexModels, indexState, missingPrerequisites, modelState } from "./lib/model-state.mjs";
 import { assertAcceptedVault, parseVersion, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
-import { MODELS } from "./lib/search-settings.mjs";
+import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
-import { writeMarker } from "./lib/vault-state.mjs";
+import { readMarker, writeMarker } from "./lib/vault-state.mjs";
 
 const hasQmd = () => {
   try {
@@ -75,12 +76,99 @@ async function rebuild(vault) {
   return { rebuilt: true };
 }
 
+// Only the plugin's own sample matches: the prefix followed by a UUID.
+const SAMPLE_NAME = /^second-brain-trial-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.md$/;
+const SAMPLE_TEXT = "A heron counts blue umbrellas under a glass bridge.";
+const NOT_PROVEN = 'trial.model_not_proven: not ready: the invariant "search uses the chosen model" is not met';
+// Enough results for the sample to show up among the notes of a large vault.
+const SEARCH = ["--json", "-n", "50", "-c", COLLECTION];
+
+const removeSamples = (vault) => {
+  const notes = join(vault, "notes");
+  for (const name of readdirSync(notes)) {
+    if (SAMPLE_NAME.test(name)) rmSync(join(notes, name));
+  }
+};
+
+async function searchFinds(vault, args, sample) {
+  const { stdout, stderr } = await runQmdWithProgress(args, { vault, label: `checking ${args[0]}` });
+  // qmd answers without its expansion model, and exits 0, when that model fails to run.
+  if (stderr.includes("Structured query expansion failed")) {
+    throw new CliError("trial.search_failed: the query expansion model failed to run");
+  }
+  return JSON.parse(stdout).some((result) => decodeURIComponent(result.file).endsWith(`/${sample}`));
+}
+
+// Proof that the chosen model embedded the sample and that every search model finds it (ADR-0003).
+async function proveSearch(vault, sample) {
+  try {
+    await indexVault(vault);
+  } catch (error) {
+    if ((await indexState(vault)) === "wrong_model") throw new CliError(NOT_PROVEN);
+    throw error;
+  }
+  let models;
+  try {
+    models = await indexModels(vault, sample);
+  } catch {
+    throw new CliError(NOT_PROVEN);
+  }
+  if (models.length === 0) throw new CliError("trial.search_failed: the trial sample was not embedded");
+  if (models.some((model) => model !== MODELS.embed.uri) || (await indexState(vault)) !== "ok") {
+    throw new CliError(NOT_PROVEN);
+  }
+  // An intent stops qmd from skipping query expansion when keywords alone match well.
+  const searches = [
+    ["vsearch", ...SEARCH, SAMPLE_TEXT],
+    ["query", ...SEARCH, "--intent", "find the setup trial sample", SAMPLE_TEXT],
+  ];
+  for (const args of searches) {
+    if (!(await searchFinds(vault, args, sample))) {
+      throw new CliError(`trial.sample_not_found: not ready: qmd ${args[0]} did not find the trial sample`);
+    }
+  }
+}
+
+// The only path that writes `ready`.
+async function trial(vault) {
+  if (readMarker(vault).kind !== "vault") throw new CliError(`vault.not_vault: no vault marker in ${vault}`);
+  const absent = ["_system/agreements.md", "_system/style-profile.md"].filter((path) => !existsSync(join(vault, path)));
+  if (absent.length > 0) throw new CliError(`vault.files_missing: missing ${absent.join(" and ")}`);
+  assertAcceptedVault(vault);
+  requireModels();
+  writeMarker(vault, "unfinished");
+
+  const name = `second-brain-trial-${randomUUID()}.md`;
+  let failure;
+  try {
+    removeSamples(vault);
+    writeFileSync(join(vault, "notes", name), `# Second Brain trial sample\n\n${SAMPLE_TEXT}\n\n${name}\n`);
+    await proveSearch(vault, `notes/${name}`);
+  } catch (error) {
+    failure = error;
+  }
+  try {
+    removeSamples(vault);
+    // Drop it from the derived index too: update deactivates it, cleanup deletes what is inactive.
+    await runQmdWithProgress(["update"], { vault, label: "removing the trial sample" });
+    await runQmdWithProgress(["cleanup"], { vault, label: "removing the trial sample" });
+  } catch (error) {
+    failure ??= error;
+  }
+  if (failure) {
+    throw failure.message.startsWith("trial.") ? failure : new CliError(`trial.search_failed: ${failure.message}`);
+  }
+  writeMarker(vault, "ready");
+  return { state: "ready", embeddingModel: "Qwen3-Embedding-0.6B" };
+}
+
 // `vault` says whether the command takes the chosen folder.
 const commands = {
   version: { vault: false, run: () => ({ qmd: parseVersion(runQmd(["--version"])) }) },
   check: { vault: true, run: check },
   download: { vault: true, run: download },
   rebuild: { vault: true, run: rebuild },
+  trial: { vault: true, run: trial },
 };
 
 await runMain(async ([name, ...args]) => {

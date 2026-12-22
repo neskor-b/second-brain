@@ -163,7 +163,7 @@
         "tests/qmd.test.mjs"
       ],
       "file": "docs/features/vault-setup/tasks/qmd-trial.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

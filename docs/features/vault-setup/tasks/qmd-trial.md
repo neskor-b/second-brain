@@ -9,8 +9,8 @@ files_hint: ["scripts/qmd.mjs", "scripts/lib/model-state.mjs", "tests/qmd.test.m
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Add `qmd.mjs trial`, the only command that writes `ready`

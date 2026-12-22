@@ -70,6 +70,7 @@ const lastLine = (text) =>
 /**
  * `runQmd` for work that can take minutes. Writes a progress line to stderr at once and then
  * every interval: qmd's latest output line if it said anything new, else how long it has run.
+ * Returns both streams: qmd reports some failures only on stderr and still exits 0.
  */
 export async function runQmdWithProgress(args, { vault, label, env = process.env }) {
   const options = childOptions(args, vault, env);
@@ -83,7 +84,7 @@ export async function runQmdWithProgress(args, { vault, label, env = process.env
   let latest;
   const collect = (chunk, previous) => {
     latest = lastLine(chunk) ?? latest;
-    return (previous + chunk).slice(-16_384);
+    return previous + chunk;
   };
   child.stdout.setEncoding("utf8").on("data", (chunk) => {
     stdout = collect(chunk, stdout);
@@ -101,7 +102,7 @@ export async function runQmdWithProgress(args, { vault, label, env = process.env
       child.on("close", (code, signal) => resolve(code ?? signal));
     });
     if (status !== 0) throw failure(args, status, lastLine(stderr), lastLine(stdout));
-    return stdout;
+    return { stdout, stderr };
   } finally {
     clearInterval(timer);
   }
