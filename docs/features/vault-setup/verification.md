@@ -1,6 +1,6 @@
 # Verification — vault-setup (T12)
 
-Run 2026-12-22 on the Owner's Mac. **Status: incomplete — the Codex run was not done.**
+Run 2026-12-22 on the Owner's Mac. **Status: all runs done; the Codex run is the Owner's report, without timings.**
 
 ## Claude Code, repeated on the current code — passed
 
@@ -63,15 +63,12 @@ One limit seen: with `permissions.blockReadsOutsideWorkingDirectories` set and t
 comparison. The first case passed after `--add-dir` of the skill folder. Whether an installed plugin
 is affected was not checked.
 
-## Codex — not run
+## Codex — passed, reported by the Owner
 
-Claude Code's auto mode blocked the Codex probe in T1, and no Codex run was attempted afterwards.
-The target "setup passes in 2 of 2 hosts" (spec §6) is **not met** yet, and the sandbox risk in
-`sad.md` §11 is open.
-
-To run it: install the plugin in Codex from this repository, ask it to set up a vault in a new
-temporary folder, approve, then ask it to check the same vault. Note any step the sandbox blocks,
-both durations and the longest silence.
+The Owner ran setup in Codex and reported on 2026-12-23 that everything passed: the vault was set up
+in a new folder and checked again, both times `ready`. The reviewing agent did not see the run.
+Durations, the longest silence, the Codex version, the code commit and any sandbox approvals were not
+recorded, so for Codex only the "2 of 2 hosts" target (spec §6) is shown.
 
 ## Download visibility — passed
 
