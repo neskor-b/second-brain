@@ -32,7 +32,7 @@
         "tests/vault-state.test.mjs"
       ],
       "file": "docs/features/vault-setup/tasks/vault-marker-state.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

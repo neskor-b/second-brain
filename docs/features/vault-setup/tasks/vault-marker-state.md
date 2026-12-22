@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/vault-state.mjs", "tests/vault-state.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Add the vault marker and vault detection library

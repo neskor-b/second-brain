@@ -1,0 +1,70 @@
+// The vault marker (`_system/vault.json`) is how the plugin recognises its vault and records
+// whether its search has been proven (vault-setup SAD §8).
+import { mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+
+export const MARKER_PATH = "_system/vault.json";
+
+const PLUGIN = "second-brain";
+const FORMAT = 1;
+const STATES = ["unfinished", "ready"];
+
+/**
+ * @returns {{kind: "none"} | {kind: "vault", state: "unfinished"|"ready"} | {kind: "bad", ours: boolean}}
+ * `ours` tells a damaged or newer marker of this plugin from a file nobody can attribute.
+ */
+export function readMarker(vaultDir) {
+  let text;
+  try {
+    text = readFileSync(join(vaultDir, MARKER_PATH), "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT" || error.code === "ENOTDIR") return { kind: "none" };
+    throw error;
+  }
+  let marker;
+  try {
+    marker = JSON.parse(text);
+  } catch {
+    return { kind: "bad", ours: false };
+  }
+  if (marker?.plugin !== PLUGIN) return { kind: "none" };
+  if (marker.format !== FORMAT || !STATES.includes(marker.state)) return { kind: "bad", ours: true };
+  return { kind: "vault", state: marker.state };
+}
+
+// Writes through a temporary file, so a killed run never leaves a half marker.
+export function writeMarker(vaultDir, state) {
+  if (!STATES.includes(state)) throw new TypeError(`unknown marker state "${state}"`);
+  const path = join(vaultDir, MARKER_PATH);
+  mkdirSync(dirname(path), { recursive: true });
+  const temporary = `${path}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temporary, `${JSON.stringify({ plugin: PLUGIN, format: FORMAT, state }, null, 2)}\n`);
+    renameSync(temporary, path);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
+}
+
+// The real path of a folder that may not exist yet: resolve what exists, keep the rest.
+export function realPath(path) {
+  const absolute = resolve(path);
+  try {
+    return realpathSync(absolute);
+  } catch (error) {
+    if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error;
+    const parent = dirname(absolute);
+    return parent === absolute ? absolute : join(realPath(parent), basename(absolute));
+  }
+}
+
+/** The nearest vault strictly above `path`, or null. */
+export function findEnclosingVault(path) {
+  let current = realPath(path);
+  while (dirname(current) !== current) {
+    current = dirname(current);
+    const marker = readMarker(current);
+    if (marker.kind === "vault" || (marker.kind === "bad" && marker.ours)) return current;
+  }
+  return null;
+}
