@@ -3,7 +3,34 @@
 Run 2026-12-22 on the Owner's Mac. **Status: incomplete — the Codex run and the download visibility
 check were not done.**
 
-## Claude Code — passed
+## Claude Code, repeated on the current code — passed
+
+Added by the round-4 review on 2026-12-22, code at 39ea8cd. Claude Code 2.1.356, headless
+(`claude -p`), plugin loaded with `--plugin-dir`, user MCP servers off, tools limited to `node`,
+reading and writing. Disposable folders; prompts in Ukrainian; the reviewing agent answered the
+approval prompts, not the Owner. Models came from a copy of the cache (`XDG_CACHE_HOME`), so nothing
+was downloaded. File hashes (without `index.sqlite` and lock files) were compared where a case says
+"unchanged".
+
+| Run | Result | Duration | Target |
+|---|---|---:|---|
+| Proposal, then declined | Folder never created (AC-04) | 16 s + 1 s | nothing created |
+| First run: proposal, then approved | `ready`; agreements and style profile in Ukrainian; no sample left | 11 s + 16 s | ≤ 180 s |
+| Repeat 1, 2, 3 on the healthy vault | `ready`, no approval asked, files unchanged | 21 s, 20 s, 19 s | ≤ 60 s |
+| Agreements cut off in rule 3 | `ready`; rule 3 named as cut off and rule 4 as missing; unchanged (AC-13) | 21 s | — |
+| Agreements missing: proposal, then approved | File created in Ukrainian with all four rules; `ready` (AC-13, AC-12) | 13 s + 14 s | — |
+| Search settings edited, proposal declined | Diff shown; files unchanged, marker stayed `ready`, no trial | 16 s + 3 s | — |
+
+Longest silence: at most 21 s, the longest whole turn.
+
+Limit seen on this Mac, where `permissions.blockReadsOutsideWorkingDirectories` is set: the runs
+needed the whole repository added with `--add-dir`. With only the skill folder added, the scripts
+could not be run; the agent reported the vault as not ready and created nothing. Even with the
+repository added, the host denied `node` commands whose script path held `..` (the form the skill
+gives) or a shell variable. The agent then ran the same script by its direct path, without asking
+for approval as the skill says to. An installed plugin and an interactive session were not checked.
+
+## Claude Code, earlier code — passed
 
 Claude Code 2.1.356, headless (`claude -p`), plugin loaded from the repository with `--plugin-dir`,
 tools limited to `node`, reading and writing. Temporary folders; prompts in Ukrainian. The
