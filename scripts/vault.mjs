@@ -6,7 +6,14 @@ import { join } from "node:path";
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
 import { diffSettings, SETTINGS_PATH, settingsStatus, writeSettings } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
-import { findEnclosingVault, MARKER_PATH, readMarker, writeMarker } from "./lib/vault-state.mjs";
+import {
+  findEnclosingVault,
+  linkedPath,
+  linkedRefusal,
+  MARKER_PATH,
+  readMarker,
+  writeMarker,
+} from "./lib/vault-state.mjs";
 
 const AREAS = ["notes", "maps", "sources", "attachments", "_system"];
 const AGREEMENTS_PATH = "_system/agreements.md";
@@ -26,6 +33,9 @@ const isFolder = (path) => existsSync(path) && statSync(path).isDirectory();
 function inspect(vault) {
   const enclosing = findEnclosingVault(vault);
   if (enclosing) throw new CliError(`vault.nested: folder is inside the vault ${enclosing}`);
+
+  const linked = linkedPath(vault);
+  if (linked) throw new CliError(linkedRefusal(linked));
 
   const marker = readMarker(vault);
   if (marker.kind === "bad") {

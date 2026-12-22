@@ -285,7 +285,7 @@
         "scripts/lib/"
       ],
       "file": "docs/features/vault-setup/tasks/refuse-links-and-foreign-index.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T15",

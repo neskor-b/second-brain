@@ -280,3 +280,24 @@ test("apply refuses what plan refuses", () => {
   refused(["apply", vault], "vault.not_empty");
   assert.deepEqual(snapshot(vault), before);
 });
+
+test("a linked system folder, area or index is refused and nothing outside changes", () => {
+  for (const path of [".qmd", "_system", "notes", "attachments", ".qmd/index.sqlite"]) {
+    const vault = healthy();
+    const outside = tmp();
+    put(outside, "keep.md", "not the vault's");
+    put(outside, "vault.json", JSON.stringify({ plugin: "second-brain", format: 1, state: "ready" }));
+    put(outside, "index.yml", "someone else's\n");
+    rmSync(join(vault, path), { recursive: true, force: true });
+    symlinkSync(path.endsWith(".sqlite") ? join(outside, "keep.md") : outside, join(vault, path));
+    const before = snapshot(outside);
+    for (const args of [["plan"], ["apply"], ["apply", "--rewrite-settings"]]) {
+      const [command, ...flags] = args;
+      assert.match(
+        refused([command, vault, ...flags], "vault.linked_folder"),
+        new RegExp(`${path.replaceAll(".", "\\.")} `),
+      );
+    }
+    assert.deepEqual(snapshot(outside), before, path);
+  }
+});

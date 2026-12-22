@@ -31,6 +31,10 @@ the SAD §6 flows and §8 conventions, and the three ADRs. Origins are listed in
   index or models removed. The exceptions are `qmd --version`, which reads no vault, and the model
   download below.
 
+Both scripts refuse with `vault.linked_folder` when `.qmd`, `.qmd/index.sqlite`, `_system` or an
+area is a symbolic link. An index that holds a collection other than the generated one counts as
+`unreadable` in `check`, and `trial` refuses it with `index.foreign_collections` before running QMD.
+
 ## Commands
 
 | Command | Writes | Needs approval | Story / AC |

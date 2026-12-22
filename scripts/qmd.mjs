@@ -6,7 +6,13 @@ import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
-import { indexModels, indexState, missingPrerequisites, modelState } from "./lib/model-state.mjs";
+import {
+  hasForeignCollections,
+  indexModels,
+  indexState,
+  missingPrerequisites,
+  modelState,
+} from "./lib/model-state.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
 import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
@@ -136,6 +142,9 @@ async function trial(vault) {
   if (absent.length > 0) throw new CliError(`vault.files_missing: missing ${absent.join(" and ")}`);
   assertAcceptedVault(vault);
   requireModels();
+  if (await hasForeignCollections(vault)) {
+    throw new CliError("index.foreign_collections: the index reads other folders than this vault; rebuild it");
+  }
   writeMarker(vault, "unfinished");
 
   const name = `second-brain-trial-${randomUUID()}.md`;

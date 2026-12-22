@@ -7,8 +7,8 @@ blocks: []
 acs: []
 files_hint: ["scripts/vault.mjs","scripts/qmd.mjs","scripts/lib/"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T14 — Refuse linked system folders and an index with other collections

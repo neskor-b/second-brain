@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CliError } from "./cli.mjs";
 import { pullSettings, SETTINGS_PATH, settingsStatus } from "./search-settings.mjs";
-import { readMarker } from "./vault-state.mjs";
+import { linkedPath, linkedRefusal, readMarker } from "./vault-state.mjs";
 
 // Variables that would point QMD at another config, index or models (experiments/vault-setup).
 const REDIRECTS = [
@@ -29,6 +29,8 @@ export function qmdEnv(baseEnv = process.env, vault) {
 
 // Trusting the config is safe only for the file the plugin generates (SAD §11).
 export function assertAcceptedVault(vault) {
+  const linked = linkedPath(vault);
+  if (linked) throw new CliError(linkedRefusal(linked));
   if (readMarker(vault).kind !== "vault") {
     throw new CliError(`vault.not_vault: no vault marker in ${vault}`);
   }

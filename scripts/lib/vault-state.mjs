@@ -1,6 +1,6 @@
 // The vault marker (`_system/vault.json`) is how the plugin recognises its vault and records
 // whether its search has been proven (vault-setup SAD §8).
-import { mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 
 export const MARKER_PATH = "_system/vault.json";
@@ -57,6 +57,24 @@ export function realPath(path) {
     return parent === absolute ? absolute : join(realPath(parent), basename(absolute));
   }
 }
+
+// Everything setup or QMD writes into or deletes from; a link there would lead outside the vault.
+// A folder comes before what is inside it.
+const OWN_PATHS = [".qmd", ".qmd/index.sqlite", "_system", "notes", "maps", "sources", "attachments"];
+
+/** The first of them that is a symbolic link, or undefined. */
+export const linkedPath = (vaultDir) =>
+  OWN_PATHS.find((path) => {
+    try {
+      return lstatSync(join(vaultDir, path)).isSymbolicLink();
+    } catch (error) {
+      if (error.code === "ENOENT" || error.code === "ENOTDIR") return false;
+      throw error;
+    }
+  });
+
+export const linkedRefusal = (path) =>
+  `vault.linked_folder: ${path} is a link; setup writes only inside the vault, so replace it with a real one`;
 
 /** The nearest vault strictly above `path`, or null. */
 export function findEnclosingVault(path) {

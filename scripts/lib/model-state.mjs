@@ -3,7 +3,7 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { COLLECTION, MODELS } from "./search-settings.mjs";
+import { COLLECTION, COLLECTION_PATTERN, IGNORED_PATTERNS, MODELS } from "./search-settings.mjs";
 
 const MIN_NODE = [22, 13];
 const SQLITE_PATHS = [process.env.BREW_PREFIX, "/opt/homebrew", "/usr/local"]
@@ -45,29 +45,58 @@ async function loadSqlite() {
   }
 }
 
-/** The embedding models recorded for the vault's indexed documents, or for one of them. */
-export async function indexModels(vaultDir, documentPath) {
+// Opens the index read-only and hands it to `read`.
+async function withIndex(vaultDir, read) {
   const { DatabaseSync } = await loadSqlite();
   const path = join(vaultDir, INDEX_PATH);
   // Without a pending write-ahead log, `immutable` keeps SQLite from creating files beside the index.
   const pending = existsSync(`${path}-wal`) && statSync(`${path}-wal`).size > 0;
   const db = new DatabaseSync(pending ? path : `${pathToFileURL(path).href}?immutable=1`, { readOnly: true });
   try {
-    const rows = db
+    return read(db);
+  } finally {
+    db.close();
+  }
+}
+
+/** The embedding models recorded for the vault's indexed documents, or for one of them. */
+export const indexModels = (vaultDir, documentPath) =>
+  withIndex(vaultDir, (db) =>
+    db
       .prepare(
         `SELECT DISTINCT v.model AS model FROM documents d JOIN content_vectors v ON v.hash = d.hash
          WHERE d.collection = ? AND d.active = 1${documentPath ? " AND d.path = ?" : ""}`,
       )
-      .all(...[COLLECTION, documentPath].filter(Boolean));
-    return rows.map((row) => row.model);
-  } finally {
-    db.close();
+      .all(...[COLLECTION, documentPath].filter(Boolean))
+      .map((row) => row.model),
+  );
+
+// QMD reads folders from this table and skips syncing it while the settings hash matches, so an
+// index from elsewhere could point it at any folder or give it a command to run.
+const isGenerated = (row) =>
+  row.name === COLLECTION &&
+  row.path === "." &&
+  row.pattern === COLLECTION_PATTERN &&
+  row.ignore_patterns === JSON.stringify(IGNORED_PATTERNS) &&
+  !row.update_command;
+
+/** Whether the index holds a collection other than the generated one; false if it cannot be read. */
+export async function hasForeignCollections(vaultDir) {
+  if (!existsSync(join(vaultDir, INDEX_PATH))) return false;
+  try {
+    return await withIndex(vaultDir, (db) => {
+      const table = db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'store_collections'").get();
+      return Boolean(table) && !db.prepare("SELECT * FROM store_collections").all().every(isGenerated);
+    });
+  } catch {
+    return false;
   }
 }
 
 /** @returns {Promise<"absent"|"ok"|"unreadable"|"wrong_model">} */
 export async function indexState(vaultDir) {
   if (!existsSync(join(vaultDir, INDEX_PATH))) return "absent";
+  if (await hasForeignCollections(vaultDir)) return "unreadable";
   try {
     const models = await indexModels(vaultDir);
     return models.every((model) => model === MODELS.embed.uri) ? "ok" : "wrong_model";

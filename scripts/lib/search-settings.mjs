@@ -9,6 +9,8 @@ export const SETTINGS_PATH = ".qmd/index.yml";
 const SHADOWING_PATH = ".qmd/index.yaml";
 
 export const COLLECTION = "vault";
+export const COLLECTION_PATTERN = "**/*.md";
+export const IGNORED_PATTERNS = ["_system/**", "attachments/**"];
 
 // `file` and `bytes` describe the download in QMD's model cache (experiments/vault-setup).
 export const MODELS = {
@@ -33,10 +35,9 @@ export const MODELS = {
 export const SEARCH_SETTINGS = `collections:
   ${COLLECTION}:
     path: .
-    pattern: "**/*.md"
+    pattern: "${COLLECTION_PATTERN}"
     ignore:
-      - _system/**
-      - attachments/**
+${IGNORED_PATTERNS.map((pattern) => `      - ${pattern}`).join("\n")}
 models:
   embed: ${MODELS.embed.uri}
   generate: ${MODELS.expand.uri}

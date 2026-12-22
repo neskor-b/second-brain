@@ -3,10 +3,11 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { MODELS, SEARCH_SETTINGS, writeSettings } from "../scripts/lib/search-settings.mjs";
 import { readMarker, writeMarker } from "../scripts/lib/vault-state.mjs";
-import { fakeQmd, homeWithModels } from "./helpers/qmd.mjs";
+import { fakeQmd, homeWithModels, writeIndex } from "./helpers/qmd.mjs";
 import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
 
 const LEFTOVER = "notes/second-brain-trial-00000000-0000-4000-8000-000000000000.md";
@@ -177,4 +178,41 @@ test("the real qmd does not accept an index built with another model", {
 
   assert.equal(realRun("rebuild", vault, home).status, 0);
   assert.equal(realRun("trial", vault, home).status, 0);
+});
+
+// An index brought from elsewhere: QMD takes the folders to read from it, not only from the settings.
+const withCollections = (vault, ...rows) => {
+  writeIndex(vault, []);
+  const db = new DatabaseSync(join(vault, ".qmd", "index.sqlite"));
+  db.exec(
+    "CREATE TABLE store_collections (name TEXT, path TEXT, pattern TEXT, ignore_patterns TEXT, update_command TEXT)",
+  );
+  for (const row of rows) db.prepare("INSERT INTO store_collections VALUES (?, ?, ?, ?, ?)").run(...row);
+  db.close();
+};
+
+const GENERATED = ["vault", ".", "**/*.md", '["_system/**","attachments/**"]', null];
+
+test("an index with other collections is not searched and is offered for rebuilding", () => {
+  const cases = {
+    "a second collection": [GENERATED, ["more", "/Users", "**/*.md", null, null]],
+    "another folder": [["vault", "/Users", "**/*.md", GENERATED[3], null]],
+    "nothing ignored": [["vault", ".", "**/*.md", null, null]],
+    "a command": [[...GENERATED.slice(0, 4), "touch pwned"]],
+  };
+  for (const [name, rows] of Object.entries(cases)) {
+    const vault = acceptedVault("ready");
+    withCollections(vault, ...rows);
+    const before = snapshot(vault);
+    const checked = runScript("qmd.mjs", ["check", vault], { env: { ...process.env, HOME: homeWithModels() } });
+    assert.equal(JSON.parse(checked.stdout).index, "unreadable", name);
+    const result = run(vault);
+    refused(result, "index.foreign_collections");
+    assert.deepEqual(result.calls, [], name);
+    assert.deepEqual(snapshot(vault), before, name);
+  }
+
+  const vault = acceptedVault();
+  withCollections(vault, GENERATED);
+  assert.equal(run(vault).status, 0);
 });
