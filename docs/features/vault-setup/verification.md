@@ -74,8 +74,21 @@ To run it: install the plugin in Codex from this repository, ask it to set up a 
 temporary folder, approve, then ask it to check the same vault. Note any step the sandbox blocks,
 both durations and the longest silence.
 
-## Download visibility — not measured
+## Download visibility — measured, target not met
 
-No host run downloaded anything. The scripts print a progress or waiting line at once and then every
-30 s (tested with a stand-in `qmd`), and the download size is stated in the proposal. The check of
-spec §6 with an empty model cache (about 2.6 GB, about 11 min at the observed 4 MB/s) is still open.
+Added by the review on 2026-12-22, code at 39ea8cd. One headless Claude Code 2.1.356 session kept
+open over `stream-json`, plugin loaded with `--plugin-dir`, repository added with `--add-dir`,
+prompts in Ukrainian, approval sent by the reviewing agent. A preload gave the plugin's scripts and
+their `qmd` processes an empty `HOME`, so all three models were really downloaded (2,560,742,688
+bytes); the Owner's cache was not used.
+
+| Check | Result | Target |
+|---|---|---|
+| Size stated before approval | yes, about 2.6 GB | stated before approval |
+| Setup | `ready`; download about 7 min | — |
+| Longest gap between messages to the user, after approval | **92 s**; gaps in seconds: 60, 62, 62, 62, 62, 62, 92, 60 | ≤ 60 s |
+
+The agent waited with `sleep 60` (once `sleep 90`) and only then reported, so each gap was the wait
+plus its own working time. The scripts print progress every 30 s, but into the background task's
+output, which the user does not see. Whether an interactive session shows a waiting notice of its own
+during these waits was not checked.
