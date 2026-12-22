@@ -508,7 +508,7 @@
         "tests/"
       ],
       "file": "docs/features/vault-setup/tasks/skip-qmd-warnings-in-reason.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

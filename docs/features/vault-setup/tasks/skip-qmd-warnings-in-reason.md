@@ -7,8 +7,8 @@ blocks: []
 acs: ["AC-02", "AC-08"]
 files_hint: ["scripts/lib/qmd-process.mjs", "tests/"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T26 — Keep qmd warnings out of the reported failure reason

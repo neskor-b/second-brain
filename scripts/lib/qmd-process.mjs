@@ -66,8 +66,10 @@ const lines = (text) =>
     .map((line) => line.trim())
     .filter(Boolean);
 
-// What surrounds the reason of a failure: Node's source echo, stack and version, qmd's progress and advice.
-const NOISE = /^(at |file:|throw |\^|[{}]|Node\.js v|Gathering information|If qmd still behaves unexpectedly)|\d%/;
+// What surrounds the reason of a failure: Node's source echo, stack and version, qmd's progress,
+// warnings and advice.
+const NOISE =
+  /^(at |file:|throw |\^|[{}]|Node\.js v|QMD Warning:|Gathering information|If qmd still behaves unexpectedly)|\d%/;
 
 /** The line that says why qmd failed: its error line if there is one, else the first that is not noise. */
 const reason = (stderr, stdout) => {

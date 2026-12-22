@@ -34,6 +34,7 @@ if (behaviour.fail === command) {
 
 // As qmd reports an error it caught: the message first, then its own advice.
 if (behaviour.htmlModel === command) {
+  console.error("QMD Warning: no GPU acceleration, running on CPU (slow). Run 'qmd doctor' for device diagnostics.");
   console.error("Downloaded model file is an HTML page, not a GGUF model (1.2 KB).");
   console.error("Something is intercepting the download from huggingface.co.");
   console.error("If qmd still behaves unexpectedly, run 'qmd doctor' for diagnostics.");
