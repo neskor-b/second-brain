@@ -22,12 +22,15 @@ by source reading. No real `qmd pull` and no agent-host run was done.
 | # | Stage | Finding | Where | AC | Verdict |
 |---|---|---|---|---|---|
 | 1 | 1 | The by-hand and timed Claude Code runs predate the last skill and script changes; the Codex and empty-cache download runs were never done (round-3 finding 2) | `verification.md:3-4,39-55` | AC-04, AC-12, AC-13 | Fix now — Claude Code runs repeated at once; Codex and download runs before ship |
-| 2 | 1 | With an empty model cache the user gets no message for up to 92 s during setup; the skill allows a wait of a whole minute before reporting | `skills/vault-setup/SKILL.md:81-82` | spec §6 Visibility | Fix now |
+| 2 | 1 | With an empty model cache the user gets no message for up to 92 s during setup; the skill allows a wait of a whole minute before reporting | `skills/vault-setup/SKILL.md:81-82` | spec §6 Visibility | Fixed in 1fa1a08 (T27) — longest gap 35 s in a repeated run |
 
 ## Runs repeated during this review
 
-The Claude Code by-hand and timed runs were repeated on 39ea8cd and all passed; see
-[verification.md](../verification.md). This closes the AC-04, AC-12 and AC-13 part of finding 1.
+The Claude Code by-hand and timed runs were repeated and all passed. The first empty-cache download
+run failed on the longest gap (finding 2); after the fix it passed, and the by-hand and timed runs
+were repeated once more on 1fa1a08. See [verification.md](../verification.md). Of finding 1, only the
+Codex run is still open. The fix for finding 2 changes skill text only and has had no independent
+review.
 
 Seen in those runs, not triaged as a finding: with `permissions.blockReadsOutsideWorkingDirectories`
 set, the host denies the script path form that `SKILL.md` gives (`<skill-folder>/../../scripts/`),
@@ -36,6 +39,5 @@ were checked.
 
 ## Follow-up work
 
-- **Now:** 2 — no single wait longer than 30 s, then repeat the empty-cache download run.
-- **Before ship:** one Codex run and one empty-cache download run, recorded in `verification.md`;
-  then T1 and T12 can leave `blocked`.
+- **Before ship:** one Codex run, recorded in `verification.md`; then T1 and T12 can leave
+  `blocked`.
