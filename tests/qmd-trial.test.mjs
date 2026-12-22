@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { MODELS, SEARCH_SETTINGS, writeSettings } from "../scripts/lib/search-settings.mjs";
 import { readMarker, writeMarker } from "../scripts/lib/vault-state.mjs";
-import { fakeQmd, homeWithModels, writeIndex } from "./helpers/qmd.mjs";
+import { fakeQmd, homeWithModels, interrupt, writeIndex } from "./helpers/qmd.mjs";
 import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
 
 const LEFTOVER = "notes/second-brain-trial-00000000-0000-4000-8000-000000000000.md";
@@ -126,6 +126,27 @@ test("a trial that cannot start changes nothing and runs no qmd", () => {
       assert.deepEqual(snapshot(vault), before, code);
     }
   }
+});
+
+// A host stops a command that runs too long with SIGTERM.
+test("a terminated trial stops qmd, removes its sample and does not report ready", async () => {
+  for (const hang of ["embed", "query"]) {
+    const vault = acceptedVault("ready");
+    const before = snapshot(vault);
+    const result = await interrupt("trial", vault, { hang, home: homeWithModels() });
+    assert.equal(result.status, 1, `${hang}: ${result.signal} ${result.stderr}`);
+    assert.match(result.stderr, /^second-brain: trial\.search_failed: .*SIGTERM/m);
+    assert.equal(result.alive, false, hang);
+    assert.equal(readMarker(vault).state, "unfinished");
+    assertOnlyPluginFilesChanged(before, snapshot(vault));
+  }
+});
+
+test("a note whose name holds a percent sign does not fail the trial", () => {
+  const vault = acceptedVault();
+  put(vault, "notes/50% heron.md", "mine");
+  const result = run(vault);
+  assert.equal(result.status, 0, result.stderr);
 });
 
 // The real tool and models. Skipped, never downloaded, when they are absent.

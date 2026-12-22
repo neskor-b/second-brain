@@ -1,8 +1,10 @@
-import { chmodSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { MODELS } from "../../scripts/lib/search-settings.mjs";
-import { put, tmp } from "./vault.mjs";
+import { put, root, tmp } from "./vault.mjs";
 
 /** A HOME whose QMD model cache holds empty stand-ins for the named models. */
 export const homeWithModels = (names = Object.keys(MODELS)) => {
@@ -21,6 +23,39 @@ export const fakeQmd = (body = "") => {
   );
   chmodSync(join(dir, "qmd"), 0o755);
   return { dir, log };
+};
+
+/**
+ * Runs `qmd.mjs` against a stand-in that hangs in `hang`, sends SIGTERM once it does, and resolves
+ * with the result and whether the hanging process is still alive.
+ */
+export const interrupt = async (command, vault, { hang, home }) => {
+  const qmd = fakeQmd(`exec "${process.execPath}" "${join(root, "tests", "helpers", "stand-in-qmd.mjs")}" "$@"`);
+  const pidFile = join(tmp(), "pid");
+  const temporary = tmp();
+  const env = {
+    ...process.env,
+    PATH: qmd.dir,
+    HOME: home,
+    TMPDIR: temporary,
+    FAKE_QMD: JSON.stringify({ hang, pidFile }),
+  };
+  const child = spawn(process.execPath, [join(root, "scripts", "qmd.mjs"), command, vault], { env });
+  let stderr = "";
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk;
+  });
+  const closed = new Promise((resolve) => child.on("close", (status, signal) => resolve({ status, signal })));
+  while (!existsSync(pidFile) || !readFileSync(pidFile, "utf8")) await setTimeout(20);
+  child.kill("SIGTERM");
+  const result = await closed;
+  let alive = true;
+  try {
+    process.kill(Number(readFileSync(pidFile, "utf8")), "SIGKILL");
+  } catch {
+    alive = false;
+  }
+  return { ...result, stderr, alive, temporary };
 };
 
 /** A minimal QMD index: one active document per `[path, embedding model]`. */

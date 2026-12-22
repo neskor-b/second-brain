@@ -324,7 +324,7 @@
         "tests/qmd-trial.test.mjs"
       ],
       "file": "docs/features/vault-setup/tasks/trial-signals-and-names.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T17",

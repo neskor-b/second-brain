@@ -15,6 +15,12 @@ if (behaviour.fail === command) {
   process.exit(1);
 }
 
+// Says who it is and then never finishes, like a command that is still working when setup is stopped.
+if (behaviour.hang === command) {
+  writeFileSync(behaviour.pidFile, String(process.pid));
+  await new Promise((resolve) => setTimeout(resolve, 60_000));
+}
+
 // As qmd 2.9.0 does without a network: a cached file is deleted before the download that fails.
 if (command === "pull") {
   const cache = join(process.env.HOME, ".cache", "qmd", "models");
@@ -50,5 +56,5 @@ if (command === "vsearch" || command === "query") {
   if (behaviour.expansionFails && command === "query")
     console.error("Structured query expansion failed: Error: no memory");
   const found = behaviour.miss === command ? [] : notes();
-  console.log(JSON.stringify(found.map((name) => ({ file: `qmd://vault/notes/${name}` }))));
+  console.log(JSON.stringify(found.sort().map((name) => ({ file: `qmd://vault/notes/${name}` }))));
 }

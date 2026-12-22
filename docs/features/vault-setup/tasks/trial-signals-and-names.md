@@ -7,8 +7,8 @@ blocks: []
 acs: ["AC-02","AC-08"]
 files_hint: ["scripts/qmd.mjs","scripts/lib/qmd-process.mjs","tests/qmd-trial.test.mjs"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T16 — Clean up an interrupted trial and accept any note name

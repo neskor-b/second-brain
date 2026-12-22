@@ -102,7 +102,8 @@ async function searchFinds(vault, args, sample) {
   if (stderr.includes("Structured query expansion failed")) {
     throw new CliError("trial.search_failed: the query expansion model failed to run");
   }
-  return JSON.parse(stdout).some((result) => decodeURIComponent(result.file).endsWith(`/${sample}`));
+  // The sample's name needs no encoding, so the paths are compared as qmd prints them.
+  return JSON.parse(stdout).some((result) => result.file.endsWith(`/${sample}`));
 }
 
 // Proof that the chosen model embedded the sample and that every search model finds it (ADR-0003).

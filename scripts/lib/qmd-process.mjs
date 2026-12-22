@@ -93,6 +93,10 @@ export async function pullModel(uri, { label, env = process.env }) {
   }
 }
 
+// What a host or a terminal sends to stop a command.
+const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
+
+// While qmd runs, a stop signal kills it and fails the call, so the caller still cleans up.
 async function watch(args, options, { label, env }) {
   const report = (text) => process.stderr.write(`second-brain: progress: ${text}\n`);
   const interval = Number(env.SECOND_BRAIN_PROGRESS_MS) || 30_000;
@@ -116,15 +120,23 @@ async function watch(args, options, { label, env }) {
     report(latest ?? `still ${label} (${Math.round((Date.now() - started) / 1000)} s)`);
     latest = undefined;
   }, interval);
+  let stoppedBy;
+  const stop = (signal) => {
+    stoppedBy = signal;
+    child.kill("SIGKILL");
+  };
+  for (const signal of STOP_SIGNALS) process.on(signal, stop);
   try {
     const status = await new Promise((resolve, reject) => {
       child.on("error", (error) => reject(startFailure(error)));
       child.on("close", (code, signal) => resolve(code ?? signal));
     });
+    if (stoppedBy) throw new CliError(`qmd ${args.join(" ")} was interrupted by ${stoppedBy}`);
     if (status !== 0) throw failure(args, status, lastLine(stderr), lastLine(stdout));
     return { stdout, stderr };
   } finally {
     clearInterval(timer);
+    for (const signal of STOP_SIGNALS) process.off(signal, stop);
   }
 }
 

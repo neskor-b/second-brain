@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { MODELS, SEARCH_SETTINGS, writeSettings } from "../scripts/lib/search-settings.mjs";
 import { readMarker, writeMarker } from "../scripts/lib/vault-state.mjs";
-import { fakeQmd, homeWithModels } from "./helpers/qmd.mjs";
+import { fakeQmd, homeWithModels, interrupt } from "./helpers/qmd.mjs";
 import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
 
 const acceptedVault = (state = "unfinished") => {
@@ -85,6 +85,14 @@ test("a failed pull reports why and leaves every cached model in place", () => {
     [MODELS.rerank.file, MODELS.embed.file].sort(),
   );
   assert.deepEqual(readdirSync(temporary), []);
+});
+
+test("a terminated download stops qmd and removes its temporary folder", async () => {
+  const result = await interrupt("download", acceptedVault(), { hang: "pull", home: homeWithModels([]) });
+  assert.equal(result.status, 1, `${result.signal} ${result.stderr}`);
+  assert.match(result.stderr, /^second-brain: models\.download_failed: .*SIGTERM/m);
+  assert.equal(result.alive, false);
+  assert.deepEqual(readdirSync(result.temporary), []);
 });
 
 test("a pull that exits 0 without the models is a failure", () => {
