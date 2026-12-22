@@ -1,0 +1,254 @@
+{
+  "slug": "vault-setup",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Probe the QMD and Codex facts that setup depends on",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-10"
+      ],
+      "dod": "`experiments/vault-setup/FINDINGS.md` answers each checklist item with the command run and its output; the saved `index.yml` sample is the one QMD 2.9.0 wrote, unedited.",
+      "files_hint": [
+        "experiments/vault-setup/"
+      ],
+      "file": "docs/features/vault-setup/tasks/probe-qmd-and-codex.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Add the vault marker and vault detection library",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-06",
+        "AC-08"
+      ],
+      "dod": "`node --test tests/vault-state.test.mjs` passes.",
+      "files_hint": [
+        "scripts/lib/vault-state.mjs",
+        "tests/vault-state.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/vault-marker-state.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Generate the search settings and run QMD only inside an accepted vault",
+      "layer": "infra",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-10"
+      ],
+      "dod": "`node --test tests/search-settings.test.mjs tests/qmd.test.mjs` passes; a test proves QMD is not started on a differing settings file.",
+      "files_hint": [
+        "scripts/lib/search-settings.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/search-settings.test.mjs",
+        "tests/qmd.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/search-settings-and-qmd-env.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Add the read-only `vault.mjs plan` command",
+      "layer": "app",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-13"
+      ],
+      "dod": "`node --test tests/vault.test.mjs` passes for new, ignored-only, non-empty, nested, healthy and incomplete folders; every plan case leaves the folder byte-identical.",
+      "files_hint": [
+        "scripts/vault.mjs",
+        "tests/vault.test.mjs",
+        "tests/fixtures/"
+      ],
+      "file": "docs/features/vault-setup/tasks/vault-plan.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Add `vault.mjs apply` with marker-first repair",
+      "layer": "app",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "`node --test tests/vault.test.mjs` passes, including preservation by file comparison; a test proves the marker is written before the first area.",
+      "files_hint": [
+        "scripts/vault.mjs",
+        "tests/vault.test.mjs",
+        "tests/fixtures/"
+      ],
+      "file": "docs/features/vault-setup/tasks/vault-apply.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Add `qmd.mjs check` for prerequisites, models and index",
+      "layer": "ports",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-07",
+        "AC-09"
+      ],
+      "dod": "`node --test tests/qmd.test.mjs` passes for each missing prerequisite and each index value; a test proves `check` starts no QMD process inside the folder and leaves it unchanged.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/model-state.mjs",
+        "tests/qmd.test.mjs",
+        "package.json"
+      ],
+      "file": "docs/features/vault-setup/tasks/qmd-check.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Add `qmd.mjs download` and `rebuild`",
+      "layer": "ports",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "`node --test tests/qmd.test.mjs` passes for both commands, including failure and progress; a test proves no file outside `.qmd/` and the marker changes.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/qmd.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/qmd-download-rebuild.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Add `qmd.mjs trial`, the only command that writes `ready`",
+      "layer": "ports",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-03",
+        "AC-08"
+      ],
+      "dod": "`node --test tests/qmd.test.mjs` passes for success and all seven error codes; a test proves no sample is left and no other note changed.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/model-state.mjs",
+        "tests/qmd.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/qmd-trial.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Write the starting vault agreements and style-profile skeleton",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-11",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "`node --test tests/skill-references.test.mjs` passes.",
+      "files_hint": [
+        "skills/vault-setup/references/",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/starting-agreements-and-style-profile.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Write the `vault-setup` skill that runs check, propose, apply, prove, report",
+      "layer": "wiring",
+      "deps": [
+        "T5",
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-07",
+        "AC-09",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "`npm run validate` and `node --test tests/skeleton.test.mjs` pass; one run in Claude Code on a temporary folder reaches ready, and a declined run leaves the folder unchanged.",
+      "files_hint": [
+        "skills/vault-setup/SKILL.md",
+        "skills/vault-setup/agents/openai.yaml"
+      ],
+      "file": "docs/features/vault-setup/tasks/vault-setup-skill.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Add real-QMD end-to-end tests for search scope, repair and self-containment",
+      "layer": "tests",
+      "deps": [
+        "T5",
+        "T8"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-07",
+        "AC-10"
+      ],
+      "dod": "`node --test tests/vault-setup.e2e.test.mjs` passes on the owner's Mac and is not skipped there.",
+      "files_hint": [
+        "tests/vault-setup.e2e.test.mjs",
+        "tests/fixtures/"
+      ],
+      "file": "docs/features/vault-setup/tasks/end-to-end-tests.md",
+      "status": "todo"
+    },
+    {
+      "id": "T12",
+      "title": "Update the project conventions and verify timing in both hosts",
+      "layer": "docs",
+      "deps": [
+        "T10",
+        "T11"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "`verification.md` records both host runs, both durations (≤ 180 s, ≤ 60 s) and the longest silence (≤ 60 s); `npm run check` passes.",
+      "files_hint": [
+        "AGENTS.md",
+        "docs/architecture-map.md",
+        "docs/features/vault-setup/verification.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/docs-and-host-verification.md",
+      "status": "todo"
+    }
+  ]
+}

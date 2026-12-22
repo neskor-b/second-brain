@@ -1,0 +1,24 @@
+# Tracker — vault-setup
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every
+> subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | [Probe the QMD and Codex facts that setup depends on](probe-qmd-and-codex.md) | docs | neskor | M | — | todo | — |
+| T2 | [Add the vault marker and vault detection library](vault-marker-state.md) | domain | neskor | S | — | todo | — |
+| T3 | [Generate the search settings and run QMD only inside an accepted vault](search-settings-and-qmd-env.md) | infra | neskor | M | T1 | todo | — |
+| T4 | [Add the read-only `vault.mjs plan` command](vault-plan.md) | app | neskor | M | T2, T3 | todo | — |
+| T5 | [Add `vault.mjs apply` with marker-first repair](vault-apply.md) | app | neskor | M | T4 | todo | — |
+| T6 | [Add `qmd.mjs check` for prerequisites, models and index](qmd-check.md) | ports | neskor | M | T2, T3 | todo | — |
+| T7 | [Add `qmd.mjs download` and `rebuild`](qmd-download-rebuild.md) | ports | neskor | M | T6 | todo | — |
+| T8 | [Add `qmd.mjs trial`, the only command that writes `ready`](qmd-trial.md) | ports | neskor | M | T7 | todo | — |
+| T9 | [Write the starting vault agreements and style-profile skeleton](starting-agreements-and-style-profile.md) | docs | neskor | S | — | todo | — |
+| T10 | [Write the `vault-setup` skill that runs check, propose, apply, prove, report](vault-setup-skill.md) | wiring | neskor | M | T5, T8, T9 | todo | — |
+| T11 | [Add real-QMD end-to-end tests for search scope, repair and self-containment](end-to-end-tests.md) | tests | neskor | M | T5, T8 | todo | — |
+| T12 | [Update the project conventions and verify timing in both hosts](docs-and-host-verification.md) | docs | neskor | M | T10, T11 | todo | — |
+
+**Total:** 12 tasks, ~11 person-days (S = half a day, M = one day).
