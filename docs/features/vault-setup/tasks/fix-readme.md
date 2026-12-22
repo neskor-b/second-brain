@@ -7,8 +7,8 @@ blocks: []
 acs: []
 files_hint: ["README.md"]
 owner: "neskor"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T23 — Fix the README wording, status and Node version
