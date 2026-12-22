@@ -98,7 +98,7 @@
         "tests/fixtures/"
       ],
       "file": "docs/features/vault-setup/tasks/vault-apply.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

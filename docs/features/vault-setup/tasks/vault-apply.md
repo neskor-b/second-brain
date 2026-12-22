@@ -9,8 +9,8 @@ files_hint: ["scripts/vault.mjs", "tests/vault.test.mjs", "tests/fixtures/"]
 owner: "neskor"
 estimate: "M"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Add `vault.mjs apply` with marker-first repair

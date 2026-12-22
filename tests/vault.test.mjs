@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { rmSync, symlinkSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, lstatSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { SEARCH_SETTINGS } from "../scripts/lib/search-settings.mjs";
-import { writeMarker } from "../scripts/lib/vault-state.mjs";
+import { readMarker, writeMarker } from "../scripts/lib/vault-state.mjs";
 import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
 
 const vaultScript = (...args) => runScript("vault.mjs", args);
@@ -112,7 +112,13 @@ test("a relative path, a file and a folder inside the plugin are refused", () =>
 });
 
 test("wrong usage exits 2", () => {
-  for (const args of [[], ["plan"], ["nope", "/tmp/x"], ["plan", "/tmp/x", "--rewrite-settings"]]) {
+  for (const args of [
+    [],
+    ["plan"],
+    ["nope", "/tmp/x"],
+    ["plan", "/tmp/x", "--rewrite-settings"],
+    ["apply", "/tmp/x", "--force"],
+  ]) {
     refused(args, "cli.usage", 2);
   }
 });
@@ -151,4 +157,126 @@ test("an index.yaml that would shadow the settings is refused", () => {
   const vault = healthy();
   put(vault, ".qmd/index.yaml", "collections: {}\n");
   assert.match(refused(["plan", vault], "vault.settings_differ"), /index\.yaml/);
+});
+
+const apply = (vault, ...flags) => {
+  const result = vaultScript("apply", vault, ...flags);
+  assert.equal(result.status, 0, result.stderr);
+  return JSON.parse(result.stdout);
+};
+
+// Everything that was there before is still there, unchanged, apart from `changed`.
+const assertPreserved = (before, after, changed = []) => {
+  for (const [path, content] of Object.entries(before)) {
+    if (!changed.includes(path)) assert.equal(after[path], content, `${path} is unchanged`);
+  }
+};
+
+test("apply turns a new folder into an unfinished vault", () => {
+  const vault = join(tmp(), "vault");
+  assert.deepEqual(apply(vault), { vault, state: "unfinished", created: ALL, rewritten: [] });
+  assert.deepEqual(readMarker(vault), { kind: "vault", state: "unfinished" });
+  assert.deepEqual(Object.keys(snapshot(vault)).sort(), [
+    ".qmd/",
+    ".qmd/index.yml",
+    "_system/",
+    "_system/vault.json",
+    "attachments/",
+    "maps/",
+    "notes/",
+    "sources/",
+  ]);
+  assert.equal(snapshot(vault)[".qmd/index.yml"], SEARCH_SETTINGS);
+});
+
+test("apply keeps the ignored items", () => {
+  const vault = tmp();
+  put(vault, ".obsidian/app.json", "{}");
+  put(vault, ".git/HEAD", "ref");
+  const before = snapshot(vault);
+  apply(vault);
+  assertPreserved(before, snapshot(vault));
+});
+
+test("running apply twice creates and rewrites nothing the second time", () => {
+  const vault = tmp();
+  apply(vault);
+  const before = snapshot(vault);
+  assert.deepEqual(apply(vault), { vault, state: "unfinished", created: [], rewritten: [] });
+  assert.deepEqual(snapshot(vault), before);
+});
+
+test("an interrupted or incomplete vault gets only what is missing, and owner files are kept", () => {
+  const vault = healthy();
+  writeMarker(vault, "unfinished");
+  rmSync(join(vault, "maps"), { recursive: true });
+  rmSync(join(vault, ".qmd"), { recursive: true });
+  rmSync(join(vault, "_system", "style-profile.md"));
+  const before = snapshot(vault);
+  const result = apply(vault);
+  assert.deepEqual(result.created, ["maps/", ".qmd/index.yml"]);
+  const after = snapshot(vault);
+  assertPreserved(before, after);
+  assert.ok(!("_system/style-profile.md" in after), "the skill writes it, not the script");
+});
+
+test("a moved vault keeps every file and waits for a new proof", () => {
+  const moved = join(tmp(), "moved");
+  renameSync(healthy(), moved);
+  const before = snapshot(moved);
+  assert.deepEqual(apply(moved), { vault: moved, state: "unfinished", created: [], rewritten: [] });
+  assertPreserved(before, snapshot(moved), ["_system/vault.json"]);
+});
+
+test("edited settings are rewritten only with --rewrite-settings", () => {
+  const vault = healthy();
+  put(vault, ".qmd/index.yml", `${SEARCH_SETTINGS}# mine\n`);
+  const before = snapshot(vault);
+  refused(["apply", vault], "vault.settings_differ");
+  assert.deepEqual(snapshot(vault), before, "nothing changed, the marker included");
+
+  assert.deepEqual(apply(vault, "--rewrite-settings").rewritten, [".qmd/index.yml"]);
+  const after = snapshot(vault);
+  assert.equal(after[".qmd/index.yml"], SEARCH_SETTINGS);
+  assertPreserved(before, after, [".qmd/index.yml", "_system/vault.json"]);
+});
+
+test("rewriting symlinked settings leaves the link's target alone", () => {
+  const vault = healthy();
+  const outside = join(tmp(), "other.yml");
+  put(dirname(outside), "other.yml", "collections: {}\n");
+  rmSync(join(vault, ".qmd", "index.yml"));
+  symlinkSync(outside, join(vault, ".qmd", "index.yml"));
+  apply(vault, "--rewrite-settings");
+  assert.equal(readFileSync(outside, "utf8"), "collections: {}\n");
+  assert.ok(lstatSync(join(vault, ".qmd", "index.yml")).isFile());
+});
+
+test("the marker is unfinished before the first area is created", () => {
+  const vault = healthy();
+  rmSync(join(vault, "notes"), { recursive: true });
+  rmSync(join(vault, "maps"), { recursive: true });
+  put(vault, "notes", "a file where the folder should be");
+  refused(["apply", vault], "vault.write_failed");
+  assert.equal(readMarker(vault).state, "unfinished");
+  assert.ok(!("maps/" in snapshot(vault)), "stopped at the first area");
+});
+
+test("an unwritable folder fails and stays as it was", () => {
+  const vault = tmp();
+  chmodSync(vault, 0o500);
+  try {
+    refused(["apply", vault], "vault.write_failed");
+    assert.deepEqual(snapshot(vault), {});
+  } finally {
+    chmodSync(vault, 0o700);
+  }
+});
+
+test("apply refuses what plan refuses", () => {
+  const vault = tmp();
+  put(vault, "Welcome.md", "hi");
+  const before = snapshot(vault);
+  refused(["apply", vault], "vault.not_empty");
+  assert.deepEqual(snapshot(vault), before);
 });

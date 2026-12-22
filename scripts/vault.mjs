@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Creates and repairs the structure of a vault (vault-setup ADR-0002). `plan` only reads;
-// skills call `node <plugin-root>/scripts/vault.mjs <command> <vault>` and own the approval.
-import { existsSync, readdirSync, statSync } from "node:fs";
+// Creates and repairs the structure of a vault (vault-setup ADR-0002). `plan` only reads; `apply`
+// adds what is missing and never writes notes or removes a file. Skills call `node <plugin-root>/scripts/vault.mjs <command> <vault>` and own the approval.
+import { existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
-import { diffSettings, SETTINGS_PATH, settingsStatus } from "./lib/search-settings.mjs";
+import { diffSettings, SETTINGS_PATH, settingsStatus, writeSettings } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
-import { findEnclosingVault, MARKER_PATH, readMarker } from "./lib/vault-state.mjs";
+import { findEnclosingVault, MARKER_PATH, readMarker, writeMarker } from "./lib/vault-state.mjs";
 
 const AREAS = ["notes", "maps", "sources", "attachments", "_system"];
 const AGREEMENTS_PATH = "_system/agreements.md";
@@ -62,8 +62,29 @@ function inspect(vault) {
   };
 }
 
+const REWRITE = "--rewrite-settings";
+
+function apply(vault, flags) {
+  const { create, settings } = inspect(vault);
+  const rewrite = settings.action === "rewrite";
+  // Checked before the marker is written, so a refusal changes nothing.
+  if (rewrite && !flags.includes(REWRITE)) {
+    throw new CliError("vault.settings_differ: .qmd/index.yml differs from the generated settings");
+  }
+  try {
+    // First of all changes: whatever happens next, the vault is not reported ready (spec AC-08).
+    writeMarker(vault, "unfinished");
+    for (const area of AREAS) mkdirSync(join(vault, area), { recursive: true });
+    if (settings.action !== "none") writeSettings(vault);
+  } catch (error) {
+    throw new CliError(`vault.write_failed: ${error.message}`);
+  }
+  return { vault, state: "unfinished", created: create, rewritten: rewrite ? [SETTINGS_PATH] : [] };
+}
+
 const commands = {
   plan: { flags: [], run: (vault) => printJson(inspect(vault)) },
+  apply: { flags: [REWRITE], run: (vault, flags) => printJson(apply(vault, flags)) },
 };
 
 const usage = () => new CliError(`cli.usage: vault.mjs <${Object.keys(commands).join("|")}> <vault>`, 2);

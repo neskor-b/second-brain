@@ -1,7 +1,7 @@
 // The one generated `.qmd/index.yml`: what is indexed and with which models (vault-setup SAD §8).
 // QMD runs only when the file on disk is identical to it, because a trusted local config can
 // run shell hooks and read outside folders (SAD §11).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export const SETTINGS_PATH = ".qmd/index.yml";
@@ -89,8 +89,15 @@ export function diffSettings(vaultDir) {
   return lines.join("\n");
 }
 
+// Renaming over the old file replaces a symlink instead of writing through it.
 export function writeSettings(vaultDir) {
   const path = join(vaultDir, SETTINGS_PATH);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, SEARCH_SETTINGS);
+  const temporary = `${path}.${process.pid}.tmp`;
+  try {
+    writeFileSync(temporary, SEARCH_SETTINGS);
+    renameSync(temporary, path);
+  } finally {
+    rmSync(temporary, { force: true });
+  }
 }
