@@ -107,6 +107,10 @@ async function searchFinds(vault, args, sample) {
   if (stderr.includes("Structured query expansion failed")) {
     throw new CliError("trial.search_failed: the query expansion model failed to run");
   }
+  // The same for the reranker: qmd keeps every result, unranked, and exits 0.
+  if (stderr.includes("Reranker unavailable")) {
+    throw new CliError("trial.search_failed: the reranker model failed to run");
+  }
   // The sample's name needs no encoding, so the paths are compared as qmd prints them.
   return JSON.parse(stdout).some((result) => result.file.endsWith(`/${sample}`));
 }

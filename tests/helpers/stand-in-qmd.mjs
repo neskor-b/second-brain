@@ -85,6 +85,11 @@ if (command === "update" || command === "embed") {
 if (command === "vsearch" || command === "query") {
   if (behaviour.expansionFails && command === "query")
     console.error("Structured query expansion failed: Error: no memory");
+  // As qmd 2.9.0 does without memory for the reranker: it says so, keeps every result and exits 0.
+  if (behaviour.rerankFails && command === "query")
+    console.error(
+      "Reranker unavailable — skipping reranking (not enough GPU memory). Use --no-rerank to silence this warning.",
+    );
   const found = behaviour.miss === command ? [] : notes();
   console.log(JSON.stringify(found.sort().map((name) => ({ file: `qmd://vault/notes/${name}` }))));
 }

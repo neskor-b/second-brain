@@ -88,6 +88,7 @@ const failures = {
     { fail: "cleanup" },
     { noVectors: true },
     { expansionFails: true },
+    { rerankFails: true },
   ],
   "trial.sample_not_found": [{ miss: "vsearch" }, { miss: "query" }],
 };
