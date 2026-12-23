@@ -15,7 +15,7 @@ import {
   vectorCoverage,
 } from "./lib/model-state.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
-import { missingEvidence, queryLine, SAMPLE_NAME, shapeResults } from "./lib/search.mjs";
+import { missingEvidence, queryLine, SAMPLE_NAME, shapeResults, thoughtTooLong } from "./lib/search.mjs";
 import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker, writeMarker } from "./lib/vault-state.mjs";
@@ -259,6 +259,9 @@ async function requireVectors(vault) {
   return coverage;
 }
 
+const tooLong = () =>
+  new CliError("search.thought_too_long: the text is too long to search whole; shorten it or split it, then search");
+
 // The full related-note search, in the contract's order; the first failure ends it.
 async function search(vault) {
   const line = await readThought();
@@ -289,8 +292,10 @@ async function search(vault) {
       quiet: true,
     });
   } catch (error) {
+    if (thoughtTooLong(error.message)) throw tooLong();
     throw new CliError(`search.query_failed: ${error.message}; retry`);
   }
+  if (thoughtTooLong(output.stderr)) throw tooLong();
   let rows;
   let results;
   try {

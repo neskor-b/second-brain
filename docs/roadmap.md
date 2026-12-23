@@ -55,7 +55,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 - The plugin hardcodes no language: it writes and talks in the user's language. Supersedes "Ukrainian-first" in the brief, the Destination above and the architecture map → owner, 2026-12-22, [`vault-setup` spec](features/vault-setup/spec.md)
 - D5, vault agreements only: the base skill's guided default, approval before writes, 10-note direct-mode gate and `id`/`type`/`status` schema are written into the agreements as they are; how to split the skills stays open → owner, 2026-12-22
 - Distribution: a personal Claude Code + Codex plugin in its own repo, based on `obsidian-zettelkasten` → [`docs/idea-brief.md` §7](idea-brief.md)
-- Search: QMD `query` with Qwen3-Embedding-0.6B + default reranker and query expansion; default model kept as fallback → [`experiments/retrieval-uk/RESULTS.md`](../experiments/retrieval-uk/RESULTS.md)
+- Search: QMD `query` with Qwen3-Embedding-0.6B + default reranker, without query expansion (amended 2026-12-23, [`experiments/semantic-search/LATENCY.md`](../experiments/semantic-search/LATENCY.md)); default model kept as fallback → [`experiments/retrieval-uk/RESULTS.md`](../experiments/retrieval-uk/RESULTS.md)
 - The base skill is a starting point, not a frozen contract: it may be extended, decomposed, or complemented by new skills when that improves the plugin → owner instruction in the roadmap session; [`docs/idea-brief.md` §5](idea-brief.md) marks the contract as proposed
 - v1 includes the full command set (owner chose it over the narrower scope) → [`docs/idea-brief.md` §5](idea-brief.md)
 - `qmd embed` is incremental (only new/changed hashes; `-f` forces a full re-embed) → `@tobilu/qmd` `dist/store.js` `getHashesNeedingEmbedding`

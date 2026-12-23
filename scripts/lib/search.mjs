@@ -54,9 +54,20 @@ export const shapeResults = (rows) =>
 const FAILURE_MESSAGES = [
   ["Reranker unavailable", "the reranker did not run"],
   ["need embeddings", "search by meaning did not cover every note"],
-  // Line starts only: qmd also echoes the thought, indented in its query tree.
-  [/^(Embedding error|Batch embedding error)/m, "a text of the query could not be embedded"],
+  // At a line start or right after qmd's progress text, which ends without a newline. Nowhere else:
+  // qmd also echoes the thought, indented in its query tree.
+  [
+    /^(Embedding \d+ quer(y|ies)\.\.\.)?(Embedding error|Batch embedding error)/m,
+    "a text of the query could not be embedded",
+  ],
 ];
+
+// How qmd says a thought does not fit its models: it cuts the text it embeds and succeeds, or the
+// reranker fails.
+const TOO_LONG = /⚠ (Batch text|Text) truncated to fit embedding context|increase the context size/;
+
+/** Whether what qmd said shows the thought was too long to be searched whole. */
+export const thoughtTooLong = (said) => TOO_LONG.test(said);
 
 // The score qmd 2.9.0 gives every result when it has no memory to rank them.
 const UNRANKED_SCORE = 0.5;

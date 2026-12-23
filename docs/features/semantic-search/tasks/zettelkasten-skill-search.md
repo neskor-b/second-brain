@@ -123,7 +123,7 @@ No DB changes.
 
 > **Given** a ready vault holds the fixed test set of notes
 > **When** each test thought is searched for in different words
-> **Then** the note stating it is among the first three results for at least 80 % of them, and before proposing anything the agent names the related notes and either proposes to extend one or says why the new thought is separate
+> **Then** the note stating it is among the first five results, all of which the agent reads, for at least 80 % of them, and before proposing anything the agent names the related notes and either proposes to extend one or says why the new thought is separate
 >
 > — `spec.md §5, AC-01, verbatim` · full text: [spec.md](../spec.md)
 

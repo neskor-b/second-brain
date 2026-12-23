@@ -239,6 +239,17 @@
       ],
       "file": "docs/features/semantic-search/tasks/search-without-expansion.md",
       "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Close the second review's findings",
+      "layer": "ports",
+      "deps": ["T11"],
+      "acs": ["AC-04", "AC-05"],
+      "dod": "A thought too long to search whole is refused, qmd's own failure reason and embedding-error line are recognised, the documents match the code and `npm run check` passes.",
+      "files_hint": ["scripts/qmd.mjs", "scripts/lib/search.mjs", "scripts/lib/qmd-process.mjs", "skills/zettelkasten/SKILL.md", "tests/", "docs/"],
+      "file": "docs/features/semantic-search/tasks/review-fixes-second-pass.md",
+      "status": "done"
     }
   ]
 }

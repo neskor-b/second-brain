@@ -119,10 +119,17 @@ test("a reranker that gave every result its fallback score did not run", () => {
 
 test("a text that failed to embed makes the search partial", () => {
   const rows = [evidence([0.7], 0.9)];
-  for (const stderr of ["Embedding error: Error: x", "Embedding error for text: x", "a\nBatch embedding error: x"]) {
+  // qmd's progress text has no newline, so the error follows it on the same line.
+  const real = "Embedding 1 query...Batch embedding error: Error: x";
+  for (const stderr of [
+    "Embedding error: Error: x",
+    "Embedding error for text: x",
+    "a\nBatch embedding error: x",
+    real,
+  ]) {
     assert.match(missingEvidence({ rows, stderr, hasNotes: true }) ?? "", /could not be embedded/, stderr);
   }
   // qmd echoes the thought in its query tree; that is not a failure.
-  const echoed = "├─ Embedding error handling in my service";
+  const echoed = "├─ Embedding error handling in my service\n└─ wait...Embedding error again";
   assert.equal(missingEvidence({ rows, stderr: echoed, hasNotes: true }), null);
 });

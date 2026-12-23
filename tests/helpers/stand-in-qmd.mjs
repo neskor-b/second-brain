@@ -36,6 +36,12 @@ if (behaviour.embedBusy && command === "embed") {
   process.exit(0);
 }
 
+// Dies with this error, as Node prints an uncaught one.
+if (behaviour.crashes?.[command]) crash(behaviour.crashes[command]);
+
+// Ends without saying why, as when the system kills it.
+if (behaviour.killed === command) process.exit(137);
+
 if (behaviour.fail === command) {
   console.error("model failed to load");
   process.exit(1);

@@ -24,6 +24,9 @@ flowchart LR
     T7["T7 tests"]
     T8["T8 tests"]
     T9["T9 docs"]
+    T10["T10 ports"]
+    T11["T11 ports"]
+    T12["T12 ports"]
     T1 --> T3
     T2 --> T4
     T1 --> T5
@@ -35,6 +38,9 @@ flowchart LR
     T6 --> T9
     T7 --> T9
     T8 --> T9
+    T8 --> T10
+    T10 --> T11
+    T11 --> T12
 ```
 
 ## Tasks
@@ -49,9 +55,12 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T4 | [Add `qmd.mjs search <vault>`: preconditions, refresh, query and progress](./search-command.md) | ports | T2 | Stand-in tests for success, each refusal and progress pass |
 | T5 | [Make `search` fail closed unless every part of the search left evidence](./evidence-checks.md) | ports | T1, T3, T4 | Stand-in tests for each weakened search pass |
 | T6 | [Make the zettelkasten skill search by meaning and ask before word search](./zettelkasten-skill-search.md) | app | T5 | Skill tests pass; instructions cover every outcome |
-| T7 | [Test reworded, mixed-language and changed-vault retrieval against the real qmd](./retrieval-integration-test.md) | tests | T5 | Real-qmd test reaches ≥ 80 % top-3 and reflects note changes |
+| T7 | [Test reworded, mixed-language and changed-vault retrieval against the real qmd](./retrieval-integration-test.md) | tests | T5 | Real-qmd test reaches ≥ 80 % (top-5 reworded, top-3 mixed-language) and reflects note changes |
 | T8 | [Prove search changes no note, follows no nested link and meets the time targets](./note-safety-and-latency.md) | tests | T5 | Safety test passes; timings recorded |
 | T9 | [Verify the flow in Claude Code and Codex and update the docs](./docs-and-host-verification.md) | docs | T6, T7, T8 | Both hosts run recorded; docs say refresh before search |
+| T10 | [Close the review findings in search](./review-fixes-search.md) | ports | T8 | Weakened and stale searches are refused |
+| T11 | [Search without query expansion](./search-without-expansion.md) | ports | T10 | p95 ≤ 10 s; retrieval targets still met |
+| T12 | [Close the second review's findings](./review-fixes-second-pass.md) | ports | T11 | Long thoughts are refused; documents match the code |
 
 ## Risks / Hard rules
 

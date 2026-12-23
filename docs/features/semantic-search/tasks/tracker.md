@@ -19,5 +19,6 @@
 | T9 | Verify the flow in Claude Code and Codex and update the docs | docs | neskor | S | T6, T7, T8 | blocked | GATE — waiting for the Owner's host runs (verification.md) |
 | T10 | Close the review findings in search | ports | neskor | S | T8 | done | COMMIT |
 | T11 | Search without query expansion | ports | neskor | S | T10 | done | COMMIT |
+| T12 | Close the second review's findings | ports | neskor | S | T11 | done | COMMIT |
 
-**Total:** 11 tasks, ~6 person-days.
+**Total:** 12 tasks, ~6 person-days.

@@ -176,6 +176,26 @@ test("a failed query does not repeat the thought in its error", () => {
   assert.doesNotMatch(line, /private/);
 });
 
+test("qmd's query banner is not given as the reason of a failure", () => {
+  const behaviour = { warns: { query: "Structured search: 2 queries (lex+vec)" }, killed: "query" };
+  const line = refused(search(readyVault(), { behaviour }), "search.query_failed");
+  assert.match(line, /qmd query exited 137; retry$/);
+});
+
+test("a thought too long to search whole is refused and the fix is named", () => {
+  const overflow =
+    "Error: The input lengths of some of the given documents exceed the context size. Try to increase the context size to at least 4324 or use another model that supports longer contexts.";
+  const cases = [
+    { warns: { query: "Embedding 1 query...⚠ Batch text truncated to fit embedding context (2048 tokens)" } },
+    { warns: { query: "⚠ Text truncated to fit embedding context (2048 tokens)" } },
+    { crashes: { query: overflow } },
+  ];
+  for (const behaviour of cases) {
+    const line = refused(search(readyVault(), { behaviour }), "search.thought_too_long");
+    assert.match(line, /shorten it or split it/, line);
+  }
+});
+
 test("a note qmd could not read is named and nothing is searched", () => {
   const warnings = {
     "owl.md": "⚠ Skipped unreadable file: notes/owl.md (EACCES)",

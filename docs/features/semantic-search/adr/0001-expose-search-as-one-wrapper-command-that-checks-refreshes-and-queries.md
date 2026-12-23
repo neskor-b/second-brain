@@ -38,6 +38,11 @@ Expansion is a sampled step that took from 2 to 7 s and pushed p95 past the 10 s
 retrieval on the test set was no worse ([measurements](../../../../experiments/semantic-search/LATENCY.md)).
 An unmatched double quote is dropped, since QMD rejects it.
 
+**Amended 2026-12-23, after the second review:** QMD requires every word of a `lex:` line in a
+matching note, so a sentence-length thought gets no keyword hit (none of the 30 test queries did).
+Ranking then rests on meaning and the reranker; keywords help short texts such as a name or an
+identifier. Exact names and identifiers are checked at the final real-vault test.
+
 ## Consequences
 
 **Positive**

@@ -71,7 +71,7 @@ const lines = (text) =>
 // What surrounds the reason of a failure: Node's source echo, stack and version, qmd's progress,
 // warnings, advice and the steps of a query.
 const NOISE =
-  /^(at |file:|throw |\^|[{}]|Node\.js v|QMD Warning:|Gathering information|If qmd still behaves unexpectedly)|^(Expanding query|Searching \d|Embedding \d|Reranking \d|Strong BM25|[├└]─)|\d%/;
+  /^(at |file:|throw |\^|[{}]|Node\.js v|QMD Warning:|Gathering information|If qmd still behaves unexpectedly)|^(Expanding query|Structured search|Searching \d|Embedding \d|Reranking \d|Strong BM25|[├└]─)|\d%/;
 
 /** The line that says why qmd failed: its error line if there is one, else the first that is not noise. */
 const reason = (stderr, stdout) => {

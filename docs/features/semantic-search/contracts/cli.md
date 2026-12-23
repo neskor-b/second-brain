@@ -37,13 +37,16 @@ SECOND_BRAIN_THOUGHT
 | Input | Type | Rules |
 |---|---|---|
 | `<vault>` | argument, absolute path | required |
-| thought | standard input, UTF-8 text | required, not blank; one thought per run |
+| thought | standard input, UTF-8 text | required, not blank; one thought per run; short enough for the models to read whole |
 
 - The skill sends the thought through a quoted heredoc, so the shell interprets nothing. No line of
   the thought may equal the delimiter; if one does, the skill chooses another delimiter.
 - The command joins the text into one line and neutralises leading `lex:`, `vec:`, `hyde:` and
   `intent:`, the hyphens qmd reads as exclusions and an unmatched quote, so any text is searched as
   plain text. That line is sent as a `lex:` and a `vec:` query, without expansion (ADR-0001).
+- The embedding model reads 2048 tokens (measured: about 5,700 Ukrainian characters are already
+  over it). A longer thought is refused as `search.thought_too_long`. The command counts nothing
+  itself; it goes by what `qmd` says.
 
 ## Order of work
 
@@ -125,6 +128,7 @@ Nothing on stdout. Apart from progress lines, stderr holds one line
 | `index.refresh_failed` | `update` or `embed` fails or is stopped | the reason from `qmd`; retry | 1 |
 | `index.incomplete_vectors` | a non-empty note lacks vectors after the refresh | names the notes to fix, then retry | 1 |
 | `search.query_failed` | the query fails, is stopped or returns unreadable output | the reason from `qmd`; retry | 1 |
+| `search.thought_too_long` | `qmd` cuts the thought to fit a model, or cannot rank it | shorten or split the thought | 1 |
 | `search.not_proven` | a part of the search did not run or left no evidence | names the part; run vault setup again | 1 |
 
 ```text
@@ -137,7 +141,8 @@ second-brain: search.not_proven: the reranker did not run, so the results are no
 | Outcome | Skill behaviour |
 |---|---|
 | exit `0` | reads the best matches, says related-note search was used and names related notes, or says none was found without claiming none exists (AC-08, AC-09) |
-| exit `1` | presents no results; says in the Owner's language what failed and how to fix it; asks whether to use word search (AC-04, AC-05, AC-07) |
+| `search.thought_too_long` | splits or shortens the text and searches again, without offering word search; asks the Owner to shorten it if it cannot be split |
+| any other exit `1` | presents no results; says in the Owner's language what failed and how to fix it; asks whether to use word search (AC-04, AC-05, AC-07) |
 | exit `2` | its own call was wrong: corrects the call and runs it again |
 | Owner declines word search | runs no word search, proposes and writes no new note, says to retry once search works (AC-06) |
 | Owner agrees to word search | searches names and text itself and says in the proposal that related notes may have been missed (AC-06b) |

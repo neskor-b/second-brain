@@ -34,8 +34,9 @@ frontend: ""                 # no frontend
   no build/transpile step. Node is already required by QMD, so no new runtime is introduced.
   → [ADR-0001](adr/0001-write-helper-scripts-in-dependency-free-node-esm.md)
 - **Search engine:** QMD (`@tobilu/qmd`, verified with 2.9.0) via its **CLI only**, behind one
-  plugin-owned wrapper; embedding model Qwen3-Embedding-0.6B + QMD's default reranker and query
-  expansion (`experiments/retrieval-uk/RESULTS.md`). → [ADR-0003](adr/0003-reach-qmd-only-through-a-cli-wrapper-over-a-vault-as-source-of-truth.md)
+  plugin-owned wrapper; embedding model Qwen3-Embedding-0.6B + QMD's default reranker
+  (`experiments/retrieval-uk/RESULTS.md`); search sends typed keyword and meaning lines, without query
+  expansion (`experiments/semantic-search/LATENCY.md`). → [ADR-0003](adr/0003-reach-qmd-only-through-a-cli-wrapper-over-a-vault-as-source-of-truth.md)
 - **Delegated Obsidian mechanics:** `obsidianmd/obsidian-skills` (`obsidian-markdown`,
   `obsidian-cli`, …) declared as a plugin dependency, not vendored (`roadmap.md` §Out of scope; open decision D2).
 - **Build / test / lint** (`package.json` scripts, created by scaffold):
