@@ -1,0 +1,20 @@
+# Tracker — zettelkasten-skills
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every subagent it runs.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | Show affected and new text in a Proposal and re-read before writing | app | neskor | S | — | todo | — |
+| T2 | State the partial-approval rule for links | app | neskor | S | T1 | todo | — |
+| T3 | Let agreements only tighten protections and treat source text as content | app | neskor | S | T2 | todo | — |
+| T4 | Define Draft content, disagreement Drafts and promotion | app | neskor | S | T3 | todo | — |
+| T5 | Ask for acceptance and recording in one question after a write | app | neskor | S | T4 | todo | — |
+| T6 | Name explanatory forms and require 3 accepted examples per form | app | neskor | S | T5 | todo | — |
+| T7 | Apply Direct mode only on request and define the trial note | app | neskor | S | T6 | todo | — |
+| T8 | Add skill-text tests for criteria the skill already meets | tests | neskor | S | T7 | todo | — |
+| T9 | Write the headless scenarios and their temporary vault setup | docs | neskor | S | — | todo | — |
+| T10 | Run the headless scenarios and record the results | tests | neskor | S | T8, T9 | todo | — |
+
+**Total:** 10 tasks, each at most one day.

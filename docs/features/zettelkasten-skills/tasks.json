@@ -1,0 +1,202 @@
+{
+  "slug": "zettelkasten-skills",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Show affected and new text in a Proposal and re-read before writing",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "skill-text tests find both rules and no line still forbids showing affected text",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "skills/zettelkasten/references/workflows.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/show-replaced-and-new-text.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "State the partial-approval rule for links",
+      "layer": "app",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-04"
+      ],
+      "dod": "skill-text test finds the rule",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/leave-out-unapproved-links.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Let agreements only tighten protections and treat source text as content",
+      "layer": "app",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-07"
+      ],
+      "dod": "skill-text tests find both rules; vault-setup agreements tests stay green",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/protect-rules-from-agreements-and-sources.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Define Draft content, disagreement Drafts and promotion",
+      "layer": "app",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-02b",
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "skill-text tests find the disagreement, minimum-content and promotion rules",
+      "files_hint": [
+        "skills/zettelkasten/references/notes.md",
+        "skills/zettelkasten/references/workflows.md",
+        "skills/zettelkasten/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/tighten-draft-rules.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Ask for acceptance and recording in one question after a write",
+      "layer": "app",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "skill-text test finds the combined question in `SKILL.md`",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "skills/zettelkasten/references/style-calibration.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/ask-for-acceptance-after-writing.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Name explanatory forms and require 3 accepted examples per form",
+      "layer": "app",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "skill-text tests find the five forms, the minimum and the counting rule",
+      "files_hint": [
+        "skills/zettelkasten/references/style-calibration.md",
+        "skills/zettelkasten/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/count-examples-by-fixed-forms.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Apply Direct mode only on request and define the trial note",
+      "layer": "app",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-10b",
+        "AC-11"
+      ],
+      "dod": "skill-text tests find the request and trial rules",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "skills/zettelkasten/references/style-calibration.md",
+        "skills/zettelkasten/references/workflows.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/gate-direct-mode-by-request-and-trial.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Add skill-text tests for criteria the skill already meets",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-06",
+        "AC-06b",
+        "AC-13",
+        "AC-14",
+        "AC-15"
+      ],
+      "dod": "each listed criterion has an assertion that fails when its sentence is removed",
+      "files_hint": [
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/guard-rules-the-skill-already-meets.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Write the headless scenarios and their temporary vault setup",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-05",
+        "AC-07",
+        "AC-10",
+        "AC-12"
+      ],
+      "dod": "verification.md lists four scenarios with an observable pass condition each",
+      "files_hint": [
+        "docs/features/zettelkasten-skills/verification.md"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/prepare-headless-scenarios.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Run the headless scenarios and record the results",
+      "layer": "tests",
+      "deps": [
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-07",
+        "AC-10",
+        "AC-12"
+      ],
+      "dod": "every scenario has a recorded result naming the host, and hosts not run are marked not verified",
+      "files_hint": [
+        "docs/features/zettelkasten-skills/verification.md"
+      ],
+      "file": "docs/features/zettelkasten-skills/tasks/run-headless-scenarios.md",
+      "status": "todo"
+    }
+  ]
+}
