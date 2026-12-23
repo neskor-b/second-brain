@@ -120,3 +120,11 @@ test("after a write one question accepts the wording and names the profile recor
   assert.match(skillRules("After writing"), /is the proposal for that record.*explicit yes/i);
   assert.match(calibration(), /one answer may accept several named notes/i);
 });
+
+test("direct mode needs three accepted examples of a named explanatory form", () => {
+  assert.match(calibration(), /mechanism, comparison, procedure, decision.*claim/i);
+  assert.match(calibration(), /at least \*?\*?3 accepted examples/i);
+  assert.match(calibration(), /fits none of them gets no direct mode/i);
+  assert.match(calibration(), /count the rows.*without the trial note/i);
+  assert.match(skillRules("Mode and approval"), /10 accepted notes.*3 accepted examples of the explanatory form/i);
+});

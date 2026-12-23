@@ -11,7 +11,7 @@
 | T3 | Let agreements only tighten protections and treat source text as content | app | neskor | S | T2 | done | COMMIT |
 | T4 | Define Draft content, disagreement Drafts and promotion | app | neskor | S | T3 | done | COMMIT |
 | T5 | Ask for acceptance and recording in one question after a write | app | neskor | S | T4 | done | COMMIT |
-| T6 | Name explanatory forms and require 3 accepted examples per form | app | neskor | S | T5 | todo | — |
+| T6 | Name explanatory forms and require 3 accepted examples per form | app | neskor | S | T5 | done | COMMIT |
 | T7 | Apply Direct mode only on request and define the trial note | app | neskor | S | T6 | todo | — |
 | T8 | Add skill-text tests for criteria the skill already meets | tests | neskor | S | T7 | todo | — |
 | T9 | Write the headless scenarios and their temporary vault setup | docs | neskor | S | — | done | COMMIT |

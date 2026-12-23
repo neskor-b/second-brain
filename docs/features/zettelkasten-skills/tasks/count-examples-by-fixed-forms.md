@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/references/style-calibration.md", "skills/zett
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Name explanatory forms and require 3 accepted examples per form
@@ -67,9 +67,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add failing tests — `tests/skill-references.test.mjs`
-- [ ] Add the forms, the 3-example minimum and the counting rule — `skills/zettelkasten/references/style-calibration.md`
-- [ ] Put the 3-example minimum in the Direct mode gate — `skills/zettelkasten/SKILL.md`
+- [x] Add failing tests — `tests/skill-references.test.mjs`
+- [x] Add the forms, the 3-example minimum and the counting rule — `skills/zettelkasten/references/style-calibration.md`
+- [x] Put the 3-example minimum in the Direct mode gate — `skills/zettelkasten/SKILL.md`
 
 ## Edge cases
 
@@ -81,6 +81,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] skill-text tests find the five forms, the minimum and the counting rule
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] skill-text tests find the five forms, the minimum and the counting rule
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes

@@ -42,7 +42,8 @@ the discussion, or a claim cannot be checked, save it only as a draft with their
 objection side by side, neither recorded as established.
 
 **Direct mode is gated.** It needs at least 10 accepted notes based on the user's own explanations,
-enough style coverage and an accepted trial note. Generated notes do not count.
+at least 3 accepted examples of the explanatory form asked for and an accepted trial note. Generated
+notes do not count.
 
 **Both modes need a short proposal before any write.** List the candidate thoughts, the action
 (create, update, draft), the reason, the intended links and substantive corrections, plus any map,

@@ -112,7 +112,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/zettelkasten-skills/tasks/count-examples-by-fixed-forms.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
