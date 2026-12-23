@@ -292,7 +292,7 @@ The only signals are the command's JSON result, its one-line error and its progr
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
 | A QMD upgrade changes the index table, `--explain` output or messages, so search refuses although it works | Medium | Fails closed; integration tests against the installed `qmd`; 2.9.0 is the verified version | neskor |
-| Latency: at 200 short synthetic notes most new queries took 5 to 6 s, one first run 9.6 s (2026-12-23); longer notes or a loaded machine may exceed the p95 target | Medium | Time it during implementation and the final real-vault test (spec §8); progress is shown meanwhile | neskor |
+| Latency: at 200 notes a search takes 5 to 7 s, but qmd's sampled query expansion sometimes takes it to about 12 s, so p95 was 12.3 s in two runs and 7.3 s in a third against a 10 s target (2026-12-23, `experiments/semantic-search/LATENCY.md`) | Medium | Owner's decision pending: search without expansion or a new target; progress is shown meanwhile | neskor |
 | The Codex sandbox may block GPU use or index writes when the vault is outside the working folder | Medium | The skill asks for the host's approval; a blocked run is reported as unable to search; try one real Codex run early | neskor |
 | A link inside `notes/`, `maps/` or `sources/` is not refused; QMD 2.9.0 does not follow it, so its target is silently not searched (spec §6.1) | Low | A test proves nothing behind a nested link is indexed | neskor |
 | Both hosts searching one vault at once can find the index busy | Low | Reported as unable to run; the Owner retries | neskor |

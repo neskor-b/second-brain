@@ -19,3 +19,23 @@ Search runs in seconds, in query order:
 
 Most searches take 5 to 7 s. In each run three or four of the 20 take 11 to 12 s, not always the same
 queries. The cause was not investigated. The target is unchanged.
+
+## Investigation (review finding F6, 2026-12-23)
+
+**Cause:** qmd's query expansion. It is sampled (temperature 0.7, up to 600 tokens, both fixed in
+`llm.js`) and usually takes about 2 s, but some runs produce long, repeating output and take about
+7.4 s. The same query is fast on one run and slow on the next; embedding (0.6 s) and reranking
+(3.6 s) stay the same. A rerun of `latency.mjs` had one slow search of 20 and measured p95 7.30 s,
+so whether the target is met depends on how many searches hit a long expansion.
+
+**Without expansion** (the query sent as `lex: <thought>` and `vec: <thought>`):
+
+| What | With expansion | Without |
+|---|---|---|
+| Reworded, 15 queries: found first / in 3 / in 5 | 8 / 12 / 14 | 11 / 13 / 14 |
+| Mixed-language, 15 queries: found first / in 3 / in 5 | 13 / 15 / 15 | 13 / 15 / 15 |
+| Mean query time, 15 notes | 4.66 s | 0.84 s |
+| Query time at 200 notes, 20 queries, refresh excluded | about 5 to 12 s | 2.8 to 3.3 s |
+
+The reranker still ran and vector scores were present. One run of each on invented notes: it shows
+no loss on this set, not on the Owner's notes. Using it would change ADR-0001.
