@@ -92,8 +92,9 @@ if (command === "update" || command === "embed") {
     db.prepare("INSERT INTO content VALUES (?, ?)").run(name, readFileSync(join("notes", name), "utf8"));
   }
   if (command === "embed" && !behaviour.noVectors) {
+    // A chunk that failed: qmd says so on stdout only and still succeeds.
     db.exec("DELETE FROM content_vectors");
-    for (const name of notes()) {
+    for (const name of notes().filter((name) => name !== behaviour.unembedded)) {
       db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?, 1)").run(name, behaviour.model ?? MODELS.embed.uri);
     }
   }
@@ -109,12 +110,15 @@ if (command === "vsearch" || command === "query") {
       "Reranker unavailable — skipping reranking (not enough GPU memory). Use --no-rerank to silence this warning.",
     );
   const found = behaviour.miss === command ? [] : notes();
+  // Vector and reranker scores by rank, as `--explain` gives them.
+  const vectors = behaviour.vectorScores ?? [];
+  const rerank = behaviour.rerankScores ?? [];
   const rows = found.sort().map((name, rank) => ({
     score: 1 / (rank + 1),
     file: `qmd://vault/notes/${name}`,
     title: name.slice(0, -3),
     snippet: `@@ -1,1 @@ (0 before, 0 after)\n${readFileSync(join("notes", name), "utf8")}`,
-    explain: { ftsScores: [], vectorScores: [0.7], rerankScore: 0.9 },
+    explain: { ftsScores: [], vectorScores: vectors[rank] ?? [0.7], rerankScore: rerank[rank] ?? 0.9 },
   }));
-  console.log(JSON.stringify(rows));
+  console.log(JSON.stringify(behaviour.noExplain ? rows.map(({ explain, ...row }) => row) : rows));
 }

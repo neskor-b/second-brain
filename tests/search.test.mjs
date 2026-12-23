@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { queryLine, shapeResults } from "../scripts/lib/search.mjs";
+import { missingEvidence, queryLine, shapeResults } from "../scripts/lib/search.mjs";
 
 const row = (path, { score = 0.5, title = "Title", snippet = "@@ -1,1 @@ (0 before, 0 after)\nText" } = {}) => ({
   docid: "#abc",
@@ -66,4 +66,30 @@ test("a trial sample is left out and up to five others are kept, in order", () =
     ["a", "b", "c", "d", "e"].map((name) => `notes/${name}.md`),
   );
   assert.deepEqual(shapeResults([]), []);
+});
+
+const evidence = (vectorScores, rerankScore) => ({
+  file: "qmd://vault/notes/a.md",
+  explain: { vectorScores, rerankScore },
+});
+
+test("a full search shows one vector score and a reranker score on every result", () => {
+  // A note found by keywords only has no vector score.
+  const rows = [evidence([], 0.006), evidence([0.7], 0.99)];
+  assert.equal(missingEvidence({ rows, stderr: "Strong BM25 signal", hasNotes: true }), null);
+  assert.equal(missingEvidence({ rows: [], stderr: "", hasNotes: false }), null);
+});
+
+test("each part that did not run is named", () => {
+  const full = [evidence([0.7], 0.9)];
+  const cases = [
+    [/query expansion/, { rows: full, stderr: "Structured query expansion failed: Error: no memory" }],
+    [/reranker/, { rows: full, stderr: "Reranker unavailable — skipping reranking (no memory)." }],
+    [/reranker/, { rows: [evidence([0.7], 0.9), evidence([], 0)], stderr: "" }],
+    [/reranker/, { rows: [{ file: "qmd://vault/notes/a.md" }], stderr: "" }],
+    [/search by meaning/, { rows: [evidence([], 0.9)], stderr: "" }],
+    [/search by meaning/, { rows: full, stderr: "Warning: 1 documents (100%) need embeddings. Run 'qmd embed'" }],
+    [/no result/, { rows: [], stderr: "" }],
+  ];
+  for (const [part, search] of cases) assert.match(missingEvidence({ hasNotes: true, ...search }) ?? "", part);
 });

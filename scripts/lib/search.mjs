@@ -19,6 +19,8 @@ export const queryLine = (thought) => thought.replace(/\s+/g, " ").trim().replac
 const SNIPPET_HEADER = /^@@ [^\n]*\n\s*/;
 const ROOT = `qmd://${COLLECTION}/`;
 
+const isSample = (path) => SAMPLE_NAME.test(basename(path));
+
 const relativePath = (file) => {
   if (!file.startsWith(ROOT)) throw new Error(`a result outside the vault: ${file}`);
   return file.slice(ROOT.length);
@@ -33,5 +35,29 @@ export const shapeResults = (rows) =>
       score: row.score,
       snippet: (row.snippet ?? "").replace(SNIPPET_HEADER, "").trimEnd(),
     }))
-    .filter((result) => !SAMPLE_NAME.test(basename(result.path)))
+    .filter((result) => !isSample(result.path))
     .slice(0, RESULT_LIMIT);
+
+// What qmd says when it goes on without a part of the search and still succeeds.
+const FAILURE_MESSAGES = [
+  ["Structured query expansion failed", "query expansion did not run"],
+  ["Reranker unavailable", "the reranker did not run"],
+  ["need embeddings", "search by meaning did not cover every note"],
+];
+
+/**
+ * Why qmd's answer does not show that the whole search ran, or null when it does (ADR-0002).
+ * `rows` are qmd's `--explain` rows; `hasNotes` says whether there is any note to find.
+ */
+export function missingEvidence({ rows, stderr, hasNotes }) {
+  const said = FAILURE_MESSAGES.find(([message]) => stderr.includes(message));
+  if (said) return said[1];
+  if (hasNotes && rows.every((row) => isSample(row.file)))
+    return "the search returned no result, though there are notes";
+  if (!rows.every((row) => row.explain?.rerankScore > 0)) return "the reranker did not score every result";
+  // A note found by keywords only has no vector score, so one result with one is the evidence.
+  if (rows.length > 0 && !rows.some((row) => row.explain.vectorScores?.length > 0)) {
+    return "search by meaning did not run";
+  }
+  return null;
+}

@@ -174,3 +174,31 @@ test("a long step reports progress at intervals of at most 15 seconds", () => {
   succeeded(result);
   assert.match(result.stderr, /progress: still indexing the notes \(15 s\)/);
 });
+
+test("a weakened search returns no results, though qmd succeeds", () => {
+  const cases = {
+    "query expansion": { expansionFails: true },
+    reranker: { rerankFails: true },
+    "reranker did not score": { rerankScores: [0.9, 0] },
+    "did not score every": { noExplain: true },
+    "search by meaning": { vectorScores: [[], []] },
+    "no result": { miss: "query" },
+  };
+  for (const [part, behaviour] of Object.entries(cases)) {
+    const line = refused(search(readyVault(), { behaviour }), "search.not_proven");
+    assert.match(line, new RegExp(`${part}.*run vault setup again`), line);
+  }
+});
+
+test("a note that could not be embedded is named and nothing is searched", () => {
+  const result = search(readyVault(), { behaviour: { unembedded: "owl.md" } });
+  assert.match(refused(result, "index.incomplete_vectors"), /notes\/owl\.md.*retry/);
+  assert.ok(!commands(result).includes("query"));
+});
+
+test("an empty result is accepted only when there is no note to find", () => {
+  for (const notes of [{}, { [SAMPLE]: "A sample." }, { empty: "" }]) {
+    const behaviour = notes.empty === "" ? { miss: "query", unembedded: "empty.md" } : { miss: "query" };
+    assert.deepEqual(succeeded(search(readyVault(notes), { behaviour })), []);
+  }
+});

@@ -12,7 +12,7 @@
 | T2 | Add query-text preparation and result shaping in scripts/lib/search.mjs | domain | neskor | S | — | done | COMMIT |
 | T3 | Check that every non-empty indexed note is fully embedded by the chosen model | infra | neskor | S | T1 | done | COMMIT |
 | T4 | Add `qmd.mjs search <vault>`: preconditions, refresh, query and progress | ports | neskor | M | T2 | done | COMMIT |
-| T5 | Make `search` fail closed unless every part of the search left evidence | ports | neskor | S | T1, T3, T4 | todo | — |
+| T5 | Make `search` fail closed unless every part of the search left evidence | ports | neskor | S | T1, T3, T4 | done | COMMIT |
 | T6 | Make the zettelkasten skill search by meaning and ask before word search | app | neskor | M | T5 | todo | — |
 | T7 | Test reworded, mixed-language and changed-vault retrieval against the real qmd | tests | neskor | M | T5 | todo | — |
 | T8 | Prove search changes no note, follows no nested link and meets the time targets | tests | neskor | S | T5 | todo | — |

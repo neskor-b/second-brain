@@ -9,8 +9,8 @@ files_hint: ["scripts/qmd.mjs","scripts/lib/search.mjs","tests/qmd-search.test.m
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Make `search` fail closed unless every part of the search left evidence

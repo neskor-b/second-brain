@@ -12,9 +12,10 @@ import {
   indexState,
   missingPrerequisites,
   modelState,
+  vectorCoverage,
 } from "./lib/model-state.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
-import { queryLine, SAMPLE_NAME, shapeResults } from "./lib/search.mjs";
+import { missingEvidence, queryLine, SAMPLE_NAME, shapeResults } from "./lib/search.mjs";
 import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker, writeMarker } from "./lib/vault-state.mjs";
@@ -223,6 +224,22 @@ async function requireIndex(vault) {
   if (state !== "ok") throw new CliError(`index.${state}: ${INDEX_PROBLEMS[state]}; run vault setup again`);
 }
 
+// Every note must be fully embedded, or search by meaning would not see it.
+async function requireVectors(vault) {
+  let coverage;
+  try {
+    coverage = await vectorCoverage(vault);
+  } catch {
+    throw new CliError("index.unreadable: the search index cannot be read; run vault setup again");
+  }
+  if (coverage.incomplete.length > 0) {
+    const named = coverage.incomplete.slice(0, 10).join(", ");
+    const more = coverage.incomplete.length > 10 ? ` and ${coverage.incomplete.length - 10} more` : "";
+    throw new CliError(`index.incomplete_vectors: search cannot see ${named}${more}; fix these notes, then retry`);
+  }
+  return coverage;
+}
+
 // The full related-note search, in the contract's order; the first failure ends it.
 async function search(vault) {
   const line = await readThought();
@@ -239,6 +256,7 @@ async function search(vault) {
   } catch (error) {
     throw new CliError(`index.refresh_failed: ${error.message}; retry`);
   }
+  const { hasNotes } = await requireVectors(vault);
   let output;
   try {
     output = await runQmdWithProgress([...QUERY, "--", line], {
@@ -249,12 +267,20 @@ async function search(vault) {
   } catch (error) {
     throw new CliError(`search.query_failed: ${error.message}; retry`);
   }
+  let rows;
+  let results;
   try {
-    return { results: shapeResults(JSON.parse(output.stdout)) };
+    rows = JSON.parse(output.stdout);
+    results = shapeResults(rows);
   } catch {
     // The parser's own message would quote note text, over several lines.
     throw new CliError("search.query_failed: qmd's output could not be read; retry");
   }
+  const missing = missingEvidence({ rows, stderr: output.stderr, hasNotes });
+  if (missing) {
+    throw new CliError(`search.not_proven: ${missing}, so the results are not used; run vault setup again`);
+  }
+  return { results };
 }
 
 // `vault` says whether the command takes the chosen folder.
