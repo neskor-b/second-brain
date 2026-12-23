@@ -161,6 +161,154 @@ sequenceDiagram
     end
 ```
 
+**Critical flow 2: saving a new thought**
+
+```mermaid
+sequenceDiagram
+    actor Owner
+    participant Skill
+    participant Vault
+    Owner->>Skill: asks to save a thought
+    Skill->>Vault: looks for the vault marker
+    alt no marker
+        Skill-->>Owner: no note written, offers vault setup
+    else vault found
+        Skill->>Vault: reads agreements, style profile and related notes
+        opt vault unfinished
+            Skill-->>Owner: search not proven yet, running setup again finishes it
+        end
+        opt agreements differ from the skill
+            Skill-->>Owner: says where, keeps approval and direct mode conditions
+        end
+        alt cannot explain yet
+            Skill-->>Owner: question, example, experiment or draft offer
+        else central mistake
+            Skill-->>Owner: explains and discusses it
+            Owner->>Skill: agrees on corrected wording
+        else explanation holds
+            Note over Owner,Skill: nothing to resolve first
+        end
+        Note over Owner,Skill: continues once there is an explanation or a draft to propose
+        Skill-->>Owner: proposal listing notes, links and changes
+        alt all approved
+            Owner->>Skill: approves
+            Skill->>Vault: writes the listed notes
+            Skill-->>Owner: report of what was written and left out, acceptance question
+        else part approved
+            Owner->>Skill: approves part
+            Skill->>Vault: writes that part without links to unapproved notes
+            Skill-->>Owner: report of what was written and left out, acceptance question
+        else not approved
+            Skill-->>Owner: nothing written
+        end
+    end
+```
+
+**Critical flow 3: a Draft and its promotion**
+
+```mermaid
+sequenceDiagram
+    actor Owner
+    participant Skill
+    participant Vault
+    Owner->>Skill: gives a partial or disputed explanation
+    alt topic alone
+        Skill-->>Owner: not saved, asks for an explanation or question
+    else open question
+        Skill-->>Owner: proposal for a Draft with the partial explanation and the question
+    else still disagrees after discussion
+        Skill-->>Owner: proposal for a Draft with claim and objection side by side
+    end
+    opt Owner approves the Draft
+        Skill->>Vault: writes the Draft
+    end
+    opt later the question is answered and the wording agreed
+        Skill->>Vault: reads the Draft
+        Skill-->>Owner: proposal to promote, with affected and new text
+        Owner->>Skill: approves
+        Skill->>Vault: keeps identifier and location, removes question and warnings
+    end
+```
+
+**Critical flow 4: Direct mode**
+
+```mermaid
+sequenceDiagram
+    actor Owner
+    participant Skill
+    participant Vault
+    Owner->>Skill: asks for a note without giving an explanation
+    Skill->>Vault: reads the style profile and accepted examples
+    alt notes or examples missing
+        Skill-->>Owner: says what is missing, stays guided
+    else only the trial note missing
+        Skill-->>Owner: proposes a trial note written from a source
+        Owner->>Skill: approves
+        Skill->>Vault: writes the trial note
+        Skill-->>Owner: shows it, asks to accept it and record the trial
+        alt explicit yes
+            Skill->>Vault: records the trial for the form
+        else not accepted
+            Skill-->>Owner: proposes revising or removing it, stays guided
+        end
+    else all three conditions hold
+        Skill->>Vault: reads references, source and related notes
+        Skill-->>Owner: proposal
+        Owner->>Skill: approves
+        Skill->>Vault: writes in the evidenced style, no claim of mastery
+        Note over Owner,Skill: the next request is guided again
+    end
+```
+
+A note built on the Owner's explanation gets one acceptance question after the write. An explicit
+yes records it in the Style profile, which is what flow 4 counts.
+
+**Critical flow 5: a Navigation note or Source record**
+
+```mermaid
+sequenceDiagram
+    actor Owner
+    participant Skill
+    participant Vault
+    Owner->>Skill: asks to work from a source or to organise a cluster
+    opt source cannot be read
+        Skill-->>Owner: says so, uses the supplied text without claiming verification
+    end
+    Skill->>Vault: reads the related notes
+    Skill-->>Owner: proposal for a map or a source record
+    opt Owner approves
+        Skill->>Vault: writes real links and routes, or title, locator and version
+    end
+```
+
+**Critical flow 6: a Learning review**
+
+```mermaid
+sequenceDiagram
+    actor Owner
+    participant Skill
+    participant Vault
+    Owner->>Skill: asks for a Learning review
+    Skill->>Vault: reads the notes on the subject
+    Skill-->>Owner: asks for recall, prediction or application
+    Owner->>Skill: answers
+    Skill-->>Owner: shows the explanation
+    opt Owner asks to record difficulties
+        Skill-->>Owner: proposal for the record
+    end
+```
+
+**Acceptance criteria by flow**
+
+| Flow | User stories | Acceptance criteria |
+|---|---|---|
+| 1 | US-01, US-02 | AC-01, AC-05, AC-12 |
+| 2 | US-01, US-02 | AC-01, AC-02, AC-03, AC-04, AC-06, AC-06b, AC-07, AC-12 |
+| 3 | US-03 | AC-02b, AC-08, AC-09 |
+| 4 | US-04 | AC-10, AC-10b, AC-11 |
+| 5 | US-05 | AC-13, AC-14 |
+| 6 | US-06 | AC-15 |
+
 ## 7. Deployment view
 
 <!-- N/A: ships inside the existing plugin, no deployment change -->
