@@ -6,7 +6,8 @@ updated_at: "2026-12-23"
 
 # Host verification — semantic-search
 
-**The Owner's runs below are not done yet.** The Owner runs these in Claude Code and in Codex and
+**The Owner's runs below are not done yet. They are deferred to the final verification of the finished
+plugin ([roadmap](../../roadmap.md) step 9)** and do not block further development. The Owner will run these in Claude Code and in Codex and
 records what happened. A run that cannot be done stays «not verified», never passed. The agent's
 [headless runs](#headless-claude-code-runs-by-the-agent) are recorded separately and do not replace
 them.

@@ -55,4 +55,7 @@ npm run validate  # claude plugin validate .
 npm run check     # validate + test + lint — run before every commit
 ```
 
-There is no CI (the repo has no remote): `npm run check` is the gate.
+There is no CI: `npm run check` is the gate.
+
+The owner does no manual testing during development: it happens once, on the finished plugin
+([`docs/roadmap.md`](docs/roadmap.md) step 9). Do not block a step on host runs; record them as not verified.

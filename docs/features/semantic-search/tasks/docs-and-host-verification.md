@@ -10,7 +10,7 @@ owner: "neskor"
 estimate: "S"
 context_budget: "M"
 status: "blocked"
-step: "GATE — waiting for the Owner's host runs (verification.md)"
+step: "Host runs deferred to roadmap step 9 (verification.md)"
 ---
 
 # T9 — Verify the flow in Claude Code and Codex and update the docs

@@ -19,14 +19,15 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
-| 1 | Plugin skeleton (scaffold) — one repo installable as a Claude Code and a Codex plugin: manifests, `skills/`, MCP config, passes `claude plugin validate` | idea-brief.md §5 Out of scope | S | idea |
-| 2 | Zettelkasten skills in the plugin — `obsidian-zettelkasten` as the starting point, free to be extended, split into several skills, or complemented by new ones where that improves the plugin (e.g. style calibration around `_system/style-profile.md`); `obsidian-skills` declared as a plugin dependency | idea-brief.md §7 Recommendation | M | idea |
+| 1 | Plugin skeleton (scaffold) — one repo installable as a Claude Code and a Codex plugin: manifests, `skills/`, MCP config, passes `claude plugin validate` | idea-brief.md §5 Out of scope | S | shipped |
+| 2 | Zettelkasten skills in the plugin — `obsidian-zettelkasten` as the starting point, free to be extended, split into several skills, or complemented by new ones where that improves the plugin (e.g. style calibration around `_system/style-profile.md`); `obsidian-skills` declared as a plugin dependency | idea-brief.md §7 Recommendation | M | shipped |
 | 3 | New-vault setup — creates the vault layout and `_system/` (vault agreements, style profile), registers the QMD collection with Qwen3-Embedding-0.6B and makes the model actually apply (trust), no silent fallback | idea-brief.md §6 Risks · [spec](features/vault-setup/spec.md) | S | shipped |
-| 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed before every search | idea-brief.md §2 Problem · [spec](features/semantic-search/spec.md) | S | building |
+| 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed before every search | idea-brief.md §2 Problem · [spec](features/semantic-search/spec.md) | S | shipped |
 | 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope | S | idea |
 | 6 | Review command — learning review (recall, prediction, application) over existing notes, as the base skill defines it | idea-brief.md §5 Out of scope | S | idea |
 | 7 | Vault-health command — reports orphans and broken links | idea-brief.md §5 Out of scope | S | idea |
 | 8 | Capture & inbox → see [Not yet specified](#not-yet-specified) | idea-brief.md §5 Out of scope | fog | idea |
+| 9 | Final verification — manual testing of the finished plugin in Claude Code and Codex on a real vault, including every deferred host run and known limit | owner decision, 2026-12-23 | M | idea |
 
 ## Not yet specified
 
@@ -49,7 +50,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 ## Decisions so far
 
 - D3 resolved: the index is refreshed before every search, not after writes, so hand edits are found too; if semantic search cannot run, the skill says why and searches by words only with the owner's consent → owner, 2026-12-23, [brief](features/semantic-search/idea-brief.md)
-- Testing on a real vault happens once, at the end, when the whole plugin is ready; until then steps are verified by checks and isolated installs → owner, 2026-12-23
+- The owner does no manual testing during development: all functionality is built first, then the finished product is tested once (step 9). Until then a step ships on automated checks, isolated installs and agent headless runs; its unrun host checks stay «not verified» and do not block it or the next step → owner, 2026-12-23
 - D2 resolved: Claude Code declares `obsidian@obsidian-skills` as a dependency and allowlists its marketplace; on Codex the owner installs it by hand. Without that marketplace added the whole plugin fails to load; adding it installs the dependency (isolated install) → owner, 2026-12-23
 - D5 resolved: the base skill is one skill, `skills/zettelkasten/`, with the guided / approval / direct-mode contract kept and style calibration and review as references; step 6 may split review out → owner delegated the choice, 2026-12-23
 - The plugin hardcodes no language: it writes and talks in the user's language. Supersedes "Ukrainian-first" in the brief, the Destination above and the architecture map → owner, 2026-12-22, [`vault-setup` spec](features/vault-setup/spec.md)
@@ -74,6 +75,10 @@ flowchart LR
   s2 -->|uses the skill's review workflow + note schema| s6["6 · Review command"]
   s2 -->|uses the skill's note schema + link rules| s7["7 · Vault-health command"]
   s8["8 · Capture & inbox (fog)"]
+  s5 -->|tests the finished product| s9["9 · Final verification"]
+  s6 --> s9
+  s7 --> s9
+  s8 --> s9
 ```
 
 ## Execution path
@@ -83,15 +88,19 @@ flowchart LR
 | 1 | 1 | 1: repo root — `.claude-plugin/`, `plugin.json`, marketplace + MCP config `(new)` | 2, 3 |
 | 2 | 2 ∥ 3 | 2: `skills/zettelkasten/` + any skills split from it `(new)` · 3: `skills/vault-setup/` `(new)` (disjoint skill folders) | 4, 6, 7 |
 | 3 | 4 | 4: `skills/zettelkasten/` `(new)` — overlap-search step + pre-search refresh | 5 |
-| 4 | 5 ∥ 6 ∥ 7 | 5: `skills/link/` `(new)` · 6: `skills/review/` `(new)` · 7: `skills/vault-health/` `(new)` (disjoint skill folders) | — |
+| 4 | 5 ∥ 6 ∥ 7 | 5: `skills/link/` `(new)` · 6: `skills/review/` `(new)` · 7: `skills/vault-health/` `(new)` (disjoint skill folders) | 9 |
+| 5 | 9 | the whole plugin; runs alone, after every other step | — |
 
 Steps 6 and 7 could technically run in wave 3. The owner held them back to wave 4 so the commands
 land after the vault and semantic search are in real use (idea-brief.md §6 Risks, risk 2). That is an
 ordering choice, not a graph edge. Capture & inbox (8) is fog and enters no wave until it is
-reconnoitred.
+reconnoitred; step 9 waits for it too.
 
 ## Shipped
 
 | Step | Shipped | Link |
 |---|---|---|
+| 1 · Plugin skeleton | 2026-11-29 | [scaffold tasks](features/_scaffold/tasks.json) |
+| 2 · Zettelkasten skills | 2026-12-23 | [brief](features/zettelkasten-skills/idea-brief.md) |
 | 3 · New-vault setup | 2026-12-23 | [changelog](features/vault-setup/changelog.md) |
+| 4 · Semantic search-before-create | 2026-12-23 | [changelog](features/semantic-search/changelog.md) |

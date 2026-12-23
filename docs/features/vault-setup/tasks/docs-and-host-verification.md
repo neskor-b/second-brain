@@ -10,7 +10,7 @@ owner: "neskor"
 estimate: "M"
 context_budget: "S"
 status: "blocked"
-step: "GATE — Codex host run and download visibility check not done"
+step: "Download visibility check and timed Codex run deferred to roadmap step 9"
 ---
 
 # T12 — Update the project conventions and verify timing in both hosts
