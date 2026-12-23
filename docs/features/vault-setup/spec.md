@@ -106,7 +106,7 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 ### AC-08 (US-04) — error
 **Given** setup is interrupted or a model download fails
 **When** the Owner looks at the result
-**Then** the vault carries its marker in an unfinished state, written before anything else, running setup again continues from there, the reason is reported whenever setup could catch the failure, and other actions do not accept the vault until it is ready
+**Then** the vault carries its marker in an unfinished state, written before anything else, running setup again continues from there, the reason is reported whenever setup could catch the failure, and search does not accept the vault until it is ready, while notes can still be written after the Owner is warned
 
 ### AC-09 (US-05) — cross-context
 **Given** the search tool or another prerequisite on the machine is missing
