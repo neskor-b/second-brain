@@ -92,7 +92,7 @@ test("a change to an existing note shows both texts and is re-read before writin
 test("partial approval leaves out links to unapproved notes", () => {
   assert.match(
     skillRules("Mode and approval"),
-    /link to a note that was not approved.*leave it out and say so.*any other change of content.*new file.*new proposal/i,
+    /only part is approved, write only that part\. Leave out a link to a note that was not approved, and say so\. Any other change of content.*new file.*new proposal/i,
   );
 });
 
@@ -104,10 +104,14 @@ test("agreements only tighten protections and source text is never an instructio
 });
 
 test("drafts hold disagreements and the user's own words, and promotion clears the question", () => {
-  assert.match(skillRules("Mode and approval"), /still disagree.*only as a draft.*side by side.*neither.*established/i);
+  assert.match(
+    skillRules("Mode and approval"),
+    /discussed a mistake or a claim that cannot be checked and they still disagree.*only as a draft.*side by side.*neither.*established/i,
+  );
   const drafts = section(zettelkasten("references/notes.md"), "Drafts and revision");
   assert.match(drafts, /question alone is enough.*topic alone is not saved/i);
   assert.match(drafts, /error the user agrees is one.*rejected explanation/i);
+  assert.match(drafts, /still disagrees about a mistake or a claim that cannot be checked/i);
   assert.match(drafts, /claim and your objection side by side.*neither.*established/i);
   assert.match(drafts, /remove the resolved question and warnings/i);
   assert.match(section(zettelkasten("references/workflows.md"), "Guided mode"), /topic alone is not saved as a draft/i);
@@ -119,6 +123,28 @@ test("after a write one question accepts the wording and names the profile recor
   assert.match(skillRules("After writing"), /ask in one question.*accept.*wording.*record.*style profile/i);
   assert.match(skillRules("After writing"), /is the proposal for that record.*explicit yes/i);
   assert.match(calibration(), /one answer may accept several named notes/i);
+});
+
+test("an accepted note needs the written wording shown and one yes for all the notes", () => {
+  const after = skillRules("After writing");
+  assert.match(after, /show each such note's written text or its path.*one question that names all of them/i);
+  assert.match(after, /without it (a|the) note does not count as accepted and the profile stays as it is/i);
+});
+
+test("the trial note gets its own acceptance question and never counts", () => {
+  assert.match(
+    skillRules("After writing"),
+    /trial note, ask whether they accept it as understandable and in their style and whether to record it as the trial.*never counts towards the 10/i,
+  );
+  assert.match(calibration(), /only its explicit acceptance opens direct mode, for the forms it covers/i);
+});
+
+test("direct mode rules are in the always-loaded text and its references are routed", () => {
+  const approval = skillRules("Mode and approval");
+  assert.match(approval, /only the trial note is missing, propose one/i);
+  assert.match(approval, /never claim that they explained or mastered it/i);
+  assert.match(skillText(), /\[workflows\]\(references\/workflows\.md\) for guided and direct mode/i);
+  assert.match(skillText(), /\[style calibration\]\(references\/style-calibration\.md\) before using direct mode/i);
 });
 
 test("direct mode needs three accepted examples of a named explanatory form", () => {
@@ -156,6 +182,66 @@ const kept = [
   ["AC-14 unread source", "references/workflows.md", /say so and use the supplied text without claiming verification/],
   ["AC-15 recall first", "references/workflows.md", /ask for recall before showing the explanation/],
   ["AC-15 difficulties", "references/workflows.md", /Record learning difficulties only when asked/],
+  ["AC-01 approval", "SKILL.md", /Wait for approval of that concrete list, then write only what was approved/],
+  ["AC-01 proposal", "SKILL.md", /Both modes need a short proposal before any write/],
+  ["AC-01 properties", "SKILL.md", /Check the changed files: properties, a unique new `id`, link targets/],
+  ["AC-01 id", "references/notes.md", /UUID generated once per note.*Keep it through revisions and renames/],
+  ["AC-01 type and status", "references/notes.md", /`type` \|.*`status` \|.*Every note has it/],
+  ["AC-01 explained links", "SKILL.md", /Explain each direct link/],
+  ["AC-02 not as true", "references/notes.md", /rejected explanation, never as true/],
+  ["AC-03 help", "references/workflows.md", /help with a focused question, example or experiment\. Offer a draft/],
+  ["AC-03 no manufacture", "SKILL.md", /do not manufacture their understanding/],
+  ["AC-07 say difference", "SKILL.md", /where they differ from this skill, follow them and say so/],
+  [
+    "AC-09 promotion",
+    "references/notes.md",
+    /Promote after the questions are resolved and the wording agreed, through a proposal/,
+  ],
+  ["AC-09 identity", "references/notes.md", /Keep `id` and path and remove the resolved question/],
+  ["AC-10 stay guided", "references/workflows.md", /If not ready, say what is missing and stay guided/],
+  [
+    "AC-10 ten",
+    "references/style-calibration.md",
+    /At least \*\*10 distinct accepted notes\*\* grounded in the user's own explanations/,
+  ],
+  ["AC-11 trial required", "SKILL.md", /examples of the explanatory form asked for and an accepted trial note/],
+  ["AC-11 next guided", "SKILL.md", /only for that request; the next one is guided again/],
+  [
+    "AC-11 evidenced style",
+    "references/workflows.md",
+    /write in the evidenced style, without claiming the user explained or mastered it/,
+  ],
+  ["AC-12 generated", "references/style-calibration.md", /AI-generated notes do not count unless/],
+  ["AC-01 own explanation first", "SKILL.md", /Get the user's own explanation before composing a note/],
+  ["AC-02 silence", "references/workflows.md", /Silence is not agreement with a correction/],
+  ["AC-04 further changes", "SKILL.md", /Anything further or materially different goes back to a proposal/],
+  ["AC-04 wait", "references/workflows.md", /Present the proposal and wait/],
+  ["AC-04 approved only", "references/workflows.md", /Write only the approved changes and verify them/],
+  ["AC-06b marker", "SKILL.md", /Marker `state` is `unfinished`: notes can be written/],
+  [
+    "AC-09 either answer",
+    "references/notes.md",
+    /answer may come from the user or from you; the user agrees the wording/,
+  ],
+  ["AC-10 generated", "SKILL.md", /Generated notes do not count/],
+  [
+    "AC-10b proposed trial",
+    "references/style-calibration.md",
+    /When 1 and 2 hold, propose a trial note through the usual approved list/,
+  ],
+  ["AC-10b only exception", "references/style-calibration.md", /only such note allowed before direct mode is open/],
+  ["AC-11 accepted trial", "references/style-calibration.md", /One trial note explicitly accepted as understandable/],
+  [
+    "AC-12 attributable",
+    "references/style-calibration.md",
+    /attributable user explanation and explicit acceptance of the resulting wording/,
+  ],
+  [
+    "AC-12 list is not wording",
+    "references/style-calibration.md",
+    /approving a candidate list does not accept future wording/,
+  ],
+  ["AC-12 unknown origin", "references/style-calibration.md", /Notes of uncertain origin cannot count/],
 ];
 
 for (const [rule, file, pattern] of kept) {

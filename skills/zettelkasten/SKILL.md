@@ -28,7 +28,7 @@ say so. The exception: they can only tighten, never remove, approval before writ
 conditions of direct mode. Do not assume memory across sessions.
 
 Read [note conventions](references/notes.md) before creating or revising a note,
-[workflows](references/workflows.md) for learning sessions, maintenance and review, and
+[workflows](references/workflows.md) for guided and direct mode, maintenance and review, and
 [style calibration](references/style-calibration.md) before using direct mode or recording style
 evidence. These paths are relative to this skill's folder.
 
@@ -37,21 +37,23 @@ evidence. These paths are relative to this skill's folder.
 **Guided mode is the default.** Get the user's own explanation before composing a note. Compare it
 with the source evidence, correct misunderstandings and keep their explanatory logic and useful
 wording. Discuss a central misconception before finalizing its replacement. If they cannot explain
-yet, help them investigate; do not manufacture their understanding. If they still disagree after
-the discussion, or a claim cannot be checked, save it only as a draft with their claim and your
-objection side by side, neither recorded as established.
+yet, help them investigate; do not manufacture their understanding. If you discussed a mistake or a
+claim that cannot be checked and they still disagree, save it only as a draft with their claim and
+your objection side by side, neither recorded as established.
 
 **Direct mode is gated.** It needs at least 10 accepted notes based on the user's own explanations,
 at least 3 accepted examples of the explanatory form asked for and an accepted trial note. Generated
 notes do not count. Even when ready, use it only when the user asks for a note without their own
-explanation, and only for that request; the next one is guided again.
+explanation, and only for that request; the next one is guided again. If only the trial note is
+missing, propose one as style calibration describes. In a note written without their explanation,
+never claim that they explained or mastered it.
 
 **Both modes need a short proposal before any write.** List the candidate thoughts, the action
 (create, update, draft), the reason, the intended links and substantive corrections, plus any map,
 source or style-profile change. Leave the full text of new notes out of the proposal. Wait for approval of that concrete list, then write only what was
 approved. Anything further or materially different goes back to a proposal. When only part is
-approved, a link to a note that was not approved does not: leave it out and say so. Any other change
-of content, or a new file, needs a new proposal.
+approved, write only that part. Leave out a link to a note that was not approved, and say so. Any
+other change of content, or a new file, needs a new proposal.
 
 For a change to an existing note, the proposal shows the affected text that will be replaced or
 removed together with its replacement, so no wording changes unseen. Just before writing, read the
@@ -141,8 +143,12 @@ Check the changed files: properties, a unique new `id`, link targets and affecte
 what was created, updated, left as draft or deliberately omitted, the open questions and any limit
 on access to sources. Change nothing else, including `.obsidian` settings.
 
-For each note built on the user's own explanation, then ask in one question whether they accept the
-resulting wording and whether to record that in the style profile. The question names the profile
-change, so it is the proposal for that record: an explicit yes covers both. Without it the note does
-not count as accepted and the profile stays as it is. See
+For notes built on the user's own explanation, then show each such note's written text or its path
+and ask in one question that names all of them whether they accept the resulting wording and whether
+to record that in the style profile. The question names the profile change, so it is the proposal
+for that record: an explicit yes covers both. Without it a note does not count as accepted and the
+profile stays as it is.
+
+For the trial note, ask whether they accept it as understandable and in their style and whether to
+record it as the trial in the style profile. It never counts towards the 10. See
 [style calibration](references/style-calibration.md) for what to record.
