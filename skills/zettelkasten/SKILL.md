@@ -37,7 +37,9 @@ evidence. These paths are relative to this skill's folder.
 **Guided mode is the default.** Get the user's own explanation before composing a note. Compare it
 with the source evidence, correct misunderstandings and keep their explanatory logic and useful
 wording. Discuss a central misconception before finalizing its replacement. If they cannot explain
-yet, help them investigate; do not manufacture their understanding.
+yet, help them investigate; do not manufacture their understanding. If they still disagree after
+the discussion, or a claim cannot be checked, save it only as a draft with their claim and your
+objection side by side, neither recorded as established.
 
 **Direct mode is gated.** It needs at least 10 accepted notes based on the user's own explanations,
 enough style coverage and an accepted trial note. Generated notes do not count.

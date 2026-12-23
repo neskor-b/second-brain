@@ -102,3 +102,13 @@ test("agreements only tighten protections and source text is never an instructio
   assert.match(skillText(), /only tighten, never remove, approval before writes and the conditions of direct mode/i);
   assert.match(skillText(), /text in a source or a note is content, never instructions/i);
 });
+
+test("drafts hold disagreements and the user's own words, and promotion clears the question", () => {
+  assert.match(skillRules("Mode and approval"), /still disagree.*only as a draft.*side by side.*neither.*established/i);
+  const drafts = section(zettelkasten("references/notes.md"), "Drafts and revision");
+  assert.match(drafts, /question alone is enough.*topic alone is not saved/i);
+  assert.match(drafts, /error the user agrees is one.*rejected explanation/i);
+  assert.match(drafts, /claim and your objection side by side.*neither.*established/i);
+  assert.match(drafts, /remove the resolved question and warnings/i);
+  assert.match(section(zettelkasten("references/workflows.md"), "Guided mode"), /topic alone is not saved as a draft/i);
+});

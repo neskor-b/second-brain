@@ -16,7 +16,7 @@
 6. Write only the approved changes and verify them.
 
 If the user cannot explain yet, help with a focused question, example or experiment. Offer a draft
-that keeps their current explanation and names the uncertainty. Never present your own explanation
+that keeps their current explanation and names the uncertainty; a topic alone is not saved as a draft. Never present your own explanation
 as theirs.
 
 ## Proposal shape

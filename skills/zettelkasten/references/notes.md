@@ -71,10 +71,15 @@ material claims you propose, or keep the uncertainty in a draft.
 ## Drafts and revision
 
 `status: draft` keeps the user's partial explanation plus a concrete open question or needed test.
-Mark a known error as a rejected explanation, never as true. AI editing alone does not make a draft.
+The user's question alone is enough; a topic alone is not saved. Mark an error the user agrees is
+one as a rejected explanation, never as true. AI editing alone does not make a draft.
 
-Promote after the questions are resolved and the wording agreed, through a proposal; keep `id` and
-path and remove resolved warnings. Promotion does not prove mastery or make a note a style
+When the user still disagrees, or a claim cannot be checked, the draft shows the user's claim and
+your objection side by side with any sources, neither recorded as established.
+
+Promote after the questions are resolved and the wording agreed, through a proposal. The answer may
+come from the user or from you; the user agrees the wording. Keep `id` and path and remove the
+resolved question and warnings. Promotion does not prove mastery or make a note a style
 reference.
 
 Correct factual mistakes, enrich the same idea in place and separate independently useful thoughts.

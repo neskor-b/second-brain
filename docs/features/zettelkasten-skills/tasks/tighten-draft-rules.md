@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/references/notes.md", "skills/zettelkasten/ref
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Define Draft content, disagreement Drafts and promotion
@@ -88,10 +88,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add failing tests — `tests/skill-references.test.mjs`
-- [ ] Rewrite Drafts and revision — `skills/zettelkasten/references/notes.md`
-- [ ] Add the topic-only rule — `skills/zettelkasten/references/workflows.md`
-- [ ] State the disagreement outcome — `skills/zettelkasten/SKILL.md`
+- [x] Add failing tests — `tests/skill-references.test.mjs`
+- [x] Rewrite Drafts and revision — `skills/zettelkasten/references/notes.md`
+- [x] Add the topic-only rule — `skills/zettelkasten/references/workflows.md`
+- [x] State the disagreement outcome — `skills/zettelkasten/SKILL.md`
 
 ## Edge cases
 
@@ -103,6 +103,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] skill-text tests find the disagreement, minimum-content and promotion rules
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] skill-text tests find the disagreement, minimum-content and promotion rules
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes
