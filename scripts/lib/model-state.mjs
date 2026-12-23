@@ -1,8 +1,9 @@
 // What search needs on this machine and what the vault's index was built with. Read-only, and
 // QMD is never started on the folder here: it is not yet accepted (vault-setup SAD §6).
 import { existsSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { SAMPLE_NAME } from "./search.mjs";
 import { COLLECTION, COLLECTION_PATTERN, IGNORED_PATTERNS, MODELS } from "./search-settings.mjs";
 
 const MIN_NODE = [22, 13];
@@ -104,3 +105,31 @@ export async function indexState(vaultDir) {
     return "unreadable";
   }
 }
+
+/**
+ * The non-empty indexed notes that search by meaning would not fully see: a chunk without a vector,
+ * or a vector of another model. `hasNotes` says whether there is any note besides a trial sample.
+ * Throws when the index cannot be read.
+ */
+export const vectorCoverage = (vaultDir) =>
+  withIndex(vaultDir, (db) => {
+    const notes = db
+      .prepare(
+        // A document without vectors joins one empty row, which counts as neither.
+        `SELECT d.path AS path, COUNT(DISTINCT CASE WHEN v.model = ?1 THEN v.seq END) AS embedded,
+                MAX(v.total_chunks) AS total, COUNT(CASE WHEN v.model <> ?1 THEN 1 END) AS foreign_vectors
+         FROM documents d
+         JOIN content c ON c.hash = d.hash
+         LEFT JOIN content_vectors v ON v.hash = d.hash
+         WHERE d.collection = ?2 AND d.active = 1 AND trim(c.doc, ' ' || char(9, 10, 13)) <> ''
+         GROUP BY d.path
+         ORDER BY d.path`,
+      )
+      .all(MODELS.embed.uri, COLLECTION);
+    return {
+      incomplete: notes
+        .filter((note) => note.foreign_vectors > 0 || note.embedded === 0 || note.embedded < note.total)
+        .map((note) => note.path),
+      hasNotes: notes.some((note) => !SAMPLE_NAME.test(basename(note.path))),
+    };
+  });

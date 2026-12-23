@@ -54,7 +54,7 @@
         "tests/helpers/qmd.mjs"
       ],
       "file": "docs/features/semantic-search/tasks/vector-coverage-check.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

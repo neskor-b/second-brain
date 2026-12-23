@@ -76,13 +76,17 @@ if (command === "pull") {
 if (command === "update" || command === "embed") {
   const db = new DatabaseSync(".qmd/index.sqlite");
   db.exec(`CREATE TABLE IF NOT EXISTS documents (collection TEXT, path TEXT, hash TEXT, active INTEGER);
-           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT);
-           DELETE FROM documents`);
-  for (const name of notes()) db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, 1)").run(`notes/${name}`, name);
+           CREATE TABLE IF NOT EXISTS content (hash TEXT PRIMARY KEY, doc TEXT);
+           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT, total_chunks INTEGER);
+           DELETE FROM documents; DELETE FROM content`);
+  for (const name of notes()) {
+    db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, 1)").run(`notes/${name}`, name);
+    db.prepare("INSERT INTO content VALUES (?, ?)").run(name, readFileSync(join("notes", name), "utf8"));
+  }
   if (command === "embed" && !behaviour.noVectors) {
     db.exec("DELETE FROM content_vectors");
     for (const name of notes()) {
-      db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?)").run(name, behaviour.model ?? MODELS.embed.uri);
+      db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?, 1)").run(name, behaviour.model ?? MODELS.embed.uri);
     }
   }
   db.close();

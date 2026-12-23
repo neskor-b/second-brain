@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/model-state.mjs","tests/qmd-check.test.mjs","tests/hel
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Check that every non-empty indexed note is fully embedded by the chosen model

@@ -58,16 +58,23 @@ export const interrupt = async (command, vault, { hang, home }) => {
   return { ...result, stderr, alive, temporary, log: qmd.log };
 };
 
-/** A minimal QMD index: one active document per `[path, embedding model]`. */
+/**
+ * A minimal QMD index: one document per `[path, embedding model, options]`. A null model leaves the
+ * document without vectors; `chunks` of its `total` chunks are embedded.
+ */
 export const writeIndex = (vault, documents) => {
   const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
   put(vault, ".qmd/keep");
   const db = new DatabaseSync(join(vault, ".qmd", "index.sqlite"));
   db.exec(`CREATE TABLE IF NOT EXISTS documents (collection TEXT, path TEXT, hash TEXT, active INTEGER);
-           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT)`);
-  for (const [path, model] of documents) {
-    db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, 1)").run(path, path);
-    db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?)").run(path, model);
+           CREATE TABLE IF NOT EXISTS content (hash TEXT PRIMARY KEY, doc TEXT);
+           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT, total_chunks INTEGER)`);
+  for (const [path, model, { text = "A note.", total = 1, chunks = total, active = 1 } = {}] of documents) {
+    db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, ?)").run(path, path, active);
+    db.prepare("INSERT INTO content VALUES (?, ?)").run(path, text);
+    for (let seq = 0; model !== null && seq < chunks; seq++) {
+      db.prepare("INSERT INTO content_vectors VALUES (?, ?, ?, ?)").run(path, seq, model, total);
+    }
   }
   db.close();
 };

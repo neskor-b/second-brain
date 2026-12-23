@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | T1 | Probe what qmd 2.9.0 reports for a full and a weakened search | docs | neskor | S | — | done | COMMIT |
 | T2 | Add query-text preparation and result shaping in scripts/lib/search.mjs | domain | neskor | S | — | done | COMMIT |
-| T3 | Check that every non-empty indexed note is fully embedded by the chosen model | infra | neskor | S | T1 | todo | — |
+| T3 | Check that every non-empty indexed note is fully embedded by the chosen model | infra | neskor | S | T1 | done | COMMIT |
 | T4 | Add `qmd.mjs search <vault>`: preconditions, refresh, query and progress | ports | neskor | M | T2 | todo | — |
 | T5 | Make `search` fail closed unless every part of the search left evidence | ports | neskor | S | T1, T3, T4 | todo | — |
 | T6 | Make the zettelkasten skill search by meaning and ask before word search | app | neskor | M | T5 | todo | — |
