@@ -128,3 +128,15 @@ test("direct mode needs three accepted examples of a named explanatory form", ()
   assert.match(calibration(), /count the rows.*without the trial note/i);
   assert.match(skillRules("Mode and approval"), /10 accepted notes.*3 accepted examples of the explanatory form/i);
 });
+
+test("direct mode runs only on request, after a trial note written without an explanation", () => {
+  const approval = skillRules("Mode and approval");
+  assert.match(approval, /asks for a note without their own explanation.*only for that request/i);
+  assert.match(calibration(), /trial note.*from a source without the user's explanation/i);
+  assert.match(calibration(), /never counts towards the 10/i);
+  assert.match(calibration(), /does not accept it.*revise or remove.*stays closed/i);
+  assert.match(
+    section(zettelkasten("references/workflows.md"), "Direct mode"),
+    /asked for.*only the trial note is missing/i,
+  );
+});

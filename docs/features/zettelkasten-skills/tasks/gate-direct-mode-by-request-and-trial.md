@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md", "skills/zettelkasten/references/sty
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Apply Direct mode only on request and define the trial note
@@ -74,10 +74,10 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add failing tests — `tests/skill-references.test.mjs`
-- [ ] State explicit request and one-request scope — `skills/zettelkasten/SKILL.md`
-- [ ] Update Direct mode steps — `skills/zettelkasten/references/workflows.md`
-- [ ] Define the trial note: from a source, no explanation, not counted, revise or remove if refused — `skills/zettelkasten/references/style-calibration.md`
+- [x] Add failing tests — `tests/skill-references.test.mjs`
+- [x] State explicit request and one-request scope — `skills/zettelkasten/SKILL.md`
+- [x] Update Direct mode steps — `skills/zettelkasten/references/workflows.md`
+- [x] Define the trial note: from a source, no explanation, not counted, revise or remove if refused — `skills/zettelkasten/references/style-calibration.md`
 
 ## Edge cases
 
@@ -89,6 +89,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] skill-text tests find the request and trial rules
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] skill-text tests find the request and trial rules
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes

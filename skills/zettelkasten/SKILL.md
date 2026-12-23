@@ -43,7 +43,8 @@ objection side by side, neither recorded as established.
 
 **Direct mode is gated.** It needs at least 10 accepted notes based on the user's own explanations,
 at least 3 accepted examples of the explanatory form asked for and an accepted trial note. Generated
-notes do not count.
+notes do not count. Even when ready, use it only when the user asks for a note without their own
+explanation, and only for that request; the next one is guided again.
 
 **Both modes need a short proposal before any write.** List the candidate thoughts, the action
 (create, update, draft), the reason, the intended links and substantive corrections, plus any map,

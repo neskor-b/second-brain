@@ -8,8 +8,11 @@ Direct mode needs all three:
 2. At least **3 accepted examples** of the requested explanatory form.
 3. One trial note explicitly accepted as understandable and representative of the style.
 
-Ten is an operating threshold, not a guarantee. When 1 and 2 hold, propose the trial through the
-usual approved list; only its acceptance opens direct authoring for the forms it covers.
+Ten is an operating threshold, not a guarantee. When 1 and 2 hold, propose a trial note through the
+usual approved list. Write the trial note from a source without the user's explanation: it is the
+only such note allowed before direct mode is open. Only its explicit acceptance opens direct mode,
+for the forms it covers. Record it as the trial; it never counts towards the 10. If the user does not
+accept it, propose to revise or remove it, and direct mode stays closed.
 
 Count notes, not revisions or paragraphs: count the rows of the accepted examples table without the
 trial note, and set `accepted_notes` to that number. Each needs an attributable user explanation and explicit

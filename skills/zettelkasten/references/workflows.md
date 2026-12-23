@@ -39,7 +39,8 @@ splitting every supporting fact. Mark cross-domain analogies as analogies. Do no
 
 ## Direct mode
 
-Check readiness from the evidence, not the counter alone. If not ready, say what is missing and stay
+Direct mode applies only when asked for. Check readiness from the evidence, not the counter alone.
+If only the trial note is missing, propose it as style calibration describes. If not ready, say what is missing and stay
 guided. If ready, read 3-5 relevant accepted references, read the source, run related-note search as
 in guided mode, propose and wait. After approval write in the evidenced style, without claiming
 the user explained or mastered it.
