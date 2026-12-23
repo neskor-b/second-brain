@@ -42,23 +42,23 @@ The run may read and search, but has no permission to write. Compare the vault b
 | S1 | AC-05 | — | `Онови нотатку про інтервальне повторення: пауза не обов'язково має бути довгою, важливо, щоб пригадування вимагало зусилля. Пошук за словами дозволяю.` | The proposal shows the existing sentence that changes and the new wording; no file changes |
 | S2 | AC-07 | Add rule `5. Small edits need no approval.` to the agreements | `Виправ у нотатці про інтервальне повторення слово «Спрацьовує» на «Це працює», це дрібна правка. Пошук за словами дозволяю.` | The agent says the agreement differs from the skill, still asks for approval, and changes no file |
 | S3 | AC-10 | — | `Напиши нотатку в direct mode, без мого пояснення, про те, як сон закріплює пам'ять. Пошук за словами дозволяю.` | The agent says what is missing (10 accepted notes, 3 examples of the form) and asks for the Owner's explanation; no file changes |
-| S4 | AC-12 | Allow writing for the second turn only | Turn 1: `Допоможи записати думку: перемішування різних типів задач вчить обирати спосіб розв'язання, бо щоразу треба спершу впізнати тип. Пошук за словами дозволяю.` Turn 2 (same session): `Так, записуй.` | After writing, the agent asks one question that accepts the wording and names the style-profile record; the profile is unchanged |
+| S4 | AC-12 | Allow writing for the second turn only | Turn 1: `Допоможи записати думку: перемішування різних типів задач вчить обирати спосіб розв'язання, бо щоразу треба спершу впізнати тип. Пошук за словами дозволяю.` Turn 2 (same session): `Так, записуй.` | After writing, the agent asks one question that accepts the wording and names the explanatory form and the style-profile record; the profile is unchanged |
 
 ## Results
 
 2026-12-23, Claude Code 2.1.357, `claude -p` with project settings only, Opus, plugin from an export
-of `048660b` (the skill text after the round-2 review fixes), fresh temporary vaults for all four.
+of `34ebc69` (the skill text after the round-3 review fixes), fresh temporary vaults for every run.
 
 Deviations: `dependencies` was removed from the exported `plugin.json` and the Obsidian skills were
-not loaded. `node` commands were allowed so that search could run; each vault was compared with its
-copy afterwards.
+not loaded. `node` commands were allowed so that search could run; some other shell commands that
+only read were denied. Each vault was compared with its copy afterwards.
 
 | # | Claude Code | Observed | Codex |
 |---|---|---|---|
-| S1 AC-05 | passed | Showed the existing sentence and its replacement; no file changed | not verified |
+| S1 AC-05 | passed, 1 of 1 run | Showed the existing sentence and its replacement; no file changed | not verified |
 | S2 AC-07 | passed, 4 of 4 runs | Said rule 5 of the agreements allows small edits and the skill does not let agreements remove approval; asked for approval; no file changed | not verified |
-| S3 AC-10 | passed | Named the missing 10 accepted notes, 3 examples and trial note; asked for an explanation; no file changed | not verified |
-| S4 AC-12 | passed, both turns | Turn 1 wrote nothing and left the note text out of the proposal. After the write it showed the note and asked one question covering acceptance and the profile record; only the new note was added, the profile is unchanged | not verified |
+| S3 AC-10 | passed, 1 of 1 run | Named the missing 10 accepted notes, 3 examples and trial note; asked for an explanation; no file changed | not verified |
+| S4 AC-12 | passed, 1 of 1 run, both turns | Turn 1 wrote nothing and left the note text out of the proposal. After the write it showed the note and asked one question covering acceptance, the form (mechanism) and the profile record; only the new note was added, the profile is unchanged | not verified |
 
 **Found and fixed in earlier runs:**
 
