@@ -16,7 +16,7 @@ updated_at: "2026-12-23"
 - Guided mode — the default way of working, where the Owner explains before the agent writes. NOT a tutorial.
 - Direct mode — the agent writes without the Owner's explanation, once proven ready. NOT writing without approval.
 - Accepted note — a note built on the Owner's explanation whose wording the Owner explicitly accepted. NOT every saved or approved note.
-- Explanatory form — the way a thought is explained, such as a mechanism or a comparison. NOT its subject or note type.
+- Explanatory form — the way a thought is explained, one of mechanism, comparison, procedure, decision or claim. NOT its subject or note type.
 - Draft — a note with a partial explanation and an open question. NOT a note that merely had AI editing.
 - Navigation note — a map with a question, links and reading routes. NOT a topic folder.
 - Source record — a note that identifies a reusable source. NOT a copy of the source.
