@@ -45,9 +45,10 @@ SECOND_BRAIN_THOUGHT
   `intent:`, the hyphens qmd reads as exclusions and an unmatched quote, so any text is searched as
   plain text. That line is sent as a `lex:` and a `vec:` query, without expansion (ADR-0001).
 - The embedding model reads 2048 tokens (measured: about 4,200 Ukrainian characters, depending on
-  the text). A longer thought is refused as `search.thought_too_long`. The command counts nothing
-  itself; it goes by what `qmd` says, leaving out `qmd`'s echo of the thought, and by the system
-  refusing to start `qmd` with a text that long.
+  the text). A longer thought is refused as `search.thought_too_long`. The command counts no
+  tokens; it goes by what `qmd` says, leaving out `qmd`'s echo of the thought.
+- A line over 100,000 characters is refused the same way as step 1, without starting `qmd`: from
+  about 255,000 characters `qmd` crashes without saying why.
 
 ## Order of work
 
@@ -129,7 +130,7 @@ Nothing on stdout. Apart from progress lines, stderr holds one line
 | `index.refresh_failed` | `update` or `embed` fails or is stopped | the reason from `qmd`; retry | 1 |
 | `index.incomplete_vectors` | a non-empty note lacks vectors after the refresh | names the notes to fix, then retry | 1 |
 | `search.query_failed` | the query fails, is stopped or returns unreadable output | the reason from `qmd`; retry | 1 |
-| `search.thought_too_long` | `qmd` cuts the thought to fit a model, or cannot rank it | shorten or split the thought | 1 |
+| `search.thought_too_long` | the line is over 100,000 characters, or `qmd` cuts the thought to fit a model or cannot rank it | shorten or split the thought | 1 |
 | `search.not_proven` | a part of the search did not run or left no evidence | names the part; run vault setup again | 1 |
 
 ```text

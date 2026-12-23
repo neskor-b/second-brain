@@ -67,7 +67,8 @@ No DB changes.
 > | Outcome | Skill behaviour |
 > |---|---|
 > | exit `0` | reads the best matches, says related-note search was used and names related notes, or says none was found without claiming none exists (AC-08, AC-09) |
-> | exit `1` | presents no results; says in the Owner's language what failed and how to fix it; asks whether to use word search (AC-04, AC-05, AC-07) |
+> | `search.thought_too_long` | splits or shortens the text and searches again, without offering word search; asks the Owner to shorten it if it cannot be split; if the Owner will not, as any other exit `1` |
+> | any other exit `1` | presents no results; says in the Owner's language what failed and how to fix it; asks whether to use word search (AC-04, AC-05, AC-07) |
 > | exit `2` | its own call was wrong: corrects the call and runs it again |
 > | Owner declines word search | runs no word search, proposes and writes no new note, says to retry once search works (AC-06) |
 > | Owner agrees to word search | searches names and text itself and says in the proposal that related notes may have been missed (AC-06b) |
@@ -126,7 +127,7 @@ No DB changes.
 
 ## Checklist
 
-- [ ] On a temporary vault, in Claude Code and in Codex: a full search, a refused search with decline, a refused search with agreement, a refresh long enough to show progress. Steps the agent cannot drive are run by the Owner
+- [ ] On a temporary vault, in Claude Code and in Codex: the six runs of [verification.md](../verification.md): a full search, a refused search with decline, a refused search with agreement, nothing related, a refresh long enough to show progress, a thought too long to search. Steps the agent cannot drive are run by the Owner
 - [ ] `docs/features/semantic-search/verification.md`: record each run, the host and what was said
 - [ ] `docs/architecture-map.md`: «refresh after every approved write» → before every search
 - [ ] `README.md`: state what search needs and what happens when it cannot run
@@ -140,6 +141,6 @@ No DB changes.
 
 ## Definition of Done
 
-- [ ] verification.md records a full search, a declined and an agreed word search and a long refresh in each host, the docs describe refresh before search, and `npm run check` passes.
+- [ ] verification.md records all six runs in each host (full search, declined and agreed word search, nothing related, long refresh, too long), the docs describe refresh before search, and `npm run check` passes.
 - [ ] every Hard Rule inlined above still holds
 - [ ] `npm run check` passes

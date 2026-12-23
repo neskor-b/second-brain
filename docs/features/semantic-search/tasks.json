@@ -186,7 +186,7 @@
         "AC-09",
         "AC-10"
       ],
-      "dod": "verification.md records a full search, a declined and an agreed word search and a long refresh in each host, the docs describe refresh before search, and `npm run check` passes.",
+      "dod": "verification.md records all six runs in each host (full search, declined and agreed word search, nothing related, long refresh, too long), the docs describe refresh before search, and `npm run check` passes.",
       "files_hint": [
         "docs/features/semantic-search/verification.md",
         "docs/architecture-map.md",
@@ -260,6 +260,17 @@
       "dod": "A thought that quotes qmd's messages is searched, a text too long to hand to qmd is refused as too long, the documents cover the too-long branch and `npm run check` passes.",
       "files_hint": ["scripts/qmd.mjs", "scripts/lib/search.mjs", "skills/zettelkasten/SKILL.md", "tests/", "docs/"],
       "file": "docs/features/semantic-search/tasks/review-fixes-third-pass.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Close the fourth review's findings",
+      "layer": "ports",
+      "deps": ["T13"],
+      "acs": ["AC-04"],
+      "dod": "A thought over 100,000 characters is refused as too long without a query, LATENCY.md states the length its claim covers, T9 requires all six runs and `npm run check` passes.",
+      "files_hint": ["scripts/qmd.mjs", "tests/qmd-search.test.mjs", "experiments/semantic-search/LATENCY.md", "docs/"],
+      "file": "docs/features/semantic-search/tasks/review-fixes-fourth-pass.md",
       "status": "done"
     }
   ]

@@ -210,12 +210,19 @@ const QUERY = ["query", "--json", "--explain", "-n", "10", "-c", COLLECTION];
 // that took from 2 to 7 s (experiments/semantic-search/LATENCY.md).
 const typedQuery = (line) => `lex: ${line}\nvec: ${line}`;
 
+const tooLong = () =>
+  new CliError("search.thought_too_long: the text is too long to search whole; shorten it or split it, then search");
+
+// Far more than the models read. Longer texts can crash qmd, which would not say they are too long.
+const MAX_THOUGHT_CHARS = 100_000;
+
 async function readThought() {
   process.stdin.setEncoding("utf8");
   let text = "";
   for await (const chunk of process.stdin) text += chunk;
   const line = queryLine(text);
   if (!line) throw new CliError("search.empty_query: there is no text to search for; send the thought on stdin", 2);
+  if (line.length > MAX_THOUGHT_CHARS) throw tooLong();
   return line;
 }
 
@@ -259,9 +266,6 @@ async function requireVectors(vault) {
   return coverage;
 }
 
-const tooLong = () =>
-  new CliError("search.thought_too_long: the text is too long to search whole; shorten it or split it, then search");
-
 // The full related-note search, in the contract's order; the first failure ends it.
 async function search(vault) {
   const line = await readThought();
@@ -292,8 +296,7 @@ async function search(vault) {
       quiet: true,
     });
   } catch (error) {
-    // qmd takes the thought as an argument, and the system limits how long arguments may be.
-    if (error.code === "E2BIG" || thoughtTooLong(error.message)) throw tooLong();
+    if (thoughtTooLong(error.message)) throw tooLong();
     throw new CliError(`search.query_failed: ${error.message}; retry`);
   }
   if (thoughtTooLong(output.stderr)) throw tooLong();

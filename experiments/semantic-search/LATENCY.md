@@ -43,3 +43,19 @@ no loss on this set, not on the Owner's notes. Using it would change ADR-0001.
 **Owner's decision (2026-12-23):** search without expansion. `latency.mjs` on the changed code:
 p95 3.52 s at 200 notes (20 searches between 3.11 and 3.68 s), refresh unchanged. The target is met.
 The tables above measure the earlier code.
+
+## Query length (review finding Q3, 2026-12-23)
+
+The p95 of 3.52 s, and the 10 s target it meets, cover short thoughts: the measured queries are at
+most 165 characters. Search time grows with the thought. Measured at 200 notes by the
+[fourth review](../../docs/features/semantic-search/_review/review-2026-12-23-4.md):
+
+| Thought length | Search time |
+|---|---|
+| 150 characters | 3.3 to 3.9 s |
+| 800 characters | 5.0 to 5.3 s |
+| 2,000 characters | 8.4 to 9.1 s |
+| 3,000 characters | 11.7 to 12.0 s |
+
+So an accepted thought of about 3,000 characters exceeds 10 s. The limit of 10 s is met up to about
+2,000 characters at this vault size.

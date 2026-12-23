@@ -206,10 +206,18 @@ test("a thought that quotes qmd's own messages is searched like any other", () =
   for (const input of thoughts) succeeded(search(readyVault(), { input }));
 });
 
-// Over the system's limit for the arguments of one process, so qmd cannot even be started.
+// Over the system's limit for the arguments of one process.
 test("a thought too long to hand to qmd is refused as too long", () => {
   const result = search(readyVault(), { input: "a".repeat(2_000_000) });
   assert.match(refused(result, "search.thought_too_long"), /shorten it or split it/);
+});
+
+// qmd crashes on some texts the system still hands to it, so the length is limited before that.
+test("a thought over 100,000 characters is refused before qmd searches it", () => {
+  const result = search(readyVault(), { input: "а".repeat(100_001) });
+  assert.match(refused(result, "search.thought_too_long"), /shorten it or split it/);
+  assert.ok(!commands(result).includes("query"));
+  succeeded(search(readyVault(), { input: "а".repeat(100_000) }));
 });
 
 test("a note qmd could not read is named and nothing is searched", () => {

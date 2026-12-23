@@ -27,6 +27,8 @@ flowchart LR
     T10["T10 ports"]
     T11["T11 ports"]
     T12["T12 ports"]
+    T13["T13 ports"]
+    T14["T14 ports"]
     T1 --> T3
     T2 --> T4
     T1 --> T5
@@ -41,6 +43,8 @@ flowchart LR
     T8 --> T10
     T10 --> T11
     T11 --> T12
+    T12 --> T13
+    T13 --> T14
 ```
 
 ## Tasks
@@ -62,6 +66,7 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T11 | [Search without query expansion](./search-without-expansion.md) | ports | T10 | p95 ≤ 10 s; retrieval targets still met |
 | T12 | [Close the second review's findings](./review-fixes-second-pass.md) | ports | T11 | Long thoughts are refused; documents match the code |
 | T13 | [Close the third review's findings](./review-fixes-third-pass.md) | ports | T12 | Quoted qmd messages do not refuse a search; the too-long branch is documented |
+| T14 | [Close the fourth review's findings](./review-fixes-fourth-pass.md) | ports | T13 | Very long thoughts are refused; T9 requires all six runs |
 
 ## Risks / Hard rules
 
