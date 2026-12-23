@@ -201,6 +201,41 @@ sequenceDiagram
     end
 ```
 
+**Critical flow 2: long refresh with progress** (US-06, AC-10)
+
+Here `client` is the `zettelkasten` skill, `service` the QMD wrapper, `external-system` the QMD CLI and `data-store` the search index.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Owner
+    participant C as client
+    participant S as service
+    participant X as external-system
+    participant D as data-store
+    Note over C,S: Precondition: preconditions passed and many notes changed since the last search
+    C->>S: start the search in the background
+    S->>X: refresh the index
+    loop while the refresh runs
+        X->>D: add, change and deactivate entries
+        Note over X,D: persists index entries and vectors (derived, owned by the external system)
+        X-->>S: progress
+        S-->>C: progress line
+        C-->>Owner: latest progress, at least every 30 seconds
+    end
+    alt refresh fails
+        X-->>S: failure
+        S-->>C: what failed and how to fix it
+        C-->>Owner: what failed, how to fix it, use word search?
+    else refresh completes
+        X-->>S: done
+        Note over S,D: coverage check, query and evidence checks as in flow 1
+        S-->>C: ranked notes, or what failed
+        C-->>Owner: proposal or question, as in flow 1
+    end
+    Note over C,D: Postcondition: note files are unchanged
+```
+
 ## 7. Deployment view
 
 <!-- N/A: ships inside the existing plugin on the Owner's Mac; no new deployment unit, server or background process. -->
