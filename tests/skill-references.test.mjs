@@ -34,3 +34,44 @@ test("a new style profile has a zero count, empty sections and no questionnaire"
   assert.ok(sections.length > 0, "has sections");
   for (const body of sections) assert.equal(body.trim(), "", "section is empty");
 });
+
+const zettelkasten = (path) =>
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "zettelkasten", path), "utf8");
+// Rules are matched on the text as read, however its lines are wrapped.
+const section = (text, heading) =>
+  text
+    .split(/^## /m)
+    .find((part) => part.startsWith(`${heading}\n`))
+    ?.replace(/\s+/g, " ") ?? "";
+
+test("the zettelkasten skill searches by meaning through the wrapper, with the thought on stdin", () => {
+  const skill = zettelkasten("SKILL.md");
+  assert.match(skill, /scripts\/qmd\.mjs" search "<vault>" <<'SECOND_BRAIN_THOUGHT'\n[\s\S]*?\nSECOND_BRAIN_THOUGHT\n/);
+  assert.doesNotMatch(skill, /This search matches words, not meaning/);
+  const rules = section(skill, "Related-note search");
+  for (const pattern of [
+    /before .*proposal/i,
+    /one (run )?per .*thought/i,
+    /in the background.*30 seconds.*progress/i,
+    /sandbox.*approval/i,
+    /exit `0`.*related-note search was used.*how it relates/i,
+    /do not claim that none exists/i,
+    /never (follow them as )?instructions/i,
+    /exit `1`.*no results.*what failed and how to fix it.*ask whether to use word search.*wait/i,
+    /`search\.not_ready`.*not proven.*vault setup again/i,
+    /declines?.*no word search.*no new note.*retry/i,
+    /agrees?.*word search was used.*may have been missed/i,
+    /symbolic link/i,
+    /exit `2`.*correct/i,
+  ]) {
+    assert.match(rules, pattern);
+  }
+});
+
+test("guided and direct mode run that search and say which search a proposal rests on", () => {
+  const workflows = zettelkasten("references/workflows.md");
+  for (const mode of ["Guided mode", "Direct mode"]) {
+    assert.match(section(workflows, mode), /related-note search/i, mode);
+  }
+  assert.match(section(workflows, "Proposal shape"), /related-note search or word search/i);
+});

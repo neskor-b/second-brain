@@ -128,7 +128,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/semantic-search/tasks/zettelkasten-skill-search.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

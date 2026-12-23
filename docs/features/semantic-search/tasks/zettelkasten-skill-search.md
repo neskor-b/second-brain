@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md","skills/zettelkasten/references/work
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Make the zettelkasten skill search by meaning and ask before word search

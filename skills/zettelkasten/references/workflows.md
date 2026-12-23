@@ -10,7 +10,8 @@
 3. Compare the explanation with the evidence: what is sound, what conditions are missing, what is
    wrong. Discuss central errors with a small example or question first. Keep useful logic and
    analogies, correct false ones. Silence is not agreement with a correction.
-4. Search for overlap as described in the skill's "Note quality".
+4. Run related-note search as the skill describes. If it cannot run, ask about word search
+   before going on.
 5. Present the proposal and wait. No full note texts and no writes yet.
 6. Write only the approved changes and verify them.
 
@@ -24,7 +25,8 @@ as theirs.
 | --- | --- | --- |
 | A specific thought | Create / update / draft / leave in source | Why it is useful; an existing or also proposed target; substantive corrections. |
 
-Include changes to maps, source records and the style profile, and give actual paths for updates.
+Above the table, say whether it rests on related-note search or word search, and name the related
+notes found and how they relate. Include changes to maps, source records and the style profile, and give actual paths for updates.
 Do not ask again about identical changes already approved.
 
 ## Thought selection
@@ -37,8 +39,8 @@ splitting every supporting fact. Mark cross-domain analogies as analogies. Do no
 ## Direct mode
 
 Check readiness from the evidence, not the counter alone. If not ready, say what is missing and stay
-guided. If ready, read 3-5 relevant accepted references, read the source, search existing thoughts,
-propose and wait as in guided mode. After approval write in the evidenced style, without claiming
+guided. If ready, read 3-5 relevant accepted references, read the source, run related-note search as
+in guided mode, propose and wait. After approval write in the evidenced style, without claiming
 the user explained or mastered it.
 
 ## Maintenance
