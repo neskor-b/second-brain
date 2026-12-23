@@ -38,7 +38,7 @@ frontend: ""                 # no frontend
   (`experiments/retrieval-uk/RESULTS.md`); search sends typed keyword and meaning lines, without query
   expansion (`experiments/semantic-search/LATENCY.md`). → [ADR-0003](adr/0003-reach-qmd-only-through-a-cli-wrapper-over-a-vault-as-source-of-truth.md)
 - **Delegated Obsidian mechanics:** `obsidianmd/obsidian-skills` (`obsidian-markdown`,
-  `obsidian-cli`, …) declared as a plugin dependency, not vendored (`roadmap.md` §Out of scope; open decision D2).
+  `obsidian-cli`, …) declared as a plugin dependency, not vendored (`roadmap.md` §Out of scope; D2, resolved).
 - **Build / test / lint** (`package.json` scripts, created by scaffold):
   - "build" = manifest validation: `claude plugin validate .` (Codex manifest checked by a test until a Codex validator is confirmed);
   - `npm test` → `node --test` (built-in runner, no test framework dependency);
@@ -84,7 +84,7 @@ Target modules (all `(new)` — created by scaffold or by the roadmap step named
 |---|---|---|---|---|
 | Claude Code manifests | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | manifest | repo root (marketplace `source: "./"`) | Install the repo as a Claude Code plugin + local marketplace (roadmap step 1) |
 | Codex manifests | `.codex-plugin/plugin.json` + `.agents/plugins/marketplace.json` (local source `./`) — D1 resolved by the scaffold prototype; a root `plugin.json` is ignored by Codex | manifest | repo root | Install the same repo as a Codex plugin (roadmap step 1) |
-| Skills | `skills/<name>/` (`SKILL.md`, `references/`, `agents/openai.yaml`) | workflow | discovered by both hosts from `skills/` | One folder per skill — `zettelkasten` (step 2), `vault-setup` (3), `link` (5), `review` (6), `vault-health` (7); a scaffold placeholder until step 2 |
+| Skills | `skills/<name>/` (`SKILL.md`, `references/`, `agents/openai.yaml`) | workflow | discovered by both hosts from `skills/` | One folder per skill — `zettelkasten` (step 2), `vault-setup` (3), `link` (5), `review` (6), `vault-health` (7) |
 | Helper scripts | `scripts/*.mjs`, shared code in `scripts/lib/` | mechanics | invoked by skills as `node <plugin-root>/scripts/<x>.mjs` | QMD wrapper (`qmd.mjs`) + later link/orphan scanners; JSON on stdout |
 | Tests | `tests/*.test.mjs`, fixture vaults in `tests/fixtures/` | test | `npm test` | Unit tests of scripts; integration tests against real `qmd` (skipped when absent); manifest checks |
 | Experiments | `experiments/` | evidence | — (not shipped) | Retrieval experiments; `retrieval-uk/run.sh` is the re-runnable benchmark (D4) |
@@ -158,7 +158,7 @@ concrete example of each.
   (roadmap D3, resolved).
 - **Codex layout** (roadmap D1, resolved) — confirmed against `codex-cli 0.172.0`; Codex has no
   validator yet, so `tests/skeleton.test.mjs` guards the Codex manifests.
-- **Cross-marketplace dependency** on `obsidian-skills` (roadmap D2) — allowlist vs manual install open.
+- **Cross-marketplace dependency** on `obsidian-skills` (roadmap D2, resolved) — Claude Code allowlists the marketplace; on Codex it is installed by hand.
 
 ## Reconciliation with the authored architecture doc
 

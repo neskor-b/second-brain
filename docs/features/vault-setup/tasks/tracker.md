@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | [Probe the QMD and Codex facts that setup depends on](probe-qmd-and-codex.md) | docs | neskor | M | — | blocked | GATE — Codex sandbox probe blocked by auto mode; checklist items 1-4 done |
+| T1 | [Probe the QMD and Codex facts that setup depends on](probe-qmd-and-codex.md) | docs | neskor | M | — | blocked | GATE — Codex sandbox probe blocked by auto mode; checklist items 1-4 done; the Codex probe is deferred to roadmap step 9 |
 | T2 | [Add the vault marker and vault detection library](vault-marker-state.md) | domain | neskor | S | — | done | COMMIT |
 | T3 | [Generate the search settings and run QMD only inside an accepted vault](search-settings-and-qmd-env.md) | infra | neskor | M | T1 | done | COMMIT |
 | T4 | [Add the read-only `vault.mjs plan` command](vault-plan.md) | app | neskor | M | T2, T3 | done | COMMIT |
