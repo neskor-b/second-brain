@@ -12,7 +12,7 @@
    analogies, correct false ones. Silence is not agreement with a correction.
 4. Run related-note search as the skill describes. If it cannot run, ask about word search
    before going on.
-5. Present the proposal and wait. No full note texts and no writes yet.
+5. Present the proposal and wait. No full texts of new notes and no writes yet.
 6. Write only the approved changes and verify them.
 
 If the user cannot explain yet, help with a focused question, example or experiment. Offer a draft
@@ -27,6 +27,7 @@ as theirs.
 
 Above the table, say whether it rests on related-note search or word search, and name the related
 notes found and how they relate. Include changes to maps, source records and the style profile, and give actual paths for updates.
+For a change to an existing note, show under the table the affected text and its replacement.
 Do not ask again about identical changes already approved.
 
 ## Thought selection

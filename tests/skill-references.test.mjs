@@ -77,3 +77,14 @@ test("guided and direct mode run that search and say which search a proposal res
   }
   assert.match(section(workflows, "Proposal shape"), /related-note search or word search/i);
 });
+
+const skillRules = (heading) => section(zettelkasten("SKILL.md"), heading);
+
+test("a change to an existing note shows both texts and is re-read before writing", () => {
+  const approval = skillRules("Mode and approval");
+  assert.match(approval, /change to an existing note.*affected text.*replacement/i);
+  assert.match(approval, /read the note again.*changed since the proposal.*write nothing.*propose again/i);
+  const workflows = zettelkasten("references/workflows.md");
+  assert.match(section(workflows, "Guided mode"), /no full texts of new notes/i);
+  assert.match(section(workflows, "Proposal shape"), /existing note.*affected text.*replacement/i);
+});

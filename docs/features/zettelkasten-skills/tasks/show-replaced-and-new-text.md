@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md", "skills/zettelkasten/references/wor
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Show affected and new text in a Proposal and re-read before writing
@@ -74,9 +74,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add failing tests for the two rules — `tests/skill-references.test.mjs`
-- [ ] State in Mode and approval that a change to an existing note shows the affected and the replacement text, and that the note is read again before writing — `skills/zettelkasten/SKILL.md`
-- [ ] Reword Guided step 5 and Proposal shape so only the full text of new notes is left out — `skills/zettelkasten/references/workflows.md`
+- [x] Add failing tests for the two rules — `tests/skill-references.test.mjs`
+- [x] State in Mode and approval that a change to an existing note shows the affected and the replacement text, and that the note is read again before writing — `skills/zettelkasten/SKILL.md`
+- [x] Reword Guided step 5 and Proposal shape so only the full text of new notes is left out — `skills/zettelkasten/references/workflows.md`
 
 ## Edge cases
 
@@ -87,6 +87,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] skill-text tests find both rules and no line still forbids showing affected text
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] skill-text tests find both rules and no line still forbids showing affected text
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes

@@ -46,6 +46,11 @@ enough style coverage and an accepted trial note. Generated notes do not count.
 source or style-profile change. Wait for approval of that concrete list, then write only what was
 approved. Anything further or materially different goes back to a proposal.
 
+For a change to an existing note, the proposal shows the affected text that will be replaced or
+removed together with its replacement, so no wording changes unseen. Just before writing, read the
+note again: if the affected text changed since the proposal, write nothing to that note and propose
+again.
+
 ## Related-note search
 
 Before every proposal that creates or updates a note, search the vault for related notes by meaning,

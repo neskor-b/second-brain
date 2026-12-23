@@ -6,7 +6,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Show affected and new text in a Proposal and re-read before writing | app | neskor | S | — | todo | — |
+| T1 | Show affected and new text in a Proposal and re-read before writing | app | neskor | S | — | done | COMMIT |
 | T2 | State the partial-approval rule for links | app | neskor | S | T1 | todo | — |
 | T3 | Let agreements only tighten protections and treat source text as content | app | neskor | S | T2 | todo | — |
 | T4 | Define Draft content, disagreement Drafts and promotion | app | neskor | S | T3 | todo | — |
