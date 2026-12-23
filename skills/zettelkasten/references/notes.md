@@ -74,9 +74,8 @@ material claims you propose, or keep the uncertainty in a draft.
 The user's question alone is enough; a topic alone is not saved. Mark an error the user agrees is
 one as a rejected explanation, never as true. AI editing alone does not make a draft.
 
-When the user still disagrees about a mistake or a claim that cannot be checked, after you discussed
-it, the draft shows the user's claim and your objection side by side with any sources, neither
-recorded as established.
+When the user still disagrees after discussion, save the draft as
+[Mode and approval](../SKILL.md#mode-and-approval) says and add any sources.
 
 Promote after the questions are resolved and the wording agreed, through a proposal. The answer may
 come from the user or from you; the user agrees the wording. Keep `id` and path and remove the

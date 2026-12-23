@@ -111,8 +111,8 @@ test("drafts hold disagreements and the user's own words, and promotion clears t
   const drafts = section(zettelkasten("references/notes.md"), "Drafts and revision");
   assert.match(drafts, /question alone is enough.*topic alone is not saved/i);
   assert.match(drafts, /error the user agrees is one.*rejected explanation/i);
-  assert.match(drafts, /still disagrees about a mistake or a claim that cannot be checked/i);
-  assert.match(drafts, /claim and your objection side by side.*neither.*established/i);
+  assert.match(drafts, /still disagrees.*\[Mode and approval\]\(\.\.\/SKILL\.md#mode-and-approval\)/i);
+  assert.doesNotMatch(drafts, /side by side/i);
   assert.match(drafts, /remove the resolved question and warnings/i);
   assert.match(section(zettelkasten("references/workflows.md"), "Guided mode"), /topic alone is not saved as a draft/i);
 });
@@ -132,13 +132,13 @@ test("an accepted note needs the written wording shown and one yes for all the n
 });
 
 test("the skill description covers editing an existing note, however small", () => {
-  assert.match(zettelkasten("SKILL.md"), /^description: .*any change to an existing note, however small/m);
+  assert.match(zettelkasten("SKILL.md"), /^description: .*any change to an existing note in the vault, however small/m);
 });
 
 test("the trial note gets its own acceptance question and never counts", () => {
   assert.match(
     skillRules("After writing"),
-    /trial note, ask whether they accept it as understandable and in their style and whether to record it as the trial.*never counts towards the 10/i,
+    /trial note.*whether they accept it as understandable and in their style and whether to record it as the trial.*never counts towards the 10/i,
   );
   assert.match(calibration(), /only its explicit acceptance opens direct mode, for the forms it covers/i);
 });
@@ -163,12 +163,11 @@ test("direct mode runs only on request, after a trial note written without an ex
   const approval = skillRules("Mode and approval");
   assert.match(approval, /asks for a note without their own explanation.*only for that request/i);
   assert.match(calibration(), /trial note.*from a source without the user's explanation/i);
-  assert.match(calibration(), /never counts towards the 10/i);
+  assert.doesNotMatch(calibration(), /never counts towards the 10/i);
   assert.match(calibration(), /does not accept it.*revise or remove.*stays closed/i);
-  assert.match(
-    section(zettelkasten("references/workflows.md"), "Direct mode"),
-    /asked for.*only the trial note is missing/i,
-  );
+  const direct = section(zettelkasten("references/workflows.md"), "Direct mode");
+  assert.match(direct, /\[Mode and approval\]\(\.\.\/SKILL\.md#mode-and-approval\)/);
+  assert.doesNotMatch(direct, /only the trial note is missing|explained or mastered/i);
 });
 
 const flat = (path) => zettelkasten(path).replace(/\s+/g, " ");
@@ -201,6 +200,19 @@ const kept = [
     "references/notes.md",
     /Promote after the questions are resolved and the wording agreed, through a proposal/,
   ],
+  [
+    "AC-08 draft content",
+    "references/notes.md",
+    /`status: draft` keeps the user's partial explanation plus a concrete open question or needed test/,
+  ],
+  [
+    "AC-08 offered draft",
+    "references/workflows.md",
+    /Offer a draft that keeps their current explanation and names the uncertainty/,
+  ],
+  ["6.1 system files", "SKILL.md", /Never edit `_system\/vault\.json` or `\.qmd\/`/],
+  ["6.1 provenance", "SKILL.md", /Never invent provenance or treat model output as verified evidence/],
+  ["6.1 settings", "SKILL.md", /Change nothing else, including `\.obsidian` settings/],
   ["AC-09 identity", "references/notes.md", /Keep `id` and path and remove the resolved question/],
   ["AC-10 stay guided", "references/workflows.md", /If not ready, say what is missing and stay guided/],
   [
@@ -210,11 +222,7 @@ const kept = [
   ],
   ["AC-11 trial required", "SKILL.md", /examples of the explanatory form asked for and an accepted trial note/],
   ["AC-11 next guided", "SKILL.md", /only for that request; the next one is guided again/],
-  [
-    "AC-11 evidenced style",
-    "references/workflows.md",
-    /write in the evidenced style, without claiming the user explained or mastered it/,
-  ],
+  ["AC-11 evidenced style", "references/workflows.md", /After approval write in the evidenced style/],
   ["AC-12 generated", "references/style-calibration.md", /AI-generated notes do not count unless/],
   ["AC-01 own explanation first", "SKILL.md", /Get the user's own explanation before composing a note/],
   ["AC-02 silence", "references/workflows.md", /Silence is not agreement with a correction/],
@@ -234,7 +242,11 @@ const kept = [
     /When 1 and 2 hold, propose a trial note through the usual approved list/,
   ],
   ["AC-10b only exception", "references/style-calibration.md", /only such note allowed before direct mode is open/],
-  ["AC-11 accepted trial", "references/style-calibration.md", /One trial note explicitly accepted as understandable/],
+  [
+    "AC-11 accepted trial",
+    "references/style-calibration.md",
+    /One trial note of the requested form explicitly accepted as understandable/,
+  ],
   [
     "AC-12 attributable",
     "references/style-calibration.md",
@@ -254,4 +266,20 @@ for (const [rule, file, pattern] of kept) {
 
 test("the always-loaded rules keep the full text of new notes out of a proposal", () => {
   assert.match(skillRules("Mode and approval"), /leave the full text of new notes out of the proposal/i);
+});
+
+test("the trial note is shown with its form before one yes accepts and records it", () => {
+  const after = skillRules("After writing");
+  assert.match(
+    after,
+    /for the trial note, show its written text or its path, name the explanatory form it covers.*one explicit yes covers both.*without it nothing changes/i,
+  );
+});
+
+test("the trial note opens direct mode only for its own form", () => {
+  assert.match(
+    skillRules("Mode and approval"),
+    /accepted trial note of that form.*a form without one gets its own trial/i,
+  );
+  assert.match(calibration(), /one trial note of the requested form/i);
 });

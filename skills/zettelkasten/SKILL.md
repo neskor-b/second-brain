@@ -1,6 +1,6 @@
 ---
 name: zettelkasten
-description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts, build navigation notes and review what was learned. Use it before any change to an existing note, however small (a word, a typo, a link). Use when the user wants to capture, understand, connect or revisit ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this", "quiz me on my notes"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
+description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts, build navigation notes and review what was learned. Use it before any change to an existing note in the vault, however small (a word, a typo, a link). Use when the user wants to capture, understand, connect or revisit ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this", "quiz me on my notes"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
 ---
 
 # Zettelkasten
@@ -42,7 +42,8 @@ claim that cannot be checked and they still disagree, save it only as a draft wi
 your objection side by side, neither recorded as established.
 
 **Direct mode is gated.** It needs at least 10 accepted notes based on the user's own explanations,
-at least 3 accepted examples of the explanatory form asked for and an accepted trial note. Generated
+at least 3 accepted examples of the explanatory form asked for and an accepted trial note of that
+form; a form without one gets its own trial. Generated
 notes do not count. Even when ready, use it only when the user asks for a note without their own
 explanation, and only for that request; the next one is guided again. If only the trial note is
 missing, propose one as style calibration describes. In a note written without their explanation,
@@ -149,6 +150,8 @@ to record that in the style profile. The question names the profile change, so i
 for that record: an explicit yes covers both. Without it a note does not count as accepted and the
 profile stays as it is.
 
-For the trial note, ask whether they accept it as understandable and in their style and whether to
-record it as the trial in the style profile. It never counts towards the 10. See
+For the trial note, show its written text or its path, name the explanatory form it covers, and ask
+whether they accept it as understandable and in their style and whether to record it as the trial in
+the style profile. One explicit yes covers both; without it nothing changes. It never counts towards
+the 10. See
 [style calibration](references/style-calibration.md) for what to record.
