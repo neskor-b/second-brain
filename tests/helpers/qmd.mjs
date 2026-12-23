@@ -1,10 +1,26 @@
-import { spawn } from "node:child_process";
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { chmodSync, existsSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { MODELS } from "../../scripts/lib/search-settings.mjs";
 import { put, root, tmp } from "./vault.mjs";
+
+// The real tool and models. Tests that need them are skipped, never downloading, when they are absent.
+export const cached = join(homedir(), ".cache", "qmd", "models");
+export const skipWithoutQmd =
+  (spawnSync("qmd", ["--version"]).status !== 0 ||
+    Object.values(MODELS).some((model) => !existsSync(join(cached, model.file)))) &&
+  "real qmd or its models are absent";
+
+/** A HOME of its own that shares the machine's model cache. */
+export const isolatedHome = () => {
+  const home = tmp();
+  put(home, ".cache/qmd/keep");
+  symlinkSync(cached, join(home, ".cache", "qmd", "models"));
+  return home;
+};
 
 /** A HOME whose QMD model cache holds empty stand-ins for the named models. */
 export const homeWithModels = (names = Object.keys(MODELS)) => {

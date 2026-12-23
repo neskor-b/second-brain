@@ -88,7 +88,7 @@ Traceability: both decisions were accepted by the Owner on 2026-12-23 ([idea bri
 
 **Given** a ready vault holds the fixed test set of notes
 **When** each test thought is searched for in different words
-**Then** the note stating it is among the first three results for at least 80 % of them, and before proposing anything the agent names the related notes and either proposes to extend one or says why the new thought is separate
+**Then** the note stating it is among the first five results, all of which the agent reads, for at least 80 % of them, and before proposing anything the agent names the related notes and either proposes to extend one or says why the new thought is separate
 
 ### AC-02 (US-02) — happy path
 

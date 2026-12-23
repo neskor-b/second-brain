@@ -148,7 +148,7 @@
         "tests/fixtures/semantic-search/"
       ],
       "file": "docs/features/semantic-search/tasks/retrieval-integration-test.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

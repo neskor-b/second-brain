@@ -9,8 +9,8 @@ files_hint: ["tests/qmd-search.integration.test.mjs","tests/fixtures/semantic-se
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Test reworded, mixed-language and changed-vault retrieval against the real qmd
@@ -67,6 +67,11 @@ It proves the three retrieval promises on a fixed test set.
 > — `spec.md §6.1, abuse case, verbatim` · full text: [spec.md](../spec.md)
 
 **Fallback:** insufficient or contradicted by the code → read the named file in full ([spec.md](../spec.md) · [sad.md](../sad.md) · [cli.md](../contracts/cli.md) · [adr/](../adr/)) and follow it. Do not guess.
+
+> **Amended 2026-12-23 (Owner):** AC-01 counts the first **five** results, all of which the skill
+> reads; AC-02 stays at the first three. The amended [spec.md](../spec.md) wins over the quotes here.
+> Measured on the fixed set, reworded: top 3 gave 11, 12, 12 and 13 of 15 over four runs (qmd
+> generates the query expansion, so ranks vary); top 5 gave 14 of 15 in the three runs measured.
 
 ## Data delta
 

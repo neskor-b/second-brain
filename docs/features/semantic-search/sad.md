@@ -284,7 +284,7 @@ The only signals are the command's JSON result, its one-line error and its progr
 
 **QG-4. Reworded thoughts are found**
 - **When:** the fixed test set is searched in different words or a different language mix.
-- **Then:** the note stating the thought is among the first three results for at least 80 % of them (spec §5 AC-01, AC-02); added, changed and removed notes are reflected on the next search (AC-03).
+- **Then:** for at least 80 % of them the note stating the thought is among the first five results when reworded (spec §5 AC-01, amended by the Owner 2026-12-23) and among the first three across languages (AC-02); added, changed and removed notes are reflected on the next search (AC-03).
 - **How verify:** an integration test against the real `qmd` over a fixture vault with a query set, skipped when `qmd` or a model is absent; fixture notes have the length of real notes (several paragraphs), because short synthetic notes mislead (`experiments/retrieval-uk/RESULTS.md`, Finding 3); add, change, rename and remove cases.
 
 ## 11. Risks and technical debt
