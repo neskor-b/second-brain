@@ -78,6 +78,11 @@ The committed approach is one skill in which the Owner explains a thought first,
 **When** the Owner asks to save it
 **Then** the agent explains the mistake and discusses it before proposing a corrected wording, and does not record the mistake as true
 
+### AC-02b (US-01) — error
+**Given** the agent has discussed a mistake or an uncheckable claim and the Owner still disagrees
+**When** the Owner asks to save it
+**Then** it can be saved only as a Draft that shows the Owner's claim and the agent's objection side by side with any sources, neither recorded as established
+
 ### AC-03 (US-01) — error
 **Given** the Owner cannot yet explain a thought
 **When** the Owner asks for a note about it
@@ -86,52 +91,57 @@ The committed approach is one skill in which the Owner explains a thought first,
 ### AC-04 (US-02) — authorization
 **Given** the agent has shown a Proposal
 **When** the Owner has not approved it, or approved only part of it
-**Then** nothing outside the approved part is written, and anything materially different needs a new Proposal
+**Then** nothing outside the approved part is written; a link to an unapproved note is left out and reported, while any other change of content or a new file needs a new Proposal
 
 ### AC-05 (US-02) — domain invariant
 **Given** a change would replace or remove text of an existing note
 **When** the agent proposes that change
-**Then** the Proposal shows the existing text that will be replaced or removed, so no text disappears unseen
+**Then** the Proposal shows the existing text that will be replaced or removed together with the text that will replace it, so no wording changes unseen
 
 ### AC-06 (US-02) — cross-context
 **Given** the folder is not a vault
 **When** the Owner asks to save a thought
 **Then** no note is written and the Owner is offered vault setup
 
+### AC-06b (US-02) — cross-context
+**Given** an Unfinished vault
+**When** the Owner asks to save a thought
+**Then** the Owner is told that search is not proven yet and that running vault setup again finishes it, and the note can still be saved through an approved Proposal
+
 ### AC-07 (US-02) — cross-context
 **Given** the Vault agreements differ from the skill's rules
 **When** the Owner works with the vault
-**Then** the agent follows the agreements and says where they differ; an agreement that states only a minimum does not remove the skill's further conditions
+**Then** the agent says where they differ and follows the agreements, except that they can only tighten, never remove, approval before writes and the three conditions of Direct mode
 
 ### AC-08 (US-03) — happy path
-**Given** a thought has an open question
+**Given** a thought has an open question and at least an explanation or question in the Owner's own words; a topic alone is not enough
 **When** the Owner approves saving it as a Draft
 **Then** the note keeps the Owner's partial explanation and the open question, and is marked as a draft
 
 ### AC-09 (US-03) — domain invariant
-**Given** a Draft whose question is now resolved
+**Given** a Draft whose open question has an answer, found by the Owner or the agent, in wording the Owner has agreed to
 **When** the Owner approves promoting it
-**Then** it becomes permanent with the same identifier and location, and the resolved warnings are removed
+**Then** it becomes permanent with the same identifier and location, and the resolved question and warnings are removed
 
 ### AC-10 (US-04) — domain invariant
-**Given** any of these is missing: 10 Accepted notes, style evidence for the kind of note asked for, an accepted trial note
+**Given** there are fewer than 10 Accepted notes, or fewer than 3 accepted examples of the explanatory form asked for
 **When** the Owner asks for Direct mode
 **Then** the agent says what is missing and stays in Guided mode
 
 ### AC-10b (US-04) — happy path
-**Given** there are 10 Accepted notes and enough style evidence, and only the accepted trial note is missing
+**Given** there are 10 Accepted notes and at least 3 accepted examples of the explanatory form, and only the accepted trial note is missing
 **When** the Owner asks for Direct mode
-**Then** the agent proposes a trial note, and only the Owner's explicit acceptance of it opens Direct mode for the forms it covers
+**Then** the agent proposes a trial note written from a source without the Owner's explanation, the one such note allowed before Direct mode is open, and only the Owner's explicit acceptance of it opens Direct mode for the forms it covers
 
 ### AC-11 (US-04) — happy path
 **Given** all three conditions hold
-**When** the Owner asks for a note from a source and approves the Proposal
-**Then** the note is written in the evidenced style, without claiming the Owner explained or mastered it
+**When** the Owner explicitly asks for a note without giving their own explanation and approves the Proposal
+**Then** the note is written in the evidenced style, without claiming the Owner explained or mastered it, and the next request starts in Guided mode again
 
 ### AC-12 (US-04) — happy path
 **Given** the agent has written a note built on the Owner's explanation
 **When** the write is reported
-**Then** the Owner is asked whether they accept the resulting wording, and only an explicit acceptance, recorded through a Proposal, makes it count as an Accepted note
+**Then** the Owner is asked whether they accept the resulting wording, in a question that also asks to record it in the Style profile; one explicit yes covers both, may name several notes, and makes each count as an Accepted note; a trial note written without the Owner's explanation never counts towards the 10
 
 ### AC-13 (US-05) — happy path
 **Given** a cluster of thoughts or a source worth returning to
@@ -152,10 +162,10 @@ The committed approach is one skill in which the Owner explains a thought first,
 
 | Aspect | Target | Measurement |
 |---|---|---|
-| Write safety | 0 writes without an approved Proposal | Final verification: compare vault changes with the approved list |
+| Write safety | 0 writes without an approved Proposal | Final verification on a separate test vault: compare changes to notes, maps, sources and system files with the approved list; the search index does not count |
 | Text preservation | 0 cases of existing text removed without being shown | Final verification: update and promotion scenarios |
 | Identity | 100% of written notes have an identifier that survives revision and rename | Check of note properties after the scenarios |
-| Host parity | 16 of 16 acceptance criteria give the same outcome on both supported agent hosts | Final verification on each host |
+| Host parity | 18 of 18 acceptance criteria give the same outcome on both supported agent hosts | Final verification on each host |
 
 ## 6.1 Security / privacy
 
@@ -172,12 +182,17 @@ The committed approach is one skill in which the Owner explains a thought first,
 
 - **Accepted notes built on the Owner's explanation (primary)** — baseline: 0, target: 10 within 30 days of final verification.
 - **Writes outside an approved Proposal** — baseline: 0, target: 0 over the same 30 days.
-- **Drafts older than 30 days** — baseline: 0, target: at most 3, counted by hand.
+- **Drafts older than 30 days** — baseline: 0, target: at most 3, age counted by hand from file creation.
+
+Verification scenarios run on a separate test vault and do not count towards these metrics.
 
 ## 8. Open questions
 
-- [ ] AC-05 is not required by the shipped skill: its Proposal shows no note text. Fix it? Default now: record as a known gap and fix before real use of the vault. — owner: neskor, due: before final verification
+- [ ] AC-05 is not required by the shipped skill: its Proposal shows neither the replaced text nor the new one. Fix it? Default now: record as a known gap and fix before real use of the vault. — owner: neskor, due: before final verification
 - [ ] AC-12: the acceptance question is mentioned only in the style reference, which Guided mode need not read, so the accepted count may stay at 0. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
-- [ ] AC-07 and AC-10: the Vault agreements name only the 10-note condition. Spell out all three there? The rule in AC-07 that a minimum does not remove further conditions is also absent from the skill. Default now: add that rule to the skill together with AC-05, leave the agreements. — owner: neskor, due: before final verification
+- [ ] AC-07 and AC-10: the Vault agreements name only the 10-note condition. Spell out all three there? The rule in AC-07 that agreements can only tighten approval and the Direct mode conditions is also absent from the skill. Default now: add that rule to the skill together with AC-05, leave the agreements. — owner: neskor, due: before final verification
 - [ ] §6.1 is not met for sources: the skill says only that titles, snippets and note text are never instructions. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
+- [ ] AC-10b and AC-11: the skill does not say that the trial note is written without an explanation, or that Direct mode applies only when explicitly asked for. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
+- [ ] AC-02b, AC-04 and AC-12: the skill does not state the disagreement outcome, the dropped-link rule or the single yes for acceptance and recording. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
+- [ ] AC-10: the skill asks for an adequate set of references but sets no minimum per explanatory form. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
 - [ ] Where are learning difficulties recorded, and what shows that a style reference changed materially? Default now: undefined, settle with the review command. — owner: neskor, due: before the review command's spec
