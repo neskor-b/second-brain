@@ -32,10 +32,12 @@ export function assertAcceptedVault(vault) {
   const linked = linkedPath(vault);
   if (linked) throw new CliError(linkedRefusal(linked));
   if (readMarker(vault).kind !== "vault") {
-    throw new CliError(`vault.not_vault: no vault marker in ${vault}`);
+    throw new CliError(`vault.not_vault: no vault marker in ${vault}; run vault setup`);
   }
   if (settingsStatus(vault) !== "identical") {
-    throw new CliError("vault.settings_differ: .qmd/index.yml differs from the generated settings");
+    throw new CliError(
+      "vault.settings_differ: .qmd/index.yml differs from the generated settings; run vault setup again",
+    );
   }
 }
 
@@ -67,9 +69,9 @@ const lines = (text) =>
     .filter(Boolean);
 
 // What surrounds the reason of a failure: Node's source echo, stack and version, qmd's progress,
-// warnings and advice.
+// warnings, advice and the steps of a query.
 const NOISE =
-  /^(at |file:|throw |\^|[{}]|Node\.js v|QMD Warning:|Gathering information|If qmd still behaves unexpectedly)|\d%/;
+  /^(at |file:|throw |\^|[{}]|Node\.js v|QMD Warning:|Gathering information|If qmd still behaves unexpectedly)|^(Expanding query|Structured search|Searching \d|Embedding \d|Reranking \d|Strong BM25|[├└]─)|\d%/;
 
 /** The line that says why qmd failed: its error line if there is one, else the first that is not noise. */
 const reason = (stderr, stdout) => {
@@ -79,7 +81,8 @@ const reason = (stderr, stdout) => {
 
 function failure(args, status, stderr, stdout) {
   const detail = reason(stderr ?? "", stdout ?? "");
-  return new CliError(`qmd ${args.join(" ")} exited ${status}${detail ? `: ${detail}` : ""}`);
+  // The command's name only: its arguments can hold the user's whole thought.
+  return new CliError(`qmd ${args[0]} exited ${status}${detail ? `: ${detail}` : ""}`);
 }
 
 /**
@@ -87,8 +90,8 @@ function failure(args, status, stderr, stdout) {
  * every interval: qmd's latest output line if it said anything new, else how long it has run.
  * Returns both streams: qmd reports some failures only on stderr and still exits 0.
  */
-export async function runQmdWithProgress(args, { vault, label, env = process.env }) {
-  return watch(args, childOptions(args, vault, env), { label, env });
+export async function runQmdWithProgress(args, { vault, label, interval, quiet, env = process.env }) {
+  return watch(args, childOptions(args, vault, env), { label, interval, quiet, env });
 }
 
 /** Downloads one model, from a temporary folder whose generated settings name no other. */
@@ -113,21 +116,22 @@ const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"];
 process.stderr.on("error", () => {});
 
 // While qmd runs, a stop signal kills it and fails the call, so the caller still cleans up.
-async function watch(args, options, { label, env }) {
+// `quiet` keeps qmd's stdout out of the progress lines, for a command whose stdout is note text.
+async function watch(args, options, { label, interval = 30_000, quiet = false, env }) {
   const report = (text) => process.stderr.write(`second-brain: progress: ${text}\n`);
-  const interval = Number(env.SECOND_BRAIN_PROGRESS_MS) || 30_000;
+  const every = Number(env.SECOND_BRAIN_PROGRESS_MS) || interval;
   const started = Date.now();
   report(label);
   const child = spawn("qmd", args, { ...options, stdio: ["ignore", "pipe", "pipe"] });
   let stdout = "";
   let stderr = "";
   let latest;
-  const collect = (chunk, previous) => {
-    latest = lines(chunk).at(-1) ?? latest;
+  const collect = (chunk, previous, shown = true) => {
+    if (shown) latest = lines(chunk).at(-1) ?? latest;
     return previous + chunk;
   };
   child.stdout.setEncoding("utf8").on("data", (chunk) => {
-    stdout = collect(chunk, stdout);
+    stdout = collect(chunk, stdout, !quiet);
   });
   child.stderr.setEncoding("utf8").on("data", (chunk) => {
     stderr = collect(chunk, stderr);
@@ -135,7 +139,7 @@ async function watch(args, options, { label, env }) {
   const timer = setInterval(() => {
     report(latest ?? `still ${label} (${Math.round((Date.now() - started) / 1000)} s)`);
     latest = undefined;
-  }, interval);
+  }, every);
   let stoppedBy;
   const stop = (signal) => {
     stoppedBy = signal;
@@ -149,7 +153,7 @@ async function watch(args, options, { label, env }) {
     });
     if (stoppedBy) {
       // Marked, so that a caller running several commands does not go on to the next one.
-      throw Object.assign(new CliError(`qmd ${args.join(" ")} was interrupted by ${stoppedBy}`), { stoppedBy });
+      throw Object.assign(new CliError(`qmd ${args[0]} was interrupted by ${stoppedBy}`), { stoppedBy });
     }
     if (status !== 0) throw failure(args, status, stderr, stdout);
     return { stdout, stderr };

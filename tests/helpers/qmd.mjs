@@ -1,10 +1,26 @@
-import { spawn } from "node:child_process";
-import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { chmodSync, existsSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { MODELS } from "../../scripts/lib/search-settings.mjs";
 import { put, root, tmp } from "./vault.mjs";
+
+// The real tool and models. Tests that need them are skipped, never downloading, when they are absent.
+export const cached = join(homedir(), ".cache", "qmd", "models");
+export const skipWithoutQmd =
+  (spawnSync("qmd", ["--version"]).status !== 0 ||
+    Object.values(MODELS).some((model) => !existsSync(join(cached, model.file)))) &&
+  "real qmd or its models are absent";
+
+/** A HOME of its own that shares the machine's model cache. */
+export const isolatedHome = () => {
+  const home = tmp();
+  put(home, ".cache/qmd/keep");
+  symlinkSync(cached, join(home, ".cache", "qmd", "models"));
+  return home;
+};
 
 /** A HOME whose QMD model cache holds empty stand-ins for the named models. */
 export const homeWithModels = (names = Object.keys(MODELS)) => {
@@ -58,16 +74,23 @@ export const interrupt = async (command, vault, { hang, home }) => {
   return { ...result, stderr, alive, temporary, log: qmd.log };
 };
 
-/** A minimal QMD index: one active document per `[path, embedding model]`. */
+/**
+ * A minimal QMD index: one document per `[path, embedding model, options]`. A null model leaves the
+ * document without vectors; `chunks` of its `total` chunks are embedded.
+ */
 export const writeIndex = (vault, documents) => {
   const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
   put(vault, ".qmd/keep");
   const db = new DatabaseSync(join(vault, ".qmd", "index.sqlite"));
   db.exec(`CREATE TABLE IF NOT EXISTS documents (collection TEXT, path TEXT, hash TEXT, active INTEGER);
-           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT)`);
-  for (const [path, model] of documents) {
-    db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, 1)").run(path, path);
-    db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?)").run(path, model);
+           CREATE TABLE IF NOT EXISTS content (hash TEXT PRIMARY KEY, doc TEXT);
+           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT, total_chunks INTEGER)`);
+  for (const [path, model, { text = "A note.", total = 1, chunks = total, active = 1 } = {}] of documents) {
+    db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, ?)").run(path, path, active);
+    db.prepare("INSERT INTO content VALUES (?, ?)").run(path, text);
+    for (let seq = 0; model !== null && seq < chunks; seq++) {
+      db.prepare("INSERT INTO content_vectors VALUES (?, ?, ?, ?)").run(path, seq, model, total);
+    }
   }
   db.close();
 };

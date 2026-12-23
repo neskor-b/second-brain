@@ -1,0 +1,55 @@
+# Learning workflows
+
+## Guided mode
+
+1. Read the supplied source or excerpt and keep locators. If it cannot be read, say so and use the
+   supplied text without claiming verification. A user's observation or experiment can replace a
+   publication.
+2. Get the user's own explanation, unless already given. For broad material pick one mechanism or
+   question. Do not ask again for an explanation already given.
+3. Compare the explanation with the evidence: what is sound, what conditions are missing, what is
+   wrong. Discuss central errors with a small example or question first. Keep useful logic and
+   analogies, correct false ones. Silence is not agreement with a correction.
+4. Run related-note search as the skill describes. If it cannot run, ask about word search
+   before going on.
+5. Present the proposal and wait. No full note texts and no writes yet.
+6. Write only the approved changes and verify them.
+
+If the user cannot explain yet, help with a focused question, example or experiment. Offer a draft
+that keeps their current explanation and names the uncertainty. Never present your own explanation
+as theirs.
+
+## Proposal shape
+
+| Thought | Action | Reason and intended connection |
+| --- | --- | --- |
+| A specific thought | Create / update / draft / leave in source | Why it is useful; an existing or also proposed target; substantive corrections. |
+
+Above the table, say whether it rests on related-note search or word search, and name the related
+notes found and how they relate. Include changes to maps, source records and the style profile, and give actual paths for updates.
+Do not ask again about identical changes already approved.
+
+## Thought selection
+
+Keep mechanisms, corrected misunderstandings, useful distinctions, decision support and developments
+of existing thoughts. A familiar concept qualifies when useful to this user. No fixed number of
+notes per source; lookup-only syntax can stay in documentation. Prefer one coherent thought over
+splitting every supporting fact. Mark cross-domain analogies as analogies. Do not force connections.
+
+## Direct mode
+
+Check readiness from the evidence, not the counter alone. If not ready, say what is missing and stay
+guided. If ready, read 3-5 relevant accepted references, read the source, run related-note search as
+in guided mode, propose and wait. After approval write in the evidenced style, without claiming
+the user explained or mastered it.
+
+## Maintenance
+
+Propose factual corrections and check the affected claims; improve wording in place; separate
+independently useful ideas. An isolated note may stay isolated. A useful cluster may justify a map.
+
+## Learning review
+
+When asked to review, ask for recall before showing the explanation, or offer prediction,
+comparison, application or a counterexample. Adapt to time and subject. No mandatory quiz or spaced
+repetition. Record learning difficulties only when asked.

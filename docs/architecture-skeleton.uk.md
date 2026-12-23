@@ -38,7 +38,7 @@ reflects_commit: "9402616"
 | Тип продукту | Плагін для агентного хоста (Claude Code + Codex), **не** плагін Obsidian на TypeScript |
 | Поверхня продукту | Markdown Agent Skills у `skills/<name>/` |
 | Механіка | Допоміжні скрипти на Node ≥ 22, ESM, **без runtime-залежностей**, без збірки |
-| Пошук | QMD (`@tobilu/qmd` 2.9.0) **лише через CLI** + Qwen3-Embedding-0.6B, reranker і query expansion |
+| Пошук | QMD (`@tobilu/qmd` 2.9.0) **лише через CLI** + Qwen3-Embedding-0.6B, reranker; пошук не використовує query expansion |
 | Сховище | Немає власного. Vault — джерело правди, індекс QMD — похідний |
 | Платформа | macOS, один оператор |
 | Мова | Код, інструкції skills і документація англійською; розмова і вміст vault українською |

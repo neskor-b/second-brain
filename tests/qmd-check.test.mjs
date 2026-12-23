@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { missingPrerequisites } from "../scripts/lib/model-state.mjs";
+import { missingPrerequisites, vectorCoverage } from "../scripts/lib/model-state.mjs";
 import { MODELS } from "../scripts/lib/search-settings.mjs";
 import { fakeQmd, homeWithModels, writeIndex } from "./helpers/qmd.mjs";
 import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
@@ -111,4 +111,55 @@ test("a qmd that does not run is a missing prerequisite, with the reason", () =>
   assert.equal(missing.name, "qmd");
   assert.match(missing.howToGet, /^npm install -g @tobilu\/qmd \(.*ERR_DLOPEN_FAILED.*\)$/);
   assert.deepEqual([models, index], [null, null]);
+});
+
+const coverage = async (documents) => {
+  const vault = tmp();
+  writeIndex(vault, documents);
+  const before = snapshot(vault);
+  const found = await vectorCoverage(vault);
+  assert.deepEqual(snapshot(vault), before);
+  return found;
+};
+
+test("a fully embedded index leaves nothing incomplete", async () => {
+  assert.deepEqual(
+    await coverage([
+      ["notes/a.md", EMBED],
+      ["notes/long.md", EMBED, { total: 3 }],
+    ]),
+    { incomplete: [], hasNotes: true },
+  );
+});
+
+test("a note with a missing chunk, no vectors or another model's vector is named", async () => {
+  const { incomplete } = await coverage([
+    ["notes/whole.md", EMBED],
+    ["notes/partial.md", EMBED, { total: 3, chunks: 2 }],
+    ["notes/none.md", null],
+    ["notes/foreign.md", "hf:other/model.gguf"],
+  ]);
+  assert.deepEqual(incomplete, ["notes/foreign.md", "notes/none.md", "notes/partial.md"]);
+});
+
+test("empty and removed notes need no vectors", async () => {
+  assert.deepEqual(
+    await coverage([
+      ["notes/empty.md", null, { text: "" }],
+      ["notes/blank.md", null, { text: " \n\t\r\n" }],
+      ["notes/removed.md", null, { active: 0 }],
+    ]),
+    { incomplete: [], hasNotes: false },
+  );
+});
+
+test("a trial sample alone is not a note of the vault", async () => {
+  const sample = "notes/second-brain-trial-01234567-89ab-cdef-0123-456789abcdef.md";
+  assert.deepEqual(await coverage([[sample, EMBED]]), { incomplete: [], hasNotes: false });
+});
+
+test("an index without the expected tables is refused", async () => {
+  const vault = tmp();
+  put(vault, ".qmd/index.sqlite", "");
+  await assert.rejects(vectorCoverage(vault));
 });

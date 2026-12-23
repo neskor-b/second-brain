@@ -1,13 +1,20 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import { MODELS, SEARCH_SETTINGS, writeSettings } from "../scripts/lib/search-settings.mjs";
 import { readMarker, writeMarker } from "../scripts/lib/vault-state.mjs";
-import { fakeQmd, homeWithModels, interrupt, writeIndex } from "./helpers/qmd.mjs";
+import {
+  cached,
+  fakeQmd,
+  homeWithModels,
+  interrupt,
+  isolatedHome,
+  skipWithoutQmd as skip,
+  writeIndex,
+} from "./helpers/qmd.mjs";
 import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
 
 const LEFTOVER = "notes/second-brain-trial-00000000-0000-4000-8000-000000000000.md";
@@ -149,19 +156,6 @@ test("a note whose name holds a percent sign does not fail the trial", () => {
   const result = run(vault);
   assert.equal(result.status, 0, result.stderr);
 });
-
-// The real tool and models. Skipped, never downloaded, when they are absent.
-const cached = join(homedir(), ".cache", "qmd", "models");
-const realQmd = spawnSync("qmd", ["--version"]).status === 0;
-const missing = !realQmd || Object.values(MODELS).some((model) => !existsSync(join(cached, model.file)));
-const skip = missing && "real qmd or its models are absent";
-
-const isolatedHome = () => {
-  const home = tmp();
-  put(home, ".cache/qmd/keep");
-  symlinkSync(cached, join(home, ".cache", "qmd", "models"));
-  return home;
-};
 
 const realRun = (command, vault, home) =>
   runScript("qmd.mjs", [command, vault], { env: { ...process.env, HOME: home }, timeout: 600_000 });

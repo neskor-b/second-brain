@@ -27,6 +27,21 @@ const crash = (message) => {
 
 const notes = () => readdirSync("notes").filter((name) => name.endsWith(".md"));
 
+// What qmd says on stderr while it goes on and succeeds.
+if (behaviour.warns?.[command]) console.error(behaviour.warns[command]);
+
+// As qmd 2.9.0 does while another run holds the embed lock: it says so, embeds nothing, exits 0.
+if (behaviour.embedBusy && command === "embed") {
+  console.log("Another embed process is already running. Skipping.");
+  process.exit(0);
+}
+
+// Dies with this error, as Node prints an uncaught one.
+if (behaviour.crashes?.[command]) crash(behaviour.crashes[command]);
+
+// Ends without saying why, as when the system kills it.
+if (behaviour.killed === command) process.exit(137);
+
 if (behaviour.fail === command) {
   console.error("model failed to load");
   process.exit(1);
@@ -39,6 +54,14 @@ if (behaviour.htmlModel === command) {
   console.error("Something is intercepting the download from huggingface.co.");
   console.error("If qmd still behaves unexpectedly, run 'qmd doctor' for diagnostics.");
   process.exit(1);
+}
+
+// Works for a while before it goes on.
+if (behaviour.slow?.command === command) await new Promise((resolve) => setTimeout(resolve, behaviour.slow.ms));
+
+if (behaviour.garbage === command) {
+  console.log("not JSON");
+  process.exit(0);
 }
 
 // Says who it is and then never finishes, like a command that is still working when setup is stopped.
@@ -76,16 +99,29 @@ if (command === "pull") {
 if (command === "update" || command === "embed") {
   const db = new DatabaseSync(".qmd/index.sqlite");
   db.exec(`CREATE TABLE IF NOT EXISTS documents (collection TEXT, path TEXT, hash TEXT, active INTEGER);
-           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT);
-           DELETE FROM documents`);
-  for (const name of notes()) db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, 1)").run(`notes/${name}`, name);
+           CREATE TABLE IF NOT EXISTS content (hash TEXT PRIMARY KEY, doc TEXT);
+           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT, total_chunks INTEGER);
+           DELETE FROM documents; DELETE FROM content`);
+  for (const name of notes()) {
+    db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, 1)").run(`notes/${name}`, name);
+    db.prepare("INSERT INTO content VALUES (?, ?)").run(name, readFileSync(join("notes", name), "utf8"));
+  }
   if (command === "embed" && !behaviour.noVectors) {
+    // A chunk that failed: qmd says so on stdout only and still succeeds.
     db.exec("DELETE FROM content_vectors");
-    for (const name of notes()) {
-      db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?)").run(name, behaviour.model ?? MODELS.embed.uri);
+    for (const name of notes().filter((name) => name !== behaviour.unembedded)) {
+      db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?, 1)").run(name, behaviour.model ?? MODELS.embed.uri);
     }
   }
   db.close();
+}
+
+// As qmd 2.9.0 does with typed lines: it echoes each one, cut to 72 characters, in a tree on stderr.
+if (command === "query") {
+  const typed = process.argv.at(-1).split("\n");
+  console.error(`Structured search: ${typed.length} queries (lex+vec)`);
+  for (const line of typed) console.error(`├─ ${line.length > 77 ? `${line.slice(0, 74)}...` : line}`);
+  console.error("└─ Searching...");
 }
 
 if (command === "vsearch" || command === "query") {
@@ -97,5 +133,19 @@ if (command === "vsearch" || command === "query") {
       "Reranker unavailable — skipping reranking (not enough GPU memory). Use --no-rerank to silence this warning.",
     );
   const found = behaviour.miss === command ? [] : notes();
-  console.log(JSON.stringify(found.sort().map((name) => ({ file: `qmd://vault/notes/${name}` }))));
+  // Vector and reranker scores by rank, as `--explain` gives them.
+  const vectors = behaviour.vectorScores ?? [];
+  const rerank = behaviour.rerankScores ?? [];
+  const rows = found.sort().map((name, rank) => ({
+    score: 1 / (rank + 1),
+    file: `qmd://vault/notes/${name}`,
+    title: name.slice(0, -3),
+    snippet: `@@ -1,1 @@ (0 before, 0 after)\n${readFileSync(join("notes", name), "utf8")}`,
+    explain: {
+      ftsScores: [],
+      vectorScores: vectors[rank] ?? [0.7],
+      rerankScore: rerank[rank] ?? (behaviour.rerankFails ? 0.5 : 0.9),
+    },
+  }));
+  console.log(JSON.stringify(behaviour.noExplain ? rows.map(({ explain, ...row }) => row) : rows));
 }

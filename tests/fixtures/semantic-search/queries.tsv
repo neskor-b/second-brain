@@ -1,0 +1,31 @@
+set	expected	query
+reworded	Інтервальне повторення	краще вчити з перервами, які щоразу довшають, ніж читати одне й те саме кілька разів підряд
+reworded	Сон і консолідація пам'яті	коли недосипаєш, вивчене за день не тримається в голові
+reworded	Глибока робота	якщо мене постійно смикають, серйозне завдання не рухається з місця
+reworded	Метод Фейнмана	спробуй розтлумачити тему новачкові, і стане видно, що сам плаваєш
+reworded	Петля звички	автоматичні дії вмикаються від якоїсь підказки й тримаються на задоволенні після них
+reworded	Прокрастинація як уникання емоцій	я тягну з роботою, бо мені неприємно за неї братися, а не через поганий розклад
+reworded	Принцип Парето	більшість віддачі походить від жменьки факторів
+reworded	Передчасна оптимізація	не треба прискорювати програму навмання, доки не відомо, що саме гальмує
+reworded	Технічний борг	поспішні костилі потім щоразу сповільнюють доробки
+reworded	Маленькі pull request	правки для перегляду варто дробити, бо в довгих пропускають баги
+reworded	Дихотомія контролю	нема сенсу переживати через речі, які від мене не залежать
+reworded	Складний відсоток	потроху, але довго — і наприкінці приріст стає величезним
+reworded	Помилка виживших	судимо лише по переможцях, бо тих, хто програв, не чути
+reworded	Ідемпотентність запитів	як зробити, щоб повторно надісланий платіж не зняв кошти двічі
+reworded	Ненасильницьке спілкування	щоб не посваритися, кажи про факти й свої почуття, а не навішуй ярлики
+mixed	Інтервальне повторення	spaced repetition: review з дедалі більшими gaps замість cramming
+mixed	Сон і консолідація пам'яті	how deep sleep moves what I learned today into long-term memory
+mixed	Глибока робота	context switching kills focus on hard problems
+mixed	Метод Фейнмана	explain it to a beginner, щоб знайти gaps у своєму understanding
+mixed	Петля звички	cue, routine, reward — як переписати habit
+mixed	Прокрастинація як уникання емоцій	procrastination is emotion regulation, not time management
+mixed	Принцип Парето	a few inputs drive most of the outcomes, 80/20
+mixed	Передчасна оптимізація	profile first, optimize later
+mixed	Технічний борг	shortcuts у codebase, за які потім платиш interest
+mixed	Маленькі pull request	why should code review changes be small
+mixed	Дихотомія контролю	stoic idea: focus only on what is up to you
+mixed	Складний відсоток	exponential growth від маленьких щоденних gains
+mixed	Помилка виживших	we only see the winners, failures are invisible
+mixed	Ідемпотентність запитів	safe retries for payment API, щоб не було double charge
+mixed	Ненасильницьке спілкування	observation без judgement, потім feelings, needs and a request

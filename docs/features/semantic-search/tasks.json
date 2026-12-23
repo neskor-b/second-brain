@@ -1,0 +1,277 @@
+{
+  "slug": "semantic-search",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Probe what qmd 2.9.0 reports for a full and a weakened search",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "experiments/semantic-search/RESULTS.md answers every checklist question with the command run and its output, on a temporary vault with qmd 2.9.0, and the vector-score rule is settled with the Owner.",
+      "files_hint": [
+        "experiments/semantic-search/",
+        "docs/features/semantic-search/adr/",
+        "docs/features/semantic-search/sad.md",
+        "docs/features/semantic-search/contracts/cli.md"
+      ],
+      "file": "docs/features/semantic-search/tasks/probe-qmd-search-output.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Add query-text preparation and result shaping in scripts/lib/search.mjs",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-08",
+        "AC-09"
+      ],
+      "dod": "tests/search.test.mjs proves that any thought becomes one plain query line and that qmd results become at most 5 entries with literal vault-relative paths and no trial sample.",
+      "files_hint": [
+        "scripts/lib/search.mjs",
+        "scripts/qmd.mjs",
+        "tests/search.test.mjs"
+      ],
+      "file": "docs/features/semantic-search/tasks/query-text-and-result-shaping.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Check that every non-empty indexed note is fully embedded by the chosen model",
+      "layer": "infra",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "Tests on prepared indexes show the coverage function names each non-empty note with a missing chunk or a foreign-model vector, and returns nothing for a fully covered index.",
+      "files_hint": [
+        "scripts/lib/model-state.mjs",
+        "tests/qmd-check.test.mjs",
+        "tests/helpers/qmd.mjs"
+      ],
+      "file": "docs/features/semantic-search/tasks/vector-coverage-check.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Add `qmd.mjs search <vault>`: preconditions, refresh, query and progress",
+      "layer": "ports",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-04",
+        "AC-07",
+        "AC-10"
+      ],
+      "dod": "tests/qmd-search.test.mjs shows a JSON result on success, the contract's code and exit status for each precondition, refresh and query failure, progress lines at most 15 s apart, and unchanged note files.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "scripts/lib/vault-state.mjs",
+        "tests/qmd-search.test.mjs",
+        "tests/helpers/stand-in-qmd.mjs"
+      ],
+      "file": "docs/features/semantic-search/tasks/search-command.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Make `search` fail closed unless every part of the search left evidence",
+      "layer": "ports",
+      "deps": [
+        "T1",
+        "T3",
+        "T4"
+      ],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "Tests show that a failed expansion or reranker, missing scores, a note without vectors and an unexplained empty result each end non-zero with the contract's code and no results on stdout.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/search.mjs",
+        "tests/qmd-search.test.mjs",
+        "tests/search.test.mjs",
+        "tests/helpers/stand-in-qmd.mjs"
+      ],
+      "file": "docs/features/semantic-search/tasks/evidence-checks.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Make the zettelkasten skill search by meaning and ask before word search",
+      "layer": "app",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-06b",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "tests/skill-references.test.mjs checks that the skill calls `search`, and states the consent, decline, word-search label, progress and no-claim-of-absence rules, in guided and direct mode.",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "skills/zettelkasten/references/workflows.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/semantic-search/tasks/zettelkasten-skill-search.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Test reworded, mixed-language and changed-vault retrieval against the real qmd",
+      "layer": "tests",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03"
+      ],
+      "dod": "With qmd and the models present, the integration test finds the stating note in the first five results for at least 80 % of the reworded queries and in the first three for at least 80 % of the mixed-language ones and reflects added, changed, renamed and removed notes; without them it skips.",
+      "files_hint": [
+        "tests/qmd-search.integration.test.mjs",
+        "tests/fixtures/semantic-search/"
+      ],
+      "file": "docs/features/semantic-search/tasks/retrieval-integration-test.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Prove search changes no note, follows no nested link and meets the time targets",
+      "layer": "tests",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-08"
+      ],
+      "dod": "A real-qmd test shows note files identical before and after successful and failed searches and nothing indexed behind a nested link, and timings at 200 notes are recorded against the three targets.",
+      "files_hint": [
+        "tests/qmd-search.safety.test.mjs",
+        "experiments/semantic-search/"
+      ],
+      "file": "docs/features/semantic-search/tasks/note-safety-and-latency.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Verify the flow in Claude Code and Codex and update the docs",
+      "layer": "docs",
+      "deps": [
+        "T6",
+        "T7",
+        "T8"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-06",
+        "AC-06b",
+        "AC-08",
+        "AC-09",
+        "AC-10"
+      ],
+      "dod": "verification.md records all six runs in each host (full search, declined and agreed word search, nothing related, long refresh, too long), the docs describe refresh before search, and `npm run check` passes.",
+      "files_hint": [
+        "docs/features/semantic-search/verification.md",
+        "docs/architecture-map.md",
+        "README.md"
+      ],
+      "file": "docs/features/semantic-search/tasks/docs-and-host-verification.md",
+      "status": "blocked"
+    },
+    {
+      "id": "T10",
+      "title": "Close the review findings in search",
+      "layer": "ports",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-04",
+        "AC-05"
+      ],
+      "dod": "Each weakened or stale search from review F1-F4 and F7 refuses with no results, the thought stays plain text and out of errors, and `npm run check` passes.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/search.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/semantic-search/tasks/review-fixes-search.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Search without query expansion",
+      "layer": "ports",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-05"
+      ],
+      "dod": "The query is sent as lex and vec lines, the retrieval test meets AC-01 and AC-02, p95 is at most 10 s at 200 notes and `npm run check` passes.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/search.mjs",
+        "tests/",
+        "experiments/semantic-search/"
+      ],
+      "file": "docs/features/semantic-search/tasks/search-without-expansion.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Close the second review's findings",
+      "layer": "ports",
+      "deps": ["T11"],
+      "acs": ["AC-04", "AC-05"],
+      "dod": "A thought too long to search whole is refused, qmd's own failure reason and embedding-error line are recognised, the documents match the code and `npm run check` passes.",
+      "files_hint": ["scripts/qmd.mjs", "scripts/lib/search.mjs", "scripts/lib/qmd-process.mjs", "skills/zettelkasten/SKILL.md", "tests/", "docs/"],
+      "file": "docs/features/semantic-search/tasks/review-fixes-second-pass.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Close the third review's findings",
+      "layer": "ports",
+      "deps": ["T12"],
+      "acs": ["AC-01", "AC-04"],
+      "dod": "A thought that quotes qmd's messages is searched, a text too long to hand to qmd is refused as too long, the documents cover the too-long branch and `npm run check` passes.",
+      "files_hint": ["scripts/qmd.mjs", "scripts/lib/search.mjs", "skills/zettelkasten/SKILL.md", "tests/", "docs/"],
+      "file": "docs/features/semantic-search/tasks/review-fixes-third-pass.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Close the fourth review's findings",
+      "layer": "ports",
+      "deps": ["T13"],
+      "acs": ["AC-04"],
+      "dod": "A thought over 100,000 characters is refused as too long without a query, LATENCY.md states the length its claim covers, T9 requires all six runs and `npm run check` passes.",
+      "files_hint": ["scripts/qmd.mjs", "tests/qmd-search.test.mjs", "experiments/semantic-search/LATENCY.md", "docs/"],
+      "file": "docs/features/semantic-search/tasks/review-fixes-fourth-pass.md",
+      "status": "done"
+    }
+  ]
+}

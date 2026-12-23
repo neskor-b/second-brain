@@ -22,7 +22,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 | 1 | Plugin skeleton (scaffold) — one repo installable as a Claude Code and a Codex plugin: manifests, `skills/`, MCP config, passes `claude plugin validate` | idea-brief.md §5 Out of scope | S | idea |
 | 2 | Zettelkasten skills in the plugin — `obsidian-zettelkasten` as the starting point, free to be extended, split into several skills, or complemented by new ones where that improves the plugin (e.g. style calibration around `_system/style-profile.md`); `obsidian-skills` declared as a plugin dependency | idea-brief.md §7 Recommendation | M | idea |
 | 3 | New-vault setup — creates the vault layout and `_system/` (vault agreements, style profile), registers the QMD collection with Qwen3-Embedding-0.6B and makes the model actually apply (trust), no silent fallback | idea-brief.md §6 Risks · [spec](features/vault-setup/spec.md) | S | shipped |
-| 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed after every write | idea-brief.md §2 Problem | M | idea |
+| 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed before every search | idea-brief.md §2 Problem · [spec](features/semantic-search/spec.md) | S | building |
 | 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope | S | idea |
 | 6 | Review command — learning review (recall, prediction, application) over existing notes, as the base skill defines it | idea-brief.md §5 Out of scope | S | idea |
 | 7 | Vault-health command — reports orphans and broken links | idea-brief.md §5 Out of scope | S | idea |
@@ -44,17 +44,18 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D2 | `obsidian-skills` lives in another marketplace: allowlist it via `allowCrossMarketplaceDependenciesOn` in our `marketplace.json`, or require a manual install first? | grilling | human | 2 |
-| D3 | What triggers the index refresh after a write — the skill itself, a host hook, or a schedule? (`qmd embed` is incremental, so per-write refresh is cheap) | grilling | human | 4 |
-| D5 | Which parts of the base skill's contract (guided mode by default, approval before writes, the 10-note direct-mode gate, minimal `id`/`type`/`status` schema) are kept, changed or dropped — and how is it split into plugin skills? The brief lists the contract only as *proposed* | grilling | human | 2 |
 | D4 | Does retrieval hold with owner-written queries and as the vault grows? Re-run `experiments/retrieval-uk/run.sh` with the owner's own queries | task | human | — |
 
 ## Decisions so far
 
+- D3 resolved: the index is refreshed before every search, not after writes, so hand edits are found too; if semantic search cannot run, the skill says why and searches by words only with the owner's consent → owner, 2026-12-23, [brief](features/semantic-search/idea-brief.md)
+- Testing on a real vault happens once, at the end, when the whole plugin is ready; until then steps are verified by checks and isolated installs → owner, 2026-12-23
+- D2 resolved: Claude Code declares `obsidian@obsidian-skills` as a dependency and allowlists its marketplace; on Codex the owner installs it by hand. Without that marketplace added the whole plugin fails to load; adding it installs the dependency (isolated install) → owner, 2026-12-23
+- D5 resolved: the base skill is one skill, `skills/zettelkasten/`, with the guided / approval / direct-mode contract kept and style calibration and review as references; step 6 may split review out → owner delegated the choice, 2026-12-23
 - The plugin hardcodes no language: it writes and talks in the user's language. Supersedes "Ukrainian-first" in the brief, the Destination above and the architecture map → owner, 2026-12-22, [`vault-setup` spec](features/vault-setup/spec.md)
 - D5, vault agreements only: the base skill's guided default, approval before writes, 10-note direct-mode gate and `id`/`type`/`status` schema are written into the agreements as they are; how to split the skills stays open → owner, 2026-12-22
 - Distribution: a personal Claude Code + Codex plugin in its own repo, based on `obsidian-zettelkasten` → [`docs/idea-brief.md` §7](idea-brief.md)
-- Search: QMD `query` with Qwen3-Embedding-0.6B + default reranker and query expansion; default model kept as fallback → [`experiments/retrieval-uk/RESULTS.md`](../experiments/retrieval-uk/RESULTS.md)
+- Search: QMD `query` with Qwen3-Embedding-0.6B + default reranker, without query expansion (amended 2026-12-23, [`experiments/semantic-search/LATENCY.md`](../experiments/semantic-search/LATENCY.md)); default model kept as fallback → [`experiments/retrieval-uk/RESULTS.md`](../experiments/retrieval-uk/RESULTS.md)
 - The base skill is a starting point, not a frozen contract: it may be extended, decomposed, or complemented by new skills when that improves the plugin → owner instruction in the roadmap session; [`docs/idea-brief.md` §5](idea-brief.md) marks the contract as proposed
 - v1 includes the full command set (owner chose it over the narrower scope) → [`docs/idea-brief.md` §5](idea-brief.md)
 - `qmd embed` is incremental (only new/changed hashes; `-f` forces a full re-embed) → `@tobilu/qmd` `dist/store.js` `getHashesNeedingEmbedding`
@@ -81,7 +82,7 @@ flowchart LR
 |:---:|---|---|---|
 | 1 | 1 | 1: repo root — `.claude-plugin/`, `plugin.json`, marketplace + MCP config `(new)` | 2, 3 |
 | 2 | 2 ∥ 3 | 2: `skills/zettelkasten/` + any skills split from it `(new)` · 3: `skills/vault-setup/` `(new)` (disjoint skill folders) | 4, 6, 7 |
-| 3 | 4 | 4: `skills/zettelkasten/` `(new)` — overlap-search step + post-write refresh | 5 |
+| 3 | 4 | 4: `skills/zettelkasten/` `(new)` — overlap-search step + pre-search refresh | 5 |
 | 4 | 5 ∥ 6 ∥ 7 | 5: `skills/link/` `(new)` · 6: `skills/review/` `(new)` · 7: `skills/vault-health/` `(new)` (disjoint skill folders) | — |
 
 Steps 6 and 7 could technically run in wave 3. The owner held them back to wave 4 so the commands

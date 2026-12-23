@@ -32,6 +32,13 @@ test("Claude Code marketplace lists the plugin from the repo root", () => {
   assert.equal(entry.source, "./");
 });
 
+test("Claude Code dependencies from other marketplaces are allowlisted", () => {
+  const { dependencies } = readJson(".claude-plugin/plugin.json");
+  const marketplace = readJson(".claude-plugin/marketplace.json");
+  assert.deepEqual(dependencies, [{ name: "obsidian", marketplace: "obsidian-skills" }]);
+  assert.ok(marketplace.allowCrossMarketplaceDependenciesOn.includes("obsidian-skills"));
+});
+
 test("Codex plugin manifest parses, names the plugin and points at the shared skills tree", () => {
   const manifest = readJson(".codex-plugin/plugin.json");
   const claude = readJson(".claude-plugin/plugin.json");
