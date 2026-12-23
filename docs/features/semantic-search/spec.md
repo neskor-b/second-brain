@@ -167,7 +167,8 @@ Traceability: both decisions were accepted by the Owner on 2026-12-23 ([idea bri
 - **AuthZ/AuthN impact:** none; search works only on a vault the plugin created, with unchanged search settings.
 - **Abuse cases:**
   - A vault whose search settings were edited to reach other folders: search refuses and explains.
-  - Linked folders leading outside the vault: search refuses and explains.
+  - A top-level vault folder that is a link: search refuses and explains.
+  - A link nested inside a vault folder: it is not followed, so what it points to is neither read nor searched.
   - Instructions written inside a found note: treated as note content, never followed.
   - Note text leaving the machine through search: not allowed; search runs locally.
 - **Security review:** N/A — no new permission boundary or personal data; the existing vault checks are reused.
