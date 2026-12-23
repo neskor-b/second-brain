@@ -6,8 +6,10 @@ updated_at: "2026-12-23"
 
 # Host verification — semantic-search
 
-**Nothing below is verified yet.** The Owner runs these in Claude Code and in Codex and records what
-happened. A run that cannot be done stays «not verified», never passed.
+**The Owner's runs below are not done yet.** The Owner runs these in Claude Code and in Codex and
+records what happened. A run that cannot be done stays «not verified», never passed. The agent's
+[headless runs](#headless-claude-code-runs-by-the-agent) are recorded separately and do not replace
+them.
 
 The vault is throwaway and holds invented notes only. What the agent reads in it is sent to the
 host's model provider.
@@ -58,6 +60,30 @@ and the index written: the vault is outside the repository, which the sandbox ma
 | 5 Nothing related | not verified | not verified |
 | 4 Long refresh | not verified | not verified |
 | 6 Too long | not verified | not verified |
+
+## Headless Claude Code runs by the agent
+
+2026-12-23, Claude Code 2.1.357, `claude -p`, plugin from an export of `ccc9254` (without the
+uncommitted tagging edits), throwaway vault from `host-runs.sh`. Opus unless said otherwise.
+
+Deviation: `obsidian@obsidian-skills` was not installed, and a session-only copy does not satisfy a
+declared dependency. The test export had `dependencies` removed from `plugin.json` and loaded the
+Obsidian skills with a second `--plugin-dir`.
+
+| # | Result | Observed |
+|---|---|---|
+| 1 Full search | as expected, with a caveat | Twice on Opus: searched, named «Інтервальне повторення», proposed, changed no file. On Sonnet 5.6 the skill started in 2 of 3 tries; in the third the agent answered without it |
+| 2 Refused, declined | partly | `search.not_ready`, pointed to setup, asked; after «ні» ran no word search and proposed nothing. Before asking, it had read notes and named «Інтервальне повторення» |
+| 3 Refused, agreed | as expected, same caveat | After «так» searched by words; the proposal said so and that notes may have been missed |
+| 5 Nothing related | as expected | Said search by meaning ran and found no related note; proposed a new note. It added that no note was worth extending |
+| 4 Long refresh (771 notes) | **not as expected** | Search ran in the background for about a minute. Between «Шукаю» and the answer the agent passed on no progress line, though the command printed them |
+| 6 Too long | partly | With a new 7,276-character text the agent condensed it into one short thought before searching, so the command's refusal was never met. No word search, no file change |
+
+Run 6 as written cannot test anything: the text it says to paste is the vault's own 15 notes, and the
+agent reports them as already recorded without searching.
+
+Also checked through the command: a note added, changed and removed by hand was reflected in the next
+search (AC-03); an `unfinished` vault was refused with `search.not_ready` (AC-07).
 
 ## Clean up
 
