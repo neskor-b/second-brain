@@ -179,7 +179,11 @@ sequenceDiagram
         Wrapper->>Index: check that every note has its vectors
         Wrapper->>QMD: query
         QMD-->>Wrapper: ranked notes with evidence
-        alt refresh, coverage or evidence fails
+        alt thought too long to search whole
+            Wrapper-->>Skill: thought too long
+            Skill->>Wrapper: search again for each part or a shorter text
+            Note over Skill,Owner: if it cannot be split and the Owner will not shorten it, search is unable to run
+        else refresh, coverage or evidence fails
             Wrapper-->>Skill: what failed and how to fix it
         else full search
             Wrapper-->>Skill: ranked notes
@@ -246,7 +250,7 @@ The only signals are the command's JSON result, its one-line error and its progr
 
 | Concept | Convention | Where defined |
 |---|---|---|
-| Error handling | JSON on stdout, one `second-brain: <code>: <message>` line on stderr, non-zero exit; the message says how to fix it; the skill then treats search as unable to run | `scripts/lib/cli.mjs`, `AGENTS.md` |
+| Error handling | JSON on stdout, one `second-brain: <code>: <message>` line on stderr, non-zero exit; the message says how to fix it; the skill then treats search as unable to run. Except `search.thought_too_long`: the skill splits or shortens the text first, and treats search as unable to run only if neither is possible | `scripts/lib/cli.mjs`, `AGENTS.md` |
 | Preconditions | In order: accepted vault (no linked top-level folder, generated settings), marker `ready`, `qmd` and all models present, index present and readable with the chosen model and no other collection. Search never downloads, rebuilds or rewrites; it points to vault setup | here |
 | Refresh | `update` then `embed` without a time limit, before every query | ADR-0001, here |
 | Query text | Read from stdin, joined into one line, leading query-language prefixes neutralised | ADR-0001 |

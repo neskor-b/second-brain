@@ -196,6 +196,22 @@ test("a thought too long to search whole is refused and the fix is named", () =>
   }
 });
 
+test("a thought that quotes qmd's own messages is searched like any other", () => {
+  const thoughts = [
+    "When an answer is cut off, increase the context size of the model",
+    "Semantic search systems need embeddings of every note",
+    "Reranker unavailable errors should fail closed",
+    "Text truncated to fit embedding context is a warning",
+  ];
+  for (const input of thoughts) succeeded(search(readyVault(), { input }));
+});
+
+// Over the system's limit for the arguments of one process, so qmd cannot even be started.
+test("a thought too long to hand to qmd is refused as too long", () => {
+  const result = search(readyVault(), { input: "a".repeat(2_000_000) });
+  assert.match(refused(result, "search.thought_too_long"), /shorten it or split it/);
+});
+
 test("a note qmd could not read is named and nothing is searched", () => {
   const warnings = {
     "owl.md": "⚠ Skipped unreadable file: notes/owl.md (EACCES)",

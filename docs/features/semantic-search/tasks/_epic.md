@@ -61,6 +61,7 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T10 | [Close the review findings in search](./review-fixes-search.md) | ports | T8 | Weakened and stale searches are refused |
 | T11 | [Search without query expansion](./search-without-expansion.md) | ports | T10 | p95 ≤ 10 s; retrieval targets still met |
 | T12 | [Close the second review's findings](./review-fixes-second-pass.md) | ports | T11 | Long thoughts are refused; documents match the code |
+| T13 | [Close the third review's findings](./review-fixes-third-pass.md) | ports | T12 | Quoted qmd messages do not refuse a search; the too-long branch is documented |
 
 ## Risks / Hard rules
 

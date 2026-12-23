@@ -116,6 +116,14 @@ if (command === "update" || command === "embed") {
   db.close();
 }
 
+// As qmd 2.9.0 does with typed lines: it echoes each one, cut to 72 characters, in a tree on stderr.
+if (command === "query") {
+  const typed = process.argv.at(-1).split("\n");
+  console.error(`Structured search: ${typed.length} queries (lex+vec)`);
+  for (const line of typed) console.error(`├─ ${line.length > 77 ? `${line.slice(0, 74)}...` : line}`);
+  console.error("└─ Searching...");
+}
+
 if (command === "vsearch" || command === "query") {
   if (behaviour.expansionFails && command === "query")
     console.error("Structured query expansion failed: Error: no memory");

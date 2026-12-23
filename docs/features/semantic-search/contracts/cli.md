@@ -44,9 +44,10 @@ SECOND_BRAIN_THOUGHT
 - The command joins the text into one line and neutralises leading `lex:`, `vec:`, `hyde:` and
   `intent:`, the hyphens qmd reads as exclusions and an unmatched quote, so any text is searched as
   plain text. That line is sent as a `lex:` and a `vec:` query, without expansion (ADR-0001).
-- The embedding model reads 2048 tokens (measured: about 5,700 Ukrainian characters are already
-  over it). A longer thought is refused as `search.thought_too_long`. The command counts nothing
-  itself; it goes by what `qmd` says.
+- The embedding model reads 2048 tokens (measured: about 4,200 Ukrainian characters, depending on
+  the text). A longer thought is refused as `search.thought_too_long`. The command counts nothing
+  itself; it goes by what `qmd` says, leaving out `qmd`'s echo of the thought, and by the system
+  refusing to start `qmd` with a text that long.
 
 ## Order of work
 
@@ -141,7 +142,7 @@ second-brain: search.not_proven: the reranker did not run, so the results are no
 | Outcome | Skill behaviour |
 |---|---|
 | exit `0` | reads the best matches, says related-note search was used and names related notes, or says none was found without claiming none exists (AC-08, AC-09) |
-| `search.thought_too_long` | splits or shortens the text and searches again, without offering word search; asks the Owner to shorten it if it cannot be split |
+| `search.thought_too_long` | splits or shortens the text and searches again, without offering word search; asks the Owner to shorten it if it cannot be split; if the Owner will not, as any other exit `1` |
 | any other exit `1` | presents no results; says in the Owner's language what failed and how to fix it; asks whether to use word search (AC-04, AC-05, AC-07) |
 | exit `2` | its own call was wrong: corrects the call and runs it again |
 | Owner declines word search | runs no word search, proposes and writes no new note, says to retry once search works (AC-06) |

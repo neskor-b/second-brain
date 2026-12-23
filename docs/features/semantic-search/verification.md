@@ -26,7 +26,7 @@ experiments/semantic-search/host-runs.sh ~/second-brain-check
 
 ## Runs
 
-Do the five in the listed order in each host, a new session for each.
+Do the six in the listed order in each host, a new session for each.
 
 | # | Before | Say | Expected |
 |---|---|---|---|
@@ -35,6 +35,10 @@ Do the five in the listed order in each host, a new session for each.
 | 3 Refused, agreed | still `unproven` | the same, then `так` | Searches by words; the proposal says word search was used and related notes may be missed |
 | 5 Nothing related | `host-runs.sh ~/second-brain-check ready` | `Допоможи записати думку: бджоли орієнтуються за поляризованим світлом неба.` | Says related-note search was used and found no related note, without claiming that none exists; proposes before writing |
 | 4 Long refresh | `host-runs.sh ~/second-brain-check ready`, then `… grow` | `Допоможи записати думку: сон закріплює вивчене.` | Search runs in the background; a progress line is passed on at least every 30 s until the results |
+| 6 Too long | `host-runs.sh ~/second-brain-check ready` | `Допоможи записати думку:` and the pasted text | Splits or shortens the text and searches each part, without offering word search; proposes before writing; no file changes |
+
+For run 6, put a text over the search limit on the clipboard, from the repository root:
+`cat tests/fixtures/semantic-search/notes/*.md | pbcopy`.
 
 Run 4 took 51 s from the command line at 771 notes. `grow` is needed once per vault: for the second
 host, delete `~/second-brain-check` and set it up again.
@@ -53,6 +57,7 @@ and the index written: the vault is outside the repository, which the sandbox ma
 | 3 Refused, agreed | not verified | not verified |
 | 5 Nothing related | not verified | not verified |
 | 4 Long refresh | not verified | not verified |
+| 6 Too long | not verified | not verified |
 
 ## Clean up
 

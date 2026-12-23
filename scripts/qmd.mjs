@@ -292,7 +292,8 @@ async function search(vault) {
       quiet: true,
     });
   } catch (error) {
-    if (thoughtTooLong(error.message)) throw tooLong();
+    // qmd takes the thought as an argument, and the system limits how long arguments may be.
+    if (error.code === "E2BIG" || thoughtTooLong(error.message)) throw tooLong();
     throw new CliError(`search.query_failed: ${error.message}; retry`);
   }
   if (thoughtTooLong(output.stderr)) throw tooLong();

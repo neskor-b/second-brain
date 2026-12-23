@@ -64,6 +64,7 @@ test("the zettelkasten skill searches by meaning through the wrapper, with the t
     /symbolic link/i,
     /exit `2`.*correct/i,
     /`search\.thought_too_long`.*split.*do not offer word search/i,
+    /will not shorten it.*related-note search cannot run/i,
   ]) {
     assert.match(rules, pattern);
   }

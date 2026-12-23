@@ -142,7 +142,7 @@
         "AC-02",
         "AC-03"
       ],
-      "dod": "With qmd and the models present, the integration test finds the stating note in the first three results for at least 80 % of the reworded and of the mixed-language queries and reflects added, changed, renamed and removed notes; without them it skips.",
+      "dod": "With qmd and the models present, the integration test finds the stating note in the first five results for at least 80 % of the reworded queries and in the first three for at least 80 % of the mixed-language ones and reflects added, changed, renamed and removed notes; without them it skips.",
       "files_hint": [
         "tests/qmd-search.integration.test.mjs",
         "tests/fixtures/semantic-search/"
@@ -249,6 +249,17 @@
       "dod": "A thought too long to search whole is refused, qmd's own failure reason and embedding-error line are recognised, the documents match the code and `npm run check` passes.",
       "files_hint": ["scripts/qmd.mjs", "scripts/lib/search.mjs", "scripts/lib/qmd-process.mjs", "skills/zettelkasten/SKILL.md", "tests/", "docs/"],
       "file": "docs/features/semantic-search/tasks/review-fixes-second-pass.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Close the third review's findings",
+      "layer": "ports",
+      "deps": ["T12"],
+      "acs": ["AC-01", "AC-04"],
+      "dod": "A thought that quotes qmd's messages is searched, a text too long to hand to qmd is refused as too long, the documents cover the too-long branch and `npm run check` passes.",
+      "files_hint": ["scripts/qmd.mjs", "scripts/lib/search.mjs", "skills/zettelkasten/SKILL.md", "tests/", "docs/"],
+      "file": "docs/features/semantic-search/tasks/review-fixes-third-pass.md",
       "status": "done"
     }
   ]

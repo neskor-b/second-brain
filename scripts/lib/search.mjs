@@ -50,12 +50,16 @@ export const shapeResults = (rows) =>
     .filter((result) => !isSample(result.path))
     .slice(0, RESULT_LIMIT);
 
+// qmd echoes the start of each typed line in a tree. Those are the user's words, not qmd's, and
+// may quote any message below.
+const ECHO = /^\s*[├└]─.*$/gm;
+const ownWords = (said) => said.replace(ECHO, "");
+
 // What qmd says when it goes on without a part of the search and still succeeds.
 const FAILURE_MESSAGES = [
   ["Reranker unavailable", "the reranker did not run"],
   ["need embeddings", "search by meaning did not cover every note"],
-  // At a line start or right after qmd's progress text, which ends without a newline. Nowhere else:
-  // qmd also echoes the thought, indented in its query tree.
+  // At a line start or right after qmd's progress text, which ends without a newline.
   [
     /^(Embedding \d+ quer(y|ies)\.\.\.)?(Embedding error|Batch embedding error)/m,
     "a text of the query could not be embedded",
@@ -67,7 +71,7 @@ const FAILURE_MESSAGES = [
 const TOO_LONG = /⚠ (Batch text|Text) truncated to fit embedding context|increase the context size/;
 
 /** Whether what qmd said shows the thought was too long to be searched whole. */
-export const thoughtTooLong = (said) => TOO_LONG.test(said);
+export const thoughtTooLong = (said) => TOO_LONG.test(ownWords(said));
 
 // The score qmd 2.9.0 gives every result when it has no memory to rank them.
 const UNRANKED_SCORE = 0.5;
@@ -77,8 +81,9 @@ const UNRANKED_SCORE = 0.5;
  * `rows` are qmd's `--explain` rows; `hasNotes` says whether there is any note to find.
  */
 export function missingEvidence({ rows, stderr, hasNotes }) {
+  const warnings = ownWords(stderr);
   const said = FAILURE_MESSAGES.find(([message]) =>
-    typeof message === "string" ? stderr.includes(message) : message.test(stderr),
+    typeof message === "string" ? warnings.includes(message) : message.test(warnings),
   );
   if (said) return said[1];
   if (hasNotes && rows.every((row) => isSample(row.file)))
