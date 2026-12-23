@@ -128,6 +128,10 @@ test("after a write one question accepts the wording and names the profile recor
 test("an accepted note needs the written wording shown and one yes for all the notes", () => {
   const after = skillRules("After writing");
   assert.match(after, /show each such note's written text or its path.*one question that names all of them/i);
+  assert.match(
+    after,
+    /names all of them, each with the explanatory form you would record for it, or says that it fits none/i,
+  );
   assert.match(after, /without it (a|the) note does not count as accepted and the profile stays as it is/i);
 });
 
@@ -168,6 +172,10 @@ test("direct mode runs only on request, after a trial note written without an ex
   const direct = section(zettelkasten("references/workflows.md"), "Direct mode");
   assert.match(direct, /\[Mode and approval\]\(\.\.\/SKILL\.md#mode-and-approval\)/);
   assert.doesNotMatch(direct, /only the trial note is missing|explained or mastered/i);
+  assert.match(
+    direct,
+    /if accepted notes or examples are missing, say what is missing and stay guided\. if only a trial note is lacking, propose one as \[mode and approval\]/i,
+  );
 });
 
 const flat = (path) => zettelkasten(path).replace(/\s+/g, " ");
@@ -210,11 +218,29 @@ const kept = [
     "references/workflows.md",
     /Offer a draft that keeps their current explanation and names the uncertainty/,
   ],
+  ["AC-06b finish", "SKILL.md", /search is not proven yet and that running vault setup again finishes it/],
+  [
+    "AC-01 proposal contents",
+    "SKILL.md",
+    /List the candidate thoughts, the action \(create, update, draft\), the reason, the intended links and substantive corrections, plus any map, source or style-profile change/,
+  ],
+  ["AC-12 one yes", "SKILL.md", /so it is the proposal for that record: an explicit yes covers both/],
+  [
+    "AC-01 type values",
+    "references/notes.md",
+    /`permanent` for thoughts, `navigation` for maps, `source` for source records/,
+  ],
+  ["AC-01 status values", "references/notes.md", /`status` \| `draft` or `permanent`\./],
+  [
+    "AC-13 form column",
+    "references/style-calibration.md",
+    /evidence of the user's explanation, acceptance, explanatory form/,
+  ],
+  ["AC-12 back to guided", "references/style-calibration.md", /lower the counter; below 10, return to guided mode/],
   ["6.1 system files", "SKILL.md", /Never edit `_system\/vault\.json` or `\.qmd\/`/],
   ["6.1 provenance", "SKILL.md", /Never invent provenance or treat model output as verified evidence/],
   ["6.1 settings", "SKILL.md", /Change nothing else, including `\.obsidian` settings/],
   ["AC-09 identity", "references/notes.md", /Keep `id` and path and remove the resolved question/],
-  ["AC-10 stay guided", "references/workflows.md", /If not ready, say what is missing and stay guided/],
   [
     "AC-10 ten",
     "references/style-calibration.md",

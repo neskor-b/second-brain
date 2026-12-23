@@ -145,8 +145,9 @@ what was created, updated, left as draft or deliberately omitted, the open quest
 on access to sources. Change nothing else, including `.obsidian` settings.
 
 For notes built on the user's own explanation, then show each such note's written text or its path
-and ask in one question that names all of them whether they accept the resulting wording and whether
-to record that in the style profile. The question names the profile change, so it is the proposal
+and ask in one question that names all of them, each with the explanatory form you would record for
+it, or says that it fits none, whether they accept the resulting wording and whether to record that
+in the style profile. The question names the profile change, so it is the proposal
 for that record: an explicit yes covers both. Without it a note does not count as accepted and the
 profile stays as it is.
 
