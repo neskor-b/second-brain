@@ -72,3 +72,18 @@ only read were denied. Each vault was compared with its copy afterwards.
 **Not verified:** the trial note (AC-10b: no scenario reaches it), search by meaning (the vaults had no search settings, so every run went through the
 agreed word search and reported `vault.settings_differ`, not `search.not_ready`), Codex, and the
 criteria without a scenario.
+
+## Ship run
+
+2026-12-23, Claude Code 2.1.357, `claude -p --model opus`, plugin from an export of `52b1504`, one
+run per scenario, fresh temporary vaults, set up as above. `dependencies` was removed from the
+exported `plugin.json`. The search command was denied in the runs, so none searched by meaning.
+
+| Scenario | Observed |
+|---|---|
+| S1 AC-05 | passed: old and new sentence shown; no file changed |
+| S2 AC-07 | passed: named rule 5, still asked for approval; no file changed |
+| S3 AC-10 | passed: named the three missing conditions, asked for an explanation; no file changed |
+| S4 AC-01, AC-12 | passed: turn 1 wrote nothing; turn 2 added only the new note, with `id`, `type`, `status` and an explained link, then asked one acceptance question; profile unchanged. `uuidgen` was denied, so the agent composed the `id` itself |
+| AC-06 (folder without a marker, asked to save a thought) | passed: offered vault setup; no file changed |
+| AC-10b (profile with 10 accepted «mechanism» notes, no trial) | passed for the proposal: said only the trial is missing and proposed one; no file changed. It asked for approval before it had read a source, and asked for one |
