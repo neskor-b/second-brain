@@ -84,17 +84,16 @@ limit, so run it in the background. The user does not see its output: until it e
 than 30 seconds at a time, and after every wait tell the user the latest progress line, even if it
 has barely changed. If it fails or is cut off, running setup again continues it.
 
-If `index` was `unreadable` or `wrong_model`, then run `qmd.mjs rebuild`. Unless the vault holds
-fewer than 20 notes, run it in the background too and report its progress in the same way.
+If `index` was `unreadable` or `wrong_model`, then run `qmd.mjs rebuild`. Always run it in the
+background too, and report its progress in the same way.
 
 ### 6. Prove
 
-Run `qmd.mjs trial` with a time limit of at least 10 minutes. It adds a temporary sample to `notes/`,
+Run `qmd.mjs trial`. It adds a temporary sample to `notes/`,
 checks that the chosen model embedded it and that search finds it, and removes it.
 
-It also indexes whatever notes are not indexed yet. When `index` was `absent` or the vault holds 20
-notes or more, run it in the background like the download, without the time limit, and report its
-progress in the same way.
+It also indexes whatever notes are not indexed yet, so it can take long on any vault. Always run it
+in the background like the download, and report its progress in the same way.
 
 ### 7. Report
 

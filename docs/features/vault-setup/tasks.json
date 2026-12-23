@@ -533,7 +533,7 @@
         "T27"
       ],
       "acs": [],
-      "dod": "The skill sends a rebuild and a trial to the background, with the download's reporting rule, unless the vault holds only a few notes.",
+      "dod": "The skill sends a rebuild and a trial to the background, with the download's reporting rule, whatever the size of the vault.",
       "files_hint": [
         "skills/vault-setup/SKILL.md"
       ],

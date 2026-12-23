@@ -17,4 +17,4 @@ Follow-up from the review, findings 3 and 4: [_review/review-2026-12-22-round-4.
 
 ## Definition of Done
 
-The skill sends a rebuild and a trial to the background, with the download's reporting rule, unless the vault holds only a few notes (spec §6 Visibility).
+The skill sends a rebuild and a trial to the background, with the download's reporting rule, whatever the size of the vault (spec §6 Visibility).
