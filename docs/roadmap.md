@@ -44,13 +44,14 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D2 | `obsidian-skills` lives in another marketplace: allowlist it via `allowCrossMarketplaceDependenciesOn` in our `marketplace.json`, or require a manual install first? | grilling | human | 2 |
 | D3 | What triggers the index refresh after a write — the skill itself, a host hook, or a schedule? (`qmd embed` is incremental, so per-write refresh is cheap) | grilling | human | 4 |
-| D5 | Which parts of the base skill's contract (guided mode by default, approval before writes, the 10-note direct-mode gate, minimal `id`/`type`/`status` schema) are kept, changed or dropped — and how is it split into plugin skills? The brief lists the contract only as *proposed* | grilling | human | 2 |
 | D4 | Does retrieval hold with owner-written queries and as the vault grows? Re-run `experiments/retrieval-uk/run.sh` with the owner's own queries | task | human | — |
 
 ## Decisions so far
 
+- Testing on a real vault happens once, at the end, when the whole plugin is ready; until then steps are verified by checks and isolated installs → owner, 2026-12-23
+- D2 resolved: Claude Code declares `obsidian@obsidian-skills` as a dependency and allowlists its marketplace; on Codex the owner installs it by hand. Without that marketplace added the whole plugin fails to load; adding it installs the dependency (isolated install) → owner, 2026-12-23
+- D5 resolved: the base skill is one skill, `skills/zettelkasten/`, with the guided / approval / direct-mode contract kept and style calibration and review as references; step 6 may split review out → owner delegated the choice, 2026-12-23
 - The plugin hardcodes no language: it writes and talks in the user's language. Supersedes "Ukrainian-first" in the brief, the Destination above and the architecture map → owner, 2026-12-22, [`vault-setup` spec](features/vault-setup/spec.md)
 - D5, vault agreements only: the base skill's guided default, approval before writes, 10-note direct-mode gate and `id`/`type`/`status` schema are written into the agreements as they are; how to split the skills stays open → owner, 2026-12-22
 - Distribution: a personal Claude Code + Codex plugin in its own repo, based on `obsidian-zettelkasten` → [`docs/idea-brief.md` §7](idea-brief.md)

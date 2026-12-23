@@ -12,5 +12,8 @@
       "source": "./",
       "description": "Build an Obsidian Zettelkasten in your own language with semantic search through QMD."
     }
+  ],
+  "allowCrossMarketplaceDependenciesOn": [
+    "obsidian-skills"
   ]
 }

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Zettelkasten"
+  short_description: "Turn your own explanations into connected notes"
+  default_prompt: "Use $zettelkasten to help me explain this in my own words and propose connected notes before writing."
+policy:
+  allow_implicit_invocation: true
