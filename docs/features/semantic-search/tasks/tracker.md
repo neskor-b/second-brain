@@ -1,0 +1,21 @@
+# Tracker — semantic-search
+
+> Status of every task in the epic. `implement` updates **Status** and **Step** after every
+> subagent it runs (and commits them with the task), so this table shows where the run is right now.
+> Status: `todo` · `in_progress` · `blocked` · `review` · `done`.
+> Step: `SELECT` · `RED` · `GREEN` · `REFACTOR` · `GATE` · `REVIEW` · `COMMIT` (`—` before the task starts).
+> A `blocked` row carries its reason in Step, e.g. `GATE — lint red after 3 retries`.
+
+| # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
+|---|---|---|---|---|---|---|---|
+| T1 | Probe what qmd 2.9.0 reports for a full and a weakened search | docs | neskor | S | — | todo | — |
+| T2 | Add query-text preparation and result shaping in scripts/lib/search.mjs | domain | neskor | S | — | todo | — |
+| T3 | Check that every non-empty indexed note is fully embedded by the chosen model | infra | neskor | S | T1 | todo | — |
+| T4 | Add `qmd.mjs search <vault>`: preconditions, refresh, query and progress | ports | neskor | M | T2 | todo | — |
+| T5 | Make `search` fail closed unless every part of the search left evidence | ports | neskor | S | T1, T3, T4 | todo | — |
+| T6 | Make the zettelkasten skill search by meaning and ask before word search | app | neskor | M | T5 | todo | — |
+| T7 | Test reworded, mixed-language and changed-vault retrieval against the real qmd | tests | neskor | M | T5 | todo | — |
+| T8 | Prove search changes no note, follows no nested link and meets the time targets | tests | neskor | S | T5 | todo | — |
+| T9 | Verify the flow in Claude Code and Codex and update the docs | docs | neskor | S | T6, T7, T8 | todo | — |
+
+**Total:** 9 tasks, ~6 person-days.
