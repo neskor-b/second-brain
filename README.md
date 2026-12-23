@@ -12,6 +12,13 @@ explanations into approved, linked notes; the other workflows arrive per [`docs/
 - macOS, Node.js >= 22.13
 - [QMD](https://www.npmjs.com/package/@tobilu/qmd) on `PATH` (for search features)
 
+## Related-note search
+
+Before proposing a note, the agent refreshes the search index and searches your vault by meaning, on
+your Mac. It needs a vault that `vault-setup` has finished, `qmd`, Homebrew SQLite and the three
+search models. If the search cannot run, or any part of it did not, the agent says why and searches by
+words only if you agree.
+
 ## Obsidian skills
 
 The plugin uses the `obsidian` plugin from

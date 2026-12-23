@@ -16,6 +16,6 @@
 | T6 | Make the zettelkasten skill search by meaning and ask before word search | app | neskor | M | T5 | done | COMMIT |
 | T7 | Test reworded, mixed-language and changed-vault retrieval against the real qmd | tests | neskor | M | T5 | done | COMMIT |
 | T8 | Prove search changes no note, follows no nested link and meets the time targets | tests | neskor | S | T5 | done | COMMIT |
-| T9 | Verify the flow in Claude Code and Codex and update the docs | docs | neskor | S | T6, T7, T8 | todo | — |
+| T9 | Verify the flow in Claude Code and Codex and update the docs | docs | neskor | S | T6, T7, T8 | blocked | GATE — waiting for the Owner's host runs (verification.md) |
 
 **Total:** 9 tasks, ~6 person-days.

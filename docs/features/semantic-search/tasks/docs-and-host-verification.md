@@ -9,8 +9,8 @@ files_hint: ["docs/features/semantic-search/verification.md","docs/architecture-
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "blocked"
+step: "GATE — waiting for the Owner's host runs (verification.md)"
 ---
 
 # T9 — Verify the flow in Claude Code and Codex and update the docs

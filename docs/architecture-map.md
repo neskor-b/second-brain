@@ -104,7 +104,8 @@ concrete example of each.
   bundled paths relative to this skill" (`…/obsidian-zettelkasten/SKILL.md`, §Resolve context). → ADR-0002
 - **QMD access:** only through `scripts/qmd.mjs`; no skill calls `qmd` directly. The wrapper sets
   `QMD_TRUST_LOCAL_CONFIG=1`, fails loudly if the configured embedding model is not the one in
-  use, and runs `qmd update` + `qmd embed` (incremental) after every approved write
+  use, and runs `qmd update` + `qmd embed` (incremental) before every search, not after writes, so hand
+  edits are found too
   (`experiments/retrieval-uk/RESULTS.md` Findings 4–5; `experiments/retrieval-uk/run.sh:14`). → ADR-0003
 - **Error handling:** scripts print machine output as JSON to stdout, human errors as one line
   `second-brain: <message>` to stderr, and exit non-zero on failure; skills check the exit status
@@ -152,7 +153,8 @@ concrete example of each.
   vault-setup step must check, not install silently (base skill: "do not silently install dependencies").
 - **Silent model fallback** (brief §6 risk 5) — every QMD call goes through the wrapper's trust +
   model check; index and query must use the same model.
-- **Index freshness** (brief §6 risk 3) — QMD has no watcher; trigger choice is open decision D3.
+- **Index freshness** (brief §6 risk 3) — QMD has no watcher, so search refreshes the index itself
+  (roadmap D3, resolved).
 - **Codex layout** (roadmap D1, resolved) — confirmed against `codex-cli 0.172.0`; Codex has no
   validator yet, so `tests/skeleton.test.mjs` guards the Codex manifests.
 - **Cross-marketplace dependency** on `obsidian-skills` (roadmap D2) — allowlist vs manual install open.

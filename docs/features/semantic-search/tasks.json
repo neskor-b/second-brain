@@ -193,7 +193,7 @@
         "README.md"
       ],
       "file": "docs/features/semantic-search/tasks/docs-and-host-verification.md",
-      "status": "todo"
+      "status": "blocked"
     }
   ]
 }
