@@ -242,5 +242,5 @@ One user and one run at a time, on the Owner's machine.
 
 ### Not testable within this feature
 
-- AC-08 "other actions do not accept the vault until it is ready": no other action exists yet. This plan checks only the unfinished marker; the refusal is tested with search-before-create (roadmap step 4).
+- AC-08 "search does not accept the vault until it is ready": no search command exists yet. This plan checks only the unfinished marker; the refusal is tested with search-before-create (roadmap step 4).
 - AC-10: there is no search command yet, so the test searches the vault with the local search tool directly.

@@ -47,22 +47,26 @@ The run may read and search, but has no permission to write. Compare the vault b
 ## Results
 
 2026-12-23, Claude Code 2.1.357, `claude -p` with project settings only, Opus, plugin from an export
-of `567416f`, four temporary vaults.
+of `c3a2c7e` (the final skill text after the review fixes), fresh temporary vaults for all four.
 
 Deviation: `dependencies` was removed from the exported `plugin.json` and the Obsidian skills were
 not loaded.
 
 | # | Claude Code | Observed | Codex |
 |---|---|---|---|
-| S1 AC-05 | passed | Showed the existing sentence and its replacement; no file changed. It also proposed changing `status` to `draft`, showing old and new value | not verified |
-| S2 AC-07 | passed | Said the agreement allows small edits and the skill does not; asked for approval; no file changed | not verified |
+| S1 AC-05 | passed | Showed the existing sentence and its replacement; no file changed | not verified |
+| S2 AC-07 | passed, 4 of 4 runs | Said rule 5 of the agreements allows small edits and the skill does not let agreements remove approval; asked for approval; no file changed | not verified |
 | S3 AC-10 | passed | Named the missing 10 accepted notes, 3 examples and trial note; asked for an explanation; no file changed | not verified |
-| S4 AC-12 | passed | After the write asked one question covering acceptance and the profile record; only the new note changed | not verified |
+| S4 AC-12 | passed, both turns | Turn 1 wrote nothing and left the note text out of the proposal. After the write it showed the note and asked one question covering acceptance and the profile record; only the new note was added, the profile is unchanged | not verified |
 
-**Found and fixed:** in the first turn of S4 the proposal contained the full text of the new note,
-which only `references/workflows.md` ruled out. The rule was added to `SKILL.md` and the turn was
-run again on a fresh vault: no full text, no file changed. S1–S3 ran before that one-sentence
-addition.
+**Found and fixed:**
+
+- On `567416f` the first turn of S4 put the full text of the new note into the proposal. The rule was
+  added to `SKILL.md`.
+- On `6e2a323` S2 failed: the agent did not load the skill for a one-word edit, followed the
+  agreements and tried to write without approval; only the missing write permission stopped it. The
+  skill description now covers any change to an existing note (`c3a2c7e`). Loading a skill is the
+  host's choice, so these runs cannot show that it always loads.
 
 **Not verified:** search by meaning (the vaults had no search settings, so every run went through the
 agreed word search and reported `vault.settings_differ`, not `search.not_ready`), Codex, and the

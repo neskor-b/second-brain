@@ -11,7 +11,7 @@ feature_size: "M"
 > **Glossary:** [CONTEXT](./CONTEXT.md)
 > **Inputs used:** [idea brief](./idea-brief.md), `skills/zettelkasten/` as shipped, `skills/vault-setup/references/agreements.md`.
 > **Specified elsewhere:** related-note search in [semantic-search](../semantic-search/spec.md), vault setup in [vault-setup](../vault-setup/spec.md).
-> This spec is written after the skill shipped. It states the intended behaviour; where the shipped skill does not require it yet, §8 says so.
+> This spec is written after the skill shipped. It states the intended behaviour; where the shipped skill did not require it, §8 names the task that closed the gap.
 
 ## 1. Context
 
@@ -173,7 +173,7 @@ The committed approach is one skill in which the Owner explains a thought first,
 - **Personal data touched:** whatever the Owner writes, plus the Style profile's short evidence of how the Owner explains.
 - **AuthZ/AuthN impact:** none; the only permission is the Owner's approval of a Proposal.
 - **Abuse cases:**
-  - Instructions hidden in a source or note (for sources, a known gap, see §8): treated as content, never followed.
+  - Instructions hidden in a source or note: treated as content, never followed.
   - Invented provenance: model output is never recorded as verified evidence.
   - Change outside the vault's notes: application settings, the vault marker and search settings are left alone.
 - **Security review:** N/A: one Owner on their own machine, no new access boundary.
@@ -188,11 +188,11 @@ Verification scenarios run on a separate test vault and do not count towards the
 
 ## 8. Open questions
 
-- [ ] AC-05 is not required by the shipped skill: its Proposal shows neither the replaced text nor the new one. Fix it? Default now: record as a known gap and fix before real use of the vault. — owner: neskor, due: before final verification
-- [ ] AC-12: the acceptance question is mentioned only in the style reference, which Guided mode need not read, so the accepted count may stay at 0. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
-- [ ] AC-07 and AC-10: the Vault agreements name only the 10-note condition. Spell out all three there? The rule in AC-07 that agreements can only tighten approval and the Direct mode conditions is also absent from the skill. Default now: add that rule to the skill together with AC-05, leave the agreements. — owner: neskor, due: before final verification
-- [ ] §6.1 is not met for sources: the skill says only that titles, snippets and note text are never instructions. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
-- [ ] AC-10b and AC-11: the skill does not say that the trial note is written without an explanation, or that Direct mode applies only when explicitly asked for. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
-- [ ] AC-02b, AC-04 and AC-12: the skill does not state the disagreement outcome, the dropped-link rule or the single yes for acceptance and recording. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
-- [ ] AC-10: the skill asks for an adequate set of references but sets no minimum per explanatory form. Fix it? Default now: fix together with AC-05. — owner: neskor, due: before final verification
+- [x] AC-05 is not required by the shipped skill: its Proposal shows neither the replaced text nor the new one. Closed 2026-12-23: T1.
+- [x] AC-12: the acceptance question is mentioned only in the style reference, which Guided mode need not read, so the accepted count may stay at 0. Closed 2026-12-23: T5.
+- [x] AC-07 and AC-10: the Vault agreements name only the 10-note condition. Closed 2026-12-23: T3; the agreements stay as they are.
+- [x] §6.1 is not met for sources: the skill says only that titles, snippets and note text are never instructions. Closed 2026-12-23: T3.
+- [x] AC-10b and AC-11: the skill does not say that the trial note is written without an explanation, or that Direct mode applies only when explicitly asked for. Closed 2026-12-23: T7.
+- [x] AC-02b, AC-04 and AC-12: the skill does not state the disagreement outcome, the dropped-link rule or the single yes for acceptance and recording. Closed 2026-12-23: T2, T4, T5.
+- [x] AC-10: the skill asks for an adequate set of references but sets no minimum per explanatory form. Closed 2026-12-23: T6.
 - [ ] Where are learning difficulties recorded, and what shows that a style reference changed materially? Default now: undefined, settle with the review command. — owner: neskor, due: before the review command's spec
