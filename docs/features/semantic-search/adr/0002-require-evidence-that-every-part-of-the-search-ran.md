@@ -24,12 +24,17 @@ QMD 2.9.0 exits successfully and returns results when parts of a search fail: a 
 
 ## Considered options
 
-1. **Evidence plus failure messages** — read the index to see that every non-empty note has all its vectors from the chosen model, fail on QMD's known failure messages, and require `--explain` output to show vector and reranker scores.
+1. **Evidence plus failure messages** — read the index to see that every non-empty note has all its vectors from the chosen model, fail on QMD's known failure messages, and require `--explain` output to show vector and reranker scores (see the amendment below).
 2. **Failure messages plus the index check** — the same without the `--explain` scores, as the setup trial does.
 
 ## Decision outcome
 
 **Chosen:** Option 1. Matching messages alone passes a weaker search as soon as QMD renames one; requiring positive evidence makes such a change fail closed.
+
+**Amended 2026-12-23 (Owner), after the T1 probe:** the score evidence is *at least one result has a
+vector score, and every result has a reranker score above zero*. A full search returns notes found by
+keywords only, which have no vector score
+([probe](../../../../experiments/semantic-search/RESULTS.md)).
 
 ## Consequences
 

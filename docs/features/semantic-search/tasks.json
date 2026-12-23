@@ -17,7 +17,7 @@
         "docs/features/semantic-search/contracts/cli.md"
       ],
       "file": "docs/features/semantic-search/tasks/probe-qmd-search-output.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

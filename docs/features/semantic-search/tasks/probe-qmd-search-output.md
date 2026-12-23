@@ -9,8 +9,8 @@ files_hint: ["experiments/semantic-search/","docs/features/semantic-search/adr/"
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Probe what qmd 2.9.0 reports for a full and a weakened search

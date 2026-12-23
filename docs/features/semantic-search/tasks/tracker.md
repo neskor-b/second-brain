@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | Probe what qmd 2.9.0 reports for a full and a weakened search | docs | neskor | S | — | todo | — |
+| T1 | Probe what qmd 2.9.0 reports for a full and a weakened search | docs | neskor | S | — | done | COMMIT |
 | T2 | Add query-text preparation and result shaping in scripts/lib/search.mjs | domain | neskor | S | — | todo | — |
 | T3 | Check that every non-empty indexed note is fully embedded by the chosen model | infra | neskor | S | T1 | todo | — |
 | T4 | Add `qmd.mjs search <vault>`: preconditions, refresh, query and progress | ports | neskor | M | T2 | todo | — |

@@ -56,7 +56,8 @@ The first failure ends the run.
    embedding model.
 6. Refresh: `update`, then `embed`, with no time limit.
 7. Every non-empty indexed note has all its chunks embedded by the chosen model.
-8. Query, then the evidence checks of ADR-0002.
+8. Query, then the evidence checks of ADR-0002: no known failure message; at least one result has a
+   vector score and every result has a reranker score above zero.
 
 ## Success
 
