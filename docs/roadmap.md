@@ -101,6 +101,6 @@ reconnoitred; step 9 waits for it too.
 | Step | Shipped | Link |
 |---|---|---|
 | 1 · Plugin skeleton | 2026-11-29 | [scaffold tasks](features/_scaffold/tasks.json) |
-| 2 · Zettelkasten skills | 2026-12-23 | [changelog](features/zettelkasten-skills/changelog.md) |
+| 2 · Zettelkasten skills | 2026-12-23 | [changelog](features/zettelkasten-skills/changelog.md) · [PR #3](https://github.com/neskor-b/second-brain/pull/3) |
 | 3 · New-vault setup | 2026-12-23 | [changelog](features/vault-setup/changelog.md) |
 | 4 · Semantic search-before-create | 2026-12-23 | [changelog](features/semantic-search/changelog.md) |
