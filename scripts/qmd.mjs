@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The only entry point to QMD (ADR-0003). Skills call
-// `node <plugin-root>/scripts/qmd.mjs <command> [vault]`. Search and refresh arrive in step 4.
+// `node <plugin-root>/scripts/qmd.mjs <command> [vault]`. `search` reads the thought from stdin.
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -14,7 +14,7 @@ import {
   modelState,
 } from "./lib/model-state.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
-import { SAMPLE_NAME } from "./lib/search.mjs";
+import { queryLine, SAMPLE_NAME, shapeResults } from "./lib/search.mjs";
 import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker, writeMarker } from "./lib/vault-state.mjs";
@@ -67,13 +67,16 @@ async function download(vault) {
 
 const requireModels = () => {
   const { missing } = modelState(homedir());
-  if (missing.length > 0) throw new CliError(`models.missing: not downloaded: ${missing.join(", ")}`);
+  if (missing.length > 0) {
+    throw new CliError(`models.missing: not downloaded: ${missing.join(", ")}; run vault setup again`);
+  }
 };
 
 // Indexing and embedding, without the 30-minute cap a large vault could hit.
-async function indexVault(vault) {
-  await runQmdWithProgress(["update"], { vault, label: "indexing the notes" });
-  await runQmdWithProgress(["embed", "--timeout", "0"], { vault, label: `embedding with ${MODELS.embed.file}` });
+async function indexVault(vault, { interval } = {}) {
+  await runQmdWithProgress(["update"], { vault, interval, label: "indexing the notes" });
+  const label = `embedding with ${MODELS.embed.file}`;
+  await runQmdWithProgress(["embed", "--timeout", "0"], { vault, interval, label });
 }
 
 // The index is the plugin's own derived file, so an unreadable or wrong one is replaced.
@@ -182,6 +185,78 @@ async function trial(vault) {
   return { state: "ready", embeddingModel: "Qwen3-Embedding-0.6B" };
 }
 
+const SEARCH_PROGRESS_MS = 15_000;
+// More than the five that are returned, so a leftover trial sample does not cost a result.
+const QUERY = ["query", "--json", "--explain", "-n", "10", "-c", COLLECTION];
+
+async function readThought() {
+  process.stdin.setEncoding("utf8");
+  let text = "";
+  for await (const chunk of process.stdin) text += chunk;
+  const line = queryLine(text);
+  if (!line) throw new CliError("search.empty_query: there is no text to search for; send the thought on stdin", 2);
+  return line;
+}
+
+function requirePrerequisites() {
+  const problem = qmdProblem();
+  const missing = missingPrerequisites({ hasQmd: problem === null });
+  if (missing.length === 0) return;
+  const named = missing.map((item) => `${item.name} (${item.howToGet})`).join(", ");
+  const why = problem && problem !== "qmd not found" ? `; the installed qmd does not run: ${problem}` : "";
+  throw new CliError(`search.prerequisite_missing: missing ${named}${why}`);
+}
+
+const INDEX_PROBLEMS = {
+  absent: "there is no search index",
+  unreadable: "the search index cannot be read",
+  wrong_model: "the search index was built with another model",
+};
+
+async function requireIndex(vault) {
+  if (await hasForeignCollections(vault)) {
+    throw new CliError(
+      "index.foreign_collections: the index reads other folders than this vault; run vault setup again",
+    );
+  }
+  const state = await indexState(vault);
+  if (state !== "ok") throw new CliError(`index.${state}: ${INDEX_PROBLEMS[state]}; run vault setup again`);
+}
+
+// The full related-note search, in the contract's order; the first failure ends it.
+async function search(vault) {
+  const line = await readThought();
+  assertAcceptedVault(vault);
+  if (readMarker(vault).state !== "ready") {
+    throw new CliError("search.not_ready: search is not proven for this vault yet; run vault setup again");
+  }
+  requirePrerequisites();
+  requireModels();
+  await requireIndex(vault);
+  const progress = { vault, interval: SEARCH_PROGRESS_MS };
+  try {
+    await indexVault(vault, progress);
+  } catch (error) {
+    throw new CliError(`index.refresh_failed: ${error.message}; retry`);
+  }
+  let output;
+  try {
+    output = await runQmdWithProgress([...QUERY, "--", line], {
+      ...progress,
+      label: "searching the notes",
+      quiet: true,
+    });
+  } catch (error) {
+    throw new CliError(`search.query_failed: ${error.message}; retry`);
+  }
+  try {
+    return { results: shapeResults(JSON.parse(output.stdout)) };
+  } catch {
+    // The parser's own message would quote note text, over several lines.
+    throw new CliError("search.query_failed: qmd's output could not be read; retry");
+  }
+}
+
 // `vault` says whether the command takes the chosen folder.
 const commands = {
   version: { vault: false, run: () => ({ qmd: parseVersion(runQmd(["--version"])) }) },
@@ -189,6 +264,7 @@ const commands = {
   download: { vault: true, run: download },
   rebuild: { vault: true, run: rebuild },
   trial: { vault: true, run: trial },
+  search: { vault: true, run: search },
 };
 
 await runMain(async ([name, ...args]) => {

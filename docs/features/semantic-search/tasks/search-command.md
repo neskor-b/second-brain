@@ -9,8 +9,8 @@ files_hint: ["scripts/qmd.mjs","scripts/lib/qmd-process.mjs","scripts/lib/vault-
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Add `qmd.mjs search <vault>`: preconditions, refresh, query and progress

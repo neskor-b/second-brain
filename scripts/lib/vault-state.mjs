@@ -77,7 +77,7 @@ export const linkedPath = (vaultDir) =>
   });
 
 export const linkedRefusal = (path) =>
-  `vault.linked_folder: ${path} is a link; setup writes only inside the vault, so replace it with a real one`;
+  `vault.linked_folder: ${path} is a link; the plugin writes only inside the vault, so replace it with a real one`;
 
 /** The nearest vault strictly above `path`, or null. */
 export function findEnclosingVault(path) {

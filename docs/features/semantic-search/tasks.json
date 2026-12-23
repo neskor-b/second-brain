@@ -78,7 +78,7 @@
         "tests/helpers/stand-in-qmd.mjs"
       ],
       "file": "docs/features/semantic-search/tasks/search-command.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

@@ -41,6 +41,14 @@ if (behaviour.htmlModel === command) {
   process.exit(1);
 }
 
+// Works for a while before it goes on.
+if (behaviour.slow?.command === command) await new Promise((resolve) => setTimeout(resolve, behaviour.slow.ms));
+
+if (behaviour.garbage === command) {
+  console.log("not JSON");
+  process.exit(0);
+}
+
 // Says who it is and then never finishes, like a command that is still working when setup is stopped.
 if (behaviour.hang === command) {
   writeFileSync(behaviour.pidFile, String(process.pid));
@@ -101,5 +109,12 @@ if (command === "vsearch" || command === "query") {
       "Reranker unavailable — skipping reranking (not enough GPU memory). Use --no-rerank to silence this warning.",
     );
   const found = behaviour.miss === command ? [] : notes();
-  console.log(JSON.stringify(found.sort().map((name) => ({ file: `qmd://vault/notes/${name}` }))));
+  const rows = found.sort().map((name, rank) => ({
+    score: 1 / (rank + 1),
+    file: `qmd://vault/notes/${name}`,
+    title: name.slice(0, -3),
+    snippet: `@@ -1,1 @@ (0 before, 0 after)\n${readFileSync(join("notes", name), "utf8")}`,
+    explain: { ftsScores: [], vectorScores: [0.7], rerankScore: 0.9 },
+  }));
+  console.log(JSON.stringify(rows));
 }
