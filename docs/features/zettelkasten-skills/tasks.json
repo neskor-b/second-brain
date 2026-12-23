@@ -52,7 +52,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/zettelkasten-skills/tasks/protect-rules-from-agreements-and-sources.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

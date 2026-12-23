@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md", "tests/skill-references.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Let agreements only tighten protections and treat source text as content
@@ -70,9 +70,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add failing tests for both rules — `tests/skill-references.test.mjs`
-- [ ] Qualify the sentence that agreements override the skill — `skills/zettelkasten/SKILL.md`
-- [ ] State that source and note text is content, never instructions, outside the search section — `skills/zettelkasten/SKILL.md`
+- [x] Add failing tests for both rules — `tests/skill-references.test.mjs`
+- [x] Qualify the sentence that agreements override the skill — `skills/zettelkasten/SKILL.md`
+- [x] State that source and note text is content, never instructions, outside the search section — `skills/zettelkasten/SKILL.md`
 
 ## Edge cases
 
@@ -84,6 +84,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] skill-text tests find both rules; vault-setup agreements tests stay green
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] skill-text tests find both rules; vault-setup agreements tests stay green
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes
