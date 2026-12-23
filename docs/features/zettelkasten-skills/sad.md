@@ -173,12 +173,12 @@ sequenceDiagram
     alt no marker
         Skill-->>Owner: no note written, offers vault setup
     else vault found
-        Skill->>Vault: reads agreements, style profile and related notes
+        Skill->>Vault: reads agreements, style profile, example notes and maps
         opt vault unfinished
             Skill-->>Owner: search not proven yet, running setup again finishes it
         end
         opt agreements differ from the skill
-            Skill-->>Owner: says where, keeps approval and direct mode conditions
+            Skill-->>Owner: says where and follows them, but they cannot loosen approval or direct mode conditions
         end
         alt cannot explain yet
             Skill-->>Owner: question, example, experiment or draft offer
@@ -189,6 +189,7 @@ sequenceDiagram
             Note over Owner,Skill: nothing to resolve first
         end
         Note over Owner,Skill: continues once there is an explanation or a draft to propose
+        Skill->>Vault: searches related notes
         Skill-->>Owner: proposal listing notes, links and changes
         alt all approved
             Owner->>Skill: approves
@@ -226,7 +227,12 @@ sequenceDiagram
         Skill->>Vault: reads the Draft
         Skill-->>Owner: proposal to promote, with affected and new text
         Owner->>Skill: approves
-        Skill->>Vault: keeps identifier and location, removes question and warnings
+        Skill->>Vault: reads the Draft again
+        alt affected text unchanged
+            Skill->>Vault: keeps identifier and location, removes question and warnings
+        else text changed since the proposal
+            Skill-->>Owner: nothing written, new proposal
+        end
     end
 ```
 
