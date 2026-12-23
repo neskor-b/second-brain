@@ -161,3 +161,7 @@ const kept = [
 for (const [rule, file, pattern] of kept) {
   test(`the zettelkasten skill keeps ${rule}`, () => assert.match(flat(file), pattern));
 }
+
+test("the always-loaded rules keep the full text of new notes out of a proposal", () => {
+  assert.match(skillRules("Mode and approval"), /leave the full text of new notes out of the proposal/i);
+});

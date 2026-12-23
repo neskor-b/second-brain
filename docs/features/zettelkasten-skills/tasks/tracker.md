@@ -15,6 +15,6 @@
 | T7 | Apply Direct mode only on request and define the trial note | app | neskor | S | T6 | done | COMMIT |
 | T8 | Add skill-text tests for criteria the skill already meets | tests | neskor | S | T7 | done | COMMIT |
 | T9 | Write the headless scenarios and their temporary vault setup | docs | neskor | S | — | done | COMMIT |
-| T10 | Run the headless scenarios and record the results | tests | neskor | S | T8, T9 | todo | — |
+| T10 | Run the headless scenarios and record the results | tests | neskor | S | T8, T9 | done | COMMIT |
 
 **Total:** 10 tasks, each at most one day.

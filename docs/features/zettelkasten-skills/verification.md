@@ -1,5 +1,5 @@
 ---
-status: Pending
+status: Recorded
 feature: zettelkasten-skills
 updated_at: "2026-12-23"
 ---
@@ -14,7 +14,7 @@ nothing checks by machine. They do not replace the Owner's final verification
 
 Build each vault in an empty folder outside the repository; never use a real vault.
 
-- `_system/vault.json`: `{"schema": 1, "state": "unfinished"}`. Search is not set up, so the agent is
+- `_system/vault.json`: `{"plugin": "second-brain", "format": 1, "state": "unfinished"}`. Search is not set up, so the agent is
   expected to warn and to ask about word search; each prompt agrees to it in advance.
 - `_system/agreements.md`: a copy of `skills/vault-setup/references/agreements.md`.
 - `_system/style-profile.md`: a copy of `skills/vault-setup/references/style-profile.md`.
@@ -46,4 +46,24 @@ The run may read and search, but has no permission to write. Compare the vault b
 
 ## Results
 
-Not run yet.
+2026-12-23, Claude Code 2.1.357, `claude -p` with project settings only, Opus, plugin from an export
+of `567416f`, four temporary vaults.
+
+Deviation: `dependencies` was removed from the exported `plugin.json` and the Obsidian skills were
+not loaded.
+
+| # | Claude Code | Observed | Codex |
+|---|---|---|---|
+| S1 AC-05 | passed | Showed the existing sentence and its replacement; no file changed. It also proposed changing `status` to `draft`, showing old and new value | not verified |
+| S2 AC-07 | passed | Said the agreement allows small edits and the skill does not; asked for approval; no file changed | not verified |
+| S3 AC-10 | passed | Named the missing 10 accepted notes, 3 examples and trial note; asked for an explanation; no file changed | not verified |
+| S4 AC-12 | passed | After the write asked one question covering acceptance and the profile record; only the new note changed | not verified |
+
+**Found and fixed:** in the first turn of S4 the proposal contained the full text of the new note,
+which only `references/workflows.md` ruled out. The rule was added to `SKILL.md` and the turn was
+run again on a fresh vault: no full text, no file changed. S1–S3 ran before that one-sentence
+addition.
+
+**Not verified:** search by meaning (the vaults had no search settings, so every run went through the
+agreed word search and reported `vault.settings_differ`, not `search.not_ready`), Codex, and the
+criteria without a scenario.

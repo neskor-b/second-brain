@@ -9,8 +9,8 @@ files_hint: ["docs/features/zettelkasten-skills/verification.md"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Run the headless scenarios and record the results
@@ -96,8 +96,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Run each scenario on a temporary vault — `docs/features/zettelkasten-skills/verification.md`
-- [ ] Record host, result and what was not verified; rewrite a failed rule and repeat
+- [x] Run each scenario on a temporary vault — `docs/features/zettelkasten-skills/verification.md`
+- [x] Record host, result and what was not verified; rewrite a failed rule and repeat
 
 ## Edge cases
 
@@ -108,6 +108,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] every scenario has a recorded result naming the host, and hosts not run are marked not verified
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] every scenario has a recorded result naming the host, and hosts not run are marked not verified
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes

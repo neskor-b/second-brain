@@ -48,7 +48,7 @@ explanation, and only for that request; the next one is guided again.
 
 **Both modes need a short proposal before any write.** List the candidate thoughts, the action
 (create, update, draft), the reason, the intended links and substantive corrections, plus any map,
-source or style-profile change. Wait for approval of that concrete list, then write only what was
+source or style-profile change. Leave the full text of new notes out of the proposal. Wait for approval of that concrete list, then write only what was
 approved. Anything further or materially different goes back to a proposal. When only part is
 approved, a link to a note that was not approved does not: leave it out and say so. Any other change
 of content, or a new file, needs a new proposal.
