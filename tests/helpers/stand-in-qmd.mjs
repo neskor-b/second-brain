@@ -1,0 +1,101 @@
+// A stand-in `qmd` for failures that the real one cannot be provoked into. It indexes `notes/`
+// into a minimal index and answers searches; FAKE_QMD (JSON) says how it should misbehave.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { MODELS } from "../../scripts/lib/search-settings.mjs";
+
+const behaviour = JSON.parse(process.env.FAKE_QMD ?? "{}");
+const [command] = process.argv.slice(2);
+
+// As Node prints an uncaught error: the source line first, the version last.
+const crash = (message) => {
+  console.error(
+    [
+      "file:///qmd/dist/llm.js:12",
+      "        throw error;",
+      "        ^",
+      "",
+      message,
+      "    at pullModels (file:///qmd/dist/llm.js:12:9)",
+      "",
+      "Node.js v24.18.0",
+    ].join("\n"),
+  );
+  process.exit(1);
+};
+
+const notes = () => readdirSync("notes").filter((name) => name.endsWith(".md"));
+
+if (behaviour.fail === command) {
+  console.error("model failed to load");
+  process.exit(1);
+}
+
+// As qmd reports an error it caught: the message first, then its own advice.
+if (behaviour.htmlModel === command) {
+  console.error("QMD Warning: no GPU acceleration, running on CPU (slow). Run 'qmd doctor' for device diagnostics.");
+  console.error("Downloaded model file is an HTML page, not a GGUF model (1.2 KB).");
+  console.error("Something is intercepting the download from huggingface.co.");
+  console.error("If qmd still behaves unexpectedly, run 'qmd doctor' for diagnostics.");
+  process.exit(1);
+}
+
+// Says who it is and then never finishes, like a command that is still working when setup is stopped.
+if (behaviour.hang === command) {
+  writeFileSync(behaviour.pidFile, String(process.pid));
+  await new Promise((resolve) => setTimeout(resolve, 60_000));
+}
+
+// As qmd 2.9.0 does without a network: a cached file is deleted before the download that fails.
+if (command === "pull") {
+  const cache = join(process.env.HOME, ".cache", "qmd", "models");
+  mkdirSync(cache, { recursive: true });
+  for (const [, uri] of readFileSync(".qmd/index.yml", "utf8").matchAll(/: (hf:\S+)/g)) {
+    const { file } = Object.values(MODELS).find((model) => model.uri === uri);
+    const path = join(cache, file);
+    // The connection drops after a download, before qmd can confirm the file it then sees again.
+    if (behaviour.dropsAfterDownload && existsSync(path)) {
+      rmSync(path);
+      crash("StatusCodeError: connection lost");
+    }
+    if (behaviour.offline?.includes(file)) {
+      rmSync(path, { force: true });
+      console.error("Gathering information");
+      crash("StatusCodeError: no network (Status code: 403)");
+    }
+    if (!existsSync(path)) writeFileSync(path, "");
+    // The file is in place and qmd is still busy confirming it.
+    if (behaviour.hang === "pulled") {
+      writeFileSync(behaviour.pidFile, String(process.pid));
+      await new Promise((resolve) => setTimeout(resolve, 60_000));
+    }
+  }
+}
+
+if (command === "update" || command === "embed") {
+  const db = new DatabaseSync(".qmd/index.sqlite");
+  db.exec(`CREATE TABLE IF NOT EXISTS documents (collection TEXT, path TEXT, hash TEXT, active INTEGER);
+           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT);
+           DELETE FROM documents`);
+  for (const name of notes()) db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, 1)").run(`notes/${name}`, name);
+  if (command === "embed" && !behaviour.noVectors) {
+    db.exec("DELETE FROM content_vectors");
+    for (const name of notes()) {
+      db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?)").run(name, behaviour.model ?? MODELS.embed.uri);
+    }
+  }
+  db.close();
+}
+
+if (command === "vsearch" || command === "query") {
+  if (behaviour.expansionFails && command === "query")
+    console.error("Structured query expansion failed: Error: no memory");
+  // As qmd 2.9.0 does without memory for the reranker: it says so, keeps every result and exits 0.
+  if (behaviour.rerankFails && command === "query")
+    console.error(
+      "Reranker unavailable — skipping reranking (not enough GPU memory). Use --no-rerank to silence this warning.",
+    );
+  const found = behaviour.miss === command ? [] : notes();
+  console.log(JSON.stringify(found.sort().map((name) => ({ file: `qmd://vault/notes/${name}` }))));
+}

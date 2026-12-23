@@ -1,0 +1,73 @@
+import { spawn } from "node:child_process";
+import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { setTimeout } from "node:timers/promises";
+import { MODELS } from "../../scripts/lib/search-settings.mjs";
+import { put, root, tmp } from "./vault.mjs";
+
+/** A HOME whose QMD model cache holds empty stand-ins for the named models. */
+export const homeWithModels = (names = Object.keys(MODELS)) => {
+  const home = tmp();
+  for (const name of names) put(home, `.cache/qmd/models/${MODELS[name].file}`);
+  return home;
+};
+
+/** A stand-in `qmd` in its own folder; `body` is shell run after the call is logged. */
+export const fakeQmd = (body = "") => {
+  const dir = tmp();
+  const log = join(dir, "calls");
+  writeFileSync(
+    join(dir, "qmd"),
+    `#!/bin/sh\nPATH=/usr/bin:/bin\necho "$@" >> "${log}"\n[ "$1" = "--version" ] && { echo "qmd 2.9.0"; exit 0; }\n${body}\n`,
+  );
+  chmodSync(join(dir, "qmd"), 0o755);
+  return { dir, log };
+};
+
+/**
+ * Runs `qmd.mjs` against a stand-in that hangs in `hang`, sends SIGTERM once it does, and resolves
+ * with the result and whether the hanging process is still alive.
+ */
+export const interrupt = async (command, vault, { hang, home }) => {
+  const qmd = fakeQmd(`exec "${process.execPath}" "${join(root, "tests", "helpers", "stand-in-qmd.mjs")}" "$@"`);
+  const pidFile = join(tmp(), "pid");
+  const temporary = tmp();
+  const env = {
+    ...process.env,
+    PATH: qmd.dir,
+    HOME: home,
+    TMPDIR: temporary,
+    FAKE_QMD: JSON.stringify({ hang, pidFile }),
+  };
+  const child = spawn(process.execPath, [join(root, "scripts", "qmd.mjs"), command, vault], { env });
+  let stderr = "";
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk;
+  });
+  const closed = new Promise((resolve) => child.on("close", (status, signal) => resolve({ status, signal })));
+  while (!existsSync(pidFile) || !readFileSync(pidFile, "utf8")) await setTimeout(20);
+  child.kill("SIGTERM");
+  const result = await closed;
+  let alive = true;
+  try {
+    process.kill(Number(readFileSync(pidFile, "utf8")), "SIGKILL");
+  } catch {
+    alive = false;
+  }
+  return { ...result, stderr, alive, temporary, log: qmd.log };
+};
+
+/** A minimal QMD index: one active document per `[path, embedding model]`. */
+export const writeIndex = (vault, documents) => {
+  const { DatabaseSync } = createRequire(import.meta.url)("node:sqlite");
+  put(vault, ".qmd/keep");
+  const db = new DatabaseSync(join(vault, ".qmd", "index.sqlite"));
+  db.exec(`CREATE TABLE IF NOT EXISTS documents (collection TEXT, path TEXT, hash TEXT, active INTEGER);
+           CREATE TABLE IF NOT EXISTS content_vectors (hash TEXT, seq INTEGER, model TEXT)`);
+  for (const [path, model] of documents) {
+    db.prepare("INSERT INTO documents VALUES ('vault', ?, ?, 1)").run(path, path);
+    db.prepare("INSERT INTO content_vectors VALUES (?, 0, ?)").run(path, model);
+  }
+  db.close();
+};

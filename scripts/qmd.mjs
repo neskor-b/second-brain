@@ -1,17 +1,204 @@
 #!/usr/bin/env node
-// The only entry point to QMD (ADR-0003). Skills call `node <plugin-root>/scripts/qmd.mjs <cmd>`.
-// Subcommands: version. Search and index refresh arrive in roadmap steps 3–4.
+// The only entry point to QMD (ADR-0003). Skills call
+// `node <plugin-root>/scripts/qmd.mjs <command> [vault]`. Search and refresh arrive in step 4.
+import { randomUUID } from "node:crypto";
+import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
-import { parseVersion, runQmd } from "./lib/qmd-process.mjs";
+import {
+  hasForeignCollections,
+  indexModels,
+  indexState,
+  missingPrerequisites,
+  modelState,
+} from "./lib/model-state.mjs";
+import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
+import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
+import { vaultPath } from "./lib/vault-path.mjs";
+import { readMarker, writeMarker } from "./lib/vault-state.mjs";
 
-const commands = {
-  version: () => printJson({ qmd: parseVersion(runQmd(["--version"])) }),
+// Null when qmd runs, else why it does not; "qmd not found" means it is not installed at all.
+const qmdProblem = () => {
+  try {
+    runQmd(["--version"]);
+    return null;
+  } catch (error) {
+    return error.message;
+  }
 };
 
-await runMain(async ([command, ...rest]) => {
-  const handler = commands[command];
-  if (!handler) {
-    throw new CliError(`unknown command "${command ?? ""}" (expected: ${Object.keys(commands).join(", ")})`, 2);
+async function check(vault) {
+  const problem = qmdProblem();
+  const missing = missingPrerequisites({ hasQmd: problem === null });
+  if (problem !== null && problem !== "qmd not found") {
+    const qmd = missing.find((item) => item.name === "qmd");
+    qmd.howToGet += ` (the installed qmd does not run: ${problem})`;
   }
-  await handler(rest);
+  const ok = missing.length === 0;
+  return {
+    prerequisites: { ok, missing },
+    models: ok ? modelState(homedir()) : null,
+    index: ok ? await indexState(vault) : null,
+  };
+}
+
+// Fetches the missing models into the machine's shared cache; writes nothing in the vault.
+async function download(vault) {
+  assertAcceptedVault(vault);
+  const before = modelState(homedir());
+  if (before.missing.length === 0) return { downloaded: [], downloadBytes: 0 };
+  for (const name of before.missing) {
+    let cause = "qmd finished without the file";
+    try {
+      await pullModel(MODELS[name].uri, { label: `downloading the ${name} search model` });
+    } catch (error) {
+      // A stop ends the download, even when the file is already in place.
+      if (error.stoppedBy) throw new CliError(`models.download_failed: ${error.message}; run setup again`);
+      cause = error.message;
+    }
+    if (modelState(homedir()).missing.includes(name)) {
+      throw new CliError(`models.download_failed: could not download the ${name} model: ${cause}; run setup again`);
+    }
+  }
+  return { downloaded: before.missing, downloadBytes: before.downloadBytes };
+}
+
+const requireModels = () => {
+  const { missing } = modelState(homedir());
+  if (missing.length > 0) throw new CliError(`models.missing: not downloaded: ${missing.join(", ")}`);
+};
+
+// Indexing and embedding, without the 30-minute cap a large vault could hit.
+async function indexVault(vault) {
+  await runQmdWithProgress(["update"], { vault, label: "indexing the notes" });
+  await runQmdWithProgress(["embed", "--timeout", "0"], { vault, label: `embedding with ${MODELS.embed.file}` });
+}
+
+// The index is the plugin's own derived file, so an unreadable or wrong one is replaced.
+async function rebuild(vault) {
+  assertAcceptedVault(vault);
+  requireModels();
+  writeMarker(vault, "unfinished");
+  try {
+    for (const suffix of ["", "-wal", "-shm"]) rmSync(join(vault, `.qmd/index.sqlite${suffix}`), { force: true });
+    await indexVault(vault);
+  } catch (error) {
+    throw new CliError(`index.rebuild_failed: ${error.message}`);
+  }
+  return { rebuilt: true };
+}
+
+// Only the plugin's own sample matches: the prefix followed by a UUID.
+const SAMPLE_NAME = /^second-brain-trial-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.md$/;
+const SAMPLE_TEXT = "A heron counts blue umbrellas under a glass bridge.";
+const NOT_PROVEN = 'trial.model_not_proven: not ready: the invariant "search uses the chosen model" is not met';
+// Enough results for the sample to show up among the notes of a large vault.
+const SEARCH = ["--json", "-n", "50", "-c", COLLECTION];
+
+const removeSamples = (vault) => {
+  const notes = join(vault, "notes");
+  for (const name of readdirSync(notes)) {
+    if (SAMPLE_NAME.test(name)) rmSync(join(notes, name));
+  }
+};
+
+async function searchFinds(vault, args, sample) {
+  const { stdout, stderr } = await runQmdWithProgress(args, { vault, label: `checking ${args[0]}` });
+  // qmd answers without its expansion model, and exits 0, when that model fails to run.
+  if (stderr.includes("Structured query expansion failed")) {
+    throw new CliError("trial.search_failed: the query expansion model failed to run");
+  }
+  // The same for the reranker: qmd keeps every result, unranked, and exits 0.
+  if (stderr.includes("Reranker unavailable")) {
+    throw new CliError("trial.search_failed: the reranker model failed to run");
+  }
+  // The sample's name needs no encoding, so the paths are compared as qmd prints them.
+  return JSON.parse(stdout).some((result) => result.file.endsWith(`/${sample}`));
+}
+
+// Proof that the chosen model embedded the sample and that every search model finds it (ADR-0003).
+async function proveSearch(vault, sample) {
+  try {
+    await indexVault(vault);
+  } catch (error) {
+    if ((await indexState(vault)) === "wrong_model") throw new CliError(NOT_PROVEN);
+    throw error;
+  }
+  let models;
+  try {
+    models = await indexModels(vault, sample);
+  } catch {
+    throw new CliError(NOT_PROVEN);
+  }
+  if (models.length === 0) throw new CliError("trial.search_failed: the trial sample was not embedded");
+  if (models.some((model) => model !== MODELS.embed.uri) || (await indexState(vault)) !== "ok") {
+    throw new CliError(NOT_PROVEN);
+  }
+  // An intent stops qmd from skipping query expansion when keywords alone match well.
+  const searches = [
+    ["vsearch", ...SEARCH, SAMPLE_TEXT],
+    ["query", ...SEARCH, "--intent", "find the setup trial sample", SAMPLE_TEXT],
+  ];
+  for (const args of searches) {
+    if (!(await searchFinds(vault, args, sample))) {
+      throw new CliError(`trial.sample_not_found: not ready: qmd ${args[0]} did not find the trial sample`);
+    }
+  }
+}
+
+// The only path that writes `ready`.
+async function trial(vault) {
+  if (readMarker(vault).kind !== "vault") throw new CliError(`vault.not_vault: no vault marker in ${vault}`);
+  const absent = ["_system/agreements.md", "_system/style-profile.md"].filter((path) => !existsSync(join(vault, path)));
+  if (absent.length > 0) throw new CliError(`vault.files_missing: missing ${absent.join(" and ")}`);
+  assertAcceptedVault(vault);
+  requireModels();
+  if (await hasForeignCollections(vault)) {
+    throw new CliError("index.foreign_collections: the index reads other folders than this vault; rebuild it");
+  }
+  writeMarker(vault, "unfinished");
+
+  const name = `second-brain-trial-${randomUUID()}.md`;
+  let failure;
+  try {
+    removeSamples(vault);
+    writeFileSync(join(vault, "notes", name), `# Second Brain trial sample\n\n${SAMPLE_TEXT}\n\n${name}\n`);
+    await proveSearch(vault, `notes/${name}`);
+  } catch (error) {
+    failure = error;
+  }
+  try {
+    removeSamples(vault);
+    // Drop it from the derived index too: update deactivates it, cleanup deletes what is inactive.
+    await runQmdWithProgress(["update"], { vault, label: "removing the trial sample" });
+    await runQmdWithProgress(["cleanup"], { vault, label: "removing the trial sample" });
+  } catch (error) {
+    failure ??= error;
+  }
+  if (failure) {
+    throw failure.message.startsWith("trial.") ? failure : new CliError(`trial.search_failed: ${failure.message}`);
+  }
+  writeMarker(vault, "ready");
+  return { state: "ready", embeddingModel: "Qwen3-Embedding-0.6B" };
+}
+
+// `vault` says whether the command takes the chosen folder.
+const commands = {
+  version: { vault: false, run: () => ({ qmd: parseVersion(runQmd(["--version"])) }) },
+  check: { vault: true, run: check },
+  download: { vault: true, run: download },
+  rebuild: { vault: true, run: rebuild },
+  trial: { vault: true, run: trial },
+};
+
+await runMain(async ([name, ...args]) => {
+  const command = Object.hasOwn(commands, name ?? "") ? commands[name] : undefined;
+  if (!command) {
+    throw new CliError(`cli.usage: unknown command "${name ?? ""}" (expected: ${Object.keys(commands).join(", ")})`, 2);
+  }
+  if (args.length !== (command.vault ? 1 : 0)) {
+    throw new CliError(`cli.usage: qmd.mjs ${name}${command.vault ? " <vault>" : ""}`, 2);
+  }
+  printJson(await command.run(...args.map(vaultPath)));
 });

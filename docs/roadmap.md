@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-11-29"
+updated_at: "2026-12-23"
 ---
 
 # Roadmap — second-brain
@@ -21,7 +21,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 |---|---|---|:---:|---|
 | 1 | Plugin skeleton (scaffold) — one repo installable as a Claude Code and a Codex plugin: manifests, `skills/`, MCP config, passes `claude plugin validate` | idea-brief.md §5 Out of scope | S | idea |
 | 2 | Zettelkasten skills in the plugin — `obsidian-zettelkasten` as the starting point, free to be extended, split into several skills, or complemented by new ones where that improves the plugin (e.g. style calibration around `_system/style-profile.md`); `obsidian-skills` declared as a plugin dependency | idea-brief.md §7 Recommendation | M | idea |
-| 3 | New-vault setup — creates the vault layout and `_system/` (vault agreements, style profile), registers the QMD collection with Qwen3-Embedding-0.6B and makes the model actually apply (trust), no silent fallback | idea-brief.md §6 Risks | M | idea |
+| 3 | New-vault setup — creates the vault layout and `_system/` (vault agreements, style profile), registers the QMD collection with Qwen3-Embedding-0.6B and makes the model actually apply (trust), no silent fallback | idea-brief.md §6 Risks · [spec](features/vault-setup/spec.md) | S | shipped |
 | 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed after every write | idea-brief.md §2 Problem | M | idea |
 | 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope | S | idea |
 | 6 | Review command — learning review (recall, prediction, application) over existing notes, as the base skill defines it | idea-brief.md §5 Out of scope | S | idea |
@@ -51,6 +51,8 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 
 ## Decisions so far
 
+- The plugin hardcodes no language: it writes and talks in the user's language. Supersedes "Ukrainian-first" in the brief, the Destination above and the architecture map → owner, 2026-12-22, [`vault-setup` spec](features/vault-setup/spec.md)
+- D5, vault agreements only: the base skill's guided default, approval before writes, 10-note direct-mode gate and `id`/`type`/`status` schema are written into the agreements as they are; how to split the skills stays open → owner, 2026-12-22
 - Distribution: a personal Claude Code + Codex plugin in its own repo, based on `obsidian-zettelkasten` → [`docs/idea-brief.md` §7](idea-brief.md)
 - Search: QMD `query` with Qwen3-Embedding-0.6B + default reranker and query expansion; default model kept as fallback → [`experiments/retrieval-uk/RESULTS.md`](../experiments/retrieval-uk/RESULTS.md)
 - The base skill is a starting point, not a frozen contract: it may be extended, decomposed, or complemented by new skills when that improves the plugin → owner instruction in the roadmap session; [`docs/idea-brief.md` §5](idea-brief.md) marks the contract as proposed
@@ -91,3 +93,4 @@ reconnoitred.
 
 | Step | Shipped | Link |
 |---|---|---|
+| 3 · New-vault setup | 2026-12-23 | [changelog](features/vault-setup/changelog.md) |

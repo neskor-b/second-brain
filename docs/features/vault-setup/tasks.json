@@ -1,0 +1,544 @@
+{
+  "slug": "vault-setup",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Probe the QMD and Codex facts that setup depends on",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-10"
+      ],
+      "dod": "`experiments/vault-setup/FINDINGS.md` answers each checklist item with the command run and its output; the saved `index.yml` sample is the one QMD 2.9.0 wrote, unedited.",
+      "files_hint": [
+        "experiments/vault-setup/"
+      ],
+      "file": "docs/features/vault-setup/tasks/probe-qmd-and-codex.md",
+      "status": "blocked"
+    },
+    {
+      "id": "T2",
+      "title": "Add the vault marker and vault detection library",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-06",
+        "AC-08"
+      ],
+      "dod": "`node --test tests/vault-state.test.mjs` passes.",
+      "files_hint": [
+        "scripts/lib/vault-state.mjs",
+        "tests/vault-state.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/vault-marker-state.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Generate the search settings and run QMD only inside an accepted vault",
+      "layer": "infra",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-03",
+        "AC-10"
+      ],
+      "dod": "`node --test tests/search-settings.test.mjs tests/qmd.test.mjs` passes; a test proves QMD is not started on a differing settings file.",
+      "files_hint": [
+        "scripts/lib/search-settings.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/search-settings.test.mjs",
+        "tests/qmd.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/search-settings-and-qmd-env.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Add the read-only `vault.mjs plan` command",
+      "layer": "app",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-13"
+      ],
+      "dod": "`node --test tests/vault.test.mjs` passes for new, ignored-only, non-empty, nested, healthy and incomplete folders; every plan case leaves the folder byte-identical.",
+      "files_hint": [
+        "scripts/vault.mjs",
+        "tests/vault.test.mjs",
+        "tests/fixtures/"
+      ],
+      "file": "docs/features/vault-setup/tasks/vault-plan.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Add `vault.mjs apply` with marker-first repair",
+      "layer": "app",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "`node --test tests/vault.test.mjs` passes, including preservation by file comparison; a test proves the marker is written before the first area.",
+      "files_hint": [
+        "scripts/vault.mjs",
+        "tests/vault.test.mjs",
+        "tests/fixtures/"
+      ],
+      "file": "docs/features/vault-setup/tasks/vault-apply.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Add `qmd.mjs check` for prerequisites, models and index",
+      "layer": "ports",
+      "deps": [
+        "T2",
+        "T3"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-07",
+        "AC-09"
+      ],
+      "dod": "`node --test tests/qmd.test.mjs` passes for each missing prerequisite and each index value; a test proves `check` starts no QMD process inside the folder and leaves it unchanged.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/model-state.mjs",
+        "tests/qmd.test.mjs",
+        "package.json"
+      ],
+      "file": "docs/features/vault-setup/tasks/qmd-check.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Add `qmd.mjs download` and `rebuild`",
+      "layer": "ports",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-07",
+        "AC-08"
+      ],
+      "dod": "`node --test tests/qmd.test.mjs` passes for both commands, including failure and progress; a test proves no file outside `.qmd/` and the marker changes.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/qmd.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/qmd-download-rebuild.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Add `qmd.mjs trial`, the only command that writes `ready`",
+      "layer": "ports",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-03",
+        "AC-08"
+      ],
+      "dod": "`node --test tests/qmd.test.mjs` passes for success and all seven error codes; a test proves no sample is left and no other note changed.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/model-state.mjs",
+        "tests/qmd.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/qmd-trial.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Write the starting vault agreements and style-profile skeleton",
+      "layer": "docs",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-11",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "`node --test tests/skill-references.test.mjs` passes.",
+      "files_hint": [
+        "skills/vault-setup/references/",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/starting-agreements-and-style-profile.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Write the `vault-setup` skill that runs check, propose, apply, prove, report",
+      "layer": "wiring",
+      "deps": [
+        "T5",
+        "T8",
+        "T9"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-07",
+        "AC-09",
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "`npm run validate` and `node --test tests/skeleton.test.mjs` pass; one run in Claude Code on a temporary folder reaches ready, and a declined run leaves the folder unchanged.",
+      "files_hint": [
+        "skills/vault-setup/SKILL.md",
+        "skills/vault-setup/agents/openai.yaml"
+      ],
+      "file": "docs/features/vault-setup/tasks/vault-setup-skill.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Add real-QMD end-to-end tests for search scope, repair and self-containment",
+      "layer": "tests",
+      "deps": [
+        "T5",
+        "T8"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-07",
+        "AC-10"
+      ],
+      "dod": "`node --test tests/vault-setup.e2e.test.mjs` passes on the owner's Mac and is not skipped there.",
+      "files_hint": [
+        "tests/vault-setup.e2e.test.mjs",
+        "tests/fixtures/"
+      ],
+      "file": "docs/features/vault-setup/tasks/end-to-end-tests.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Update the project conventions and verify timing in both hosts",
+      "layer": "docs",
+      "deps": [
+        "T10",
+        "T11"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "`verification.md` records both host runs, both durations (≤ 180 s, ≤ 60 s) and the longest silence (≤ 60 s); `npm run check` passes.",
+      "files_hint": [
+        "AGENTS.md",
+        "docs/architecture-map.md",
+        "docs/features/vault-setup/verification.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/docs-and-host-verification.md",
+      "status": "blocked"
+    },
+    {
+      "id": "T13",
+      "title": "Keep cached models on a failed download and report the reason",
+      "layer": "ports",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-08"
+      ],
+      "dod": "Pull each missing model by itself from a temporary folder whose generated settings name only that model, so qmd never looks at a cached file. Put the failure's cause in `models.download_failed`.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/qmd-download-rebuild.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/keep-cached-models.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Refuse linked system folders and an index with other collections",
+      "layer": "ports",
+      "deps": [
+        "T13"
+      ],
+      "acs": [],
+      "dod": "A symlinked `.qmd`, area or index is refused before anything is written. An index whose collections are not the generated one is `unreadable` (rebuilt after approval) and the trial does not start qmd on it.",
+      "files_hint": [
+        "scripts/vault.mjs",
+        "scripts/qmd.mjs",
+        "scripts/lib/"
+      ],
+      "file": "docs/features/vault-setup/tasks/refuse-links-and-foreign-index.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Continue after an interrupted first marker write and keep one error shape",
+      "layer": "domain",
+      "deps": [
+        "T14"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "A folder holding only `_system/` with temporary marker files counts as new. An unreadable marker is `vault.bad_marker`; an unknown command is `cli.usage`.",
+      "files_hint": [
+        "scripts/vault.mjs",
+        "scripts/qmd.mjs",
+        "scripts/lib/vault-state.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/interrupted-marker-and-error-shape.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Clean up an interrupted trial and accept any note name",
+      "layer": "ports",
+      "deps": [
+        "T15"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "SIGINT, SIGTERM or SIGHUP stops qmd, removes the sample and exits non-zero. A search result path with `%` does not fail the trial.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/qmd-trial.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/trial-signals-and-names.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Fix the skill instructions and the language wording",
+      "layer": "docs",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "The trial runs like the download when it has much to index; the script path is quoted; no text says the plugin is Ukrainian-first.",
+      "files_hint": [
+        "skills/vault-setup/SKILL.md",
+        ".claude-plugin/",
+        ".codex-plugin/",
+        "package.json",
+        "README.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/review-text-fixes.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Report the cause of a failed qmd run, not its last line",
+      "layer": "ports",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "With multi-line stderr as qmd and Node print it, the reported reason is the error line, not the Node version or the qmd doctor hint.",
+      "files_hint": [
+        "scripts/lib/qmd-process.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/vault-setup/tasks/report-failure-cause.md",
+      "status": "done"
+    },
+    {
+      "id": "T19",
+      "title": "Pull a model beside local placeholders and pin that cached models survive",
+      "layer": "ports",
+      "deps": [
+        "T18"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-08"
+      ],
+      "dod": "The pull settings name the model once; the other roles are a local placeholder. A test fails if the pull can see cached models.",
+      "files_hint": [
+        "scripts/lib/search-settings.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/",
+        "docs/features/vault-setup/contracts/cli.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/pin-cached-models.md",
+      "status": "done"
+    },
+    {
+      "id": "T20",
+      "title": "Test the link refusal of download, rebuild and trial",
+      "layer": "tests",
+      "deps": [
+        "T19"
+      ],
+      "acs": [],
+      "dod": "Removing the link check in assertAcceptedVault makes a test fail.",
+      "files_hint": [
+        "tests/qmd-trial.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/test-linked-folders-in-qmd.md",
+      "status": "done"
+    },
+    {
+      "id": "T21",
+      "title": "Finish the trial when the progress pipe is closed",
+      "layer": "ports",
+      "deps": [
+        "T20"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "A closed stderr does not crash the trial; no sample is left.",
+      "files_hint": [
+        "scripts/lib/qmd-process.mjs",
+        "tests/qmd-trial.test.mjs"
+      ],
+      "file": "docs/features/vault-setup/tasks/survive-closed-progress-pipe.md",
+      "status": "done"
+    },
+    {
+      "id": "T22",
+      "title": "List a qmd that does not run as a missing prerequisite",
+      "layer": "ports",
+      "deps": [
+        "T21"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "check lists qmd with howToGet and the reason when qmd --version fails.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/model-state.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/vault-setup/tasks/report-broken-qmd.md",
+      "status": "done"
+    },
+    {
+      "id": "T23",
+      "title": "Fix the README wording, status and Node version",
+      "layer": "docs",
+      "deps": [
+        "T22"
+      ],
+      "acs": [],
+      "dod": "No broken sentence; status names the vault-setup skill; Node >= 22.13.",
+      "files_hint": [
+        "README.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/fix-readme.md",
+      "status": "done"
+    },
+    {
+      "id": "T24",
+      "title": "Fail the trial when qmd skips the reranker",
+      "layer": "ports",
+      "deps": [
+        "T23"
+      ],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "A qmd that answers without its reranker and exits 0 ends the trial with trial.search_failed; the vault stays unfinished.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/vault-setup/tasks/fail-on-skipped-reranker.md",
+      "status": "done"
+    },
+    {
+      "id": "T25",
+      "title": "End the download at once when it is stopped",
+      "layer": "ports",
+      "deps": [
+        "T24"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "A stop signal during a pull ends download with a failure and no further pull, even if the model file is already there.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/vault-setup/tasks/stop-download-on-signal.md",
+      "status": "done"
+    },
+    {
+      "id": "T26",
+      "title": "Keep qmd warnings out of the reported failure reason",
+      "layer": "ports",
+      "deps": [
+        "T25"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08"
+      ],
+      "dod": "With a `QMD Warning:` line before the cause, the reported reason is the cause.",
+      "files_hint": [
+        "scripts/lib/qmd-process.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/vault-setup/tasks/skip-qmd-warnings-in-reason.md",
+      "status": "done"
+    },
+    {
+      "id": "T27",
+      "title": "Report download progress more often than once a minute",
+      "layer": "docs",
+      "deps": [
+        "T26"
+      ],
+      "acs": [],
+      "dod": "In a setup from an empty model cache, no gap between messages to the user is longer than 60 s.",
+      "files_hint": [
+        "skills/vault-setup/SKILL.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/report-progress-often.md",
+      "status": "done"
+    },
+    {
+      "id": "T28",
+      "title": "Report progress during a rebuild and a trial on a vault with notes",
+      "layer": "docs",
+      "deps": [
+        "T27"
+      ],
+      "acs": [],
+      "dod": "The skill sends a rebuild and a trial to the background, with the download's reporting rule, whatever the size of the vault.",
+      "files_hint": [
+        "skills/vault-setup/SKILL.md"
+      ],
+      "file": "docs/features/vault-setup/tasks/report-rebuild-progress.md",
+      "status": "done"
+    }
+  ]
+}
