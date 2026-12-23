@@ -15,7 +15,7 @@ ticket: ""
 
 ## Context
 
-QMD 2.9.0 exits successfully and returns results when parts of a search fail: a reranker that cannot load leaves every score at zero, a query that cannot be embedded drops vector search, and chunks that fail to embed are only listed in the output of `qmd embed`. Results obtained that way must not be presented as related-note search.
+QMD 2.9.0 exits successfully and returns results when parts of a search fail: a reranker that cannot load leaves every score at zero or, with no memory to rank, at 0.5, a query that cannot be embedded drops vector search, and chunks that fail to embed are only listed in the output of `qmd embed`. Results obtained that way must not be presented as related-note search.
 
 ## Decision drivers
 
@@ -35,6 +35,10 @@ QMD 2.9.0 exits successfully and returns results when parts of a search fail: a 
 vector score, and every result has a reranker score above zero*. A full search returns notes found by
 keywords only, which have no vector score
 ([probe](../../../../experiments/semantic-search/RESULTS.md)).
+
+**Amended 2026-12-23, after review:** qmd 2.9.0 gives every result 0.5 when it has no memory to rank,
+so results that all score exactly 0.5 are refused too. So are its embedding-error messages, a note
+that `update` could not read, and an `embed` skipped because another run holds the lock.
 
 ## Consequences
 

@@ -49,7 +49,7 @@ approved. Anything further or materially different goes back to a proposal.
 ## Related-note search
 
 Before every proposal that creates or updates a note, search the vault for related notes by meaning,
-one run per candidate thought:
+one run per candidate thought, one after another, never two at once:
 
 ```bash
 node "<skill-folder>/../../scripts/qmd.mjs" search "<vault>" <<'SECOND_BRAIN_THOUGHT'

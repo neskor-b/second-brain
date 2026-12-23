@@ -74,11 +74,28 @@ const requireModels = () => {
 };
 
 // Indexing and embedding, without the 30-minute cap a large vault could hit.
+// Returns what `update` warned about.
 async function indexVault(vault, { interval } = {}) {
-  await runQmdWithProgress(["update"], { vault, interval, label: "indexing the notes" });
+  const update = await runQmdWithProgress(["update"], { vault, interval, label: "indexing the notes" });
   const label = `embedding with ${MODELS.embed.file}`;
-  await runQmdWithProgress(["embed", "--timeout", "0"], { vault, interval, label });
+  const embed = await runQmdWithProgress(["embed", "--timeout", "0"], { vault, interval, label });
+  // qmd skips embedding, and exits 0, while another run holds its lock.
+  if (`${embed.stdout}${embed.stderr}`.includes("Another embed process is already running")) {
+    throw new CliError("another search is refreshing the index");
+  }
+  return update.stderr;
 }
+
+// Notes `update` passed over and exited 0: the index keeps their old text, or lacks them.
+// A file that links outside the vault is skipped on purpose.
+const UNREAD = /(?:Skipped unreadable file|Skipped file over [^:]*|Collection root not found[^:]*): (.+)/g;
+
+const unreadNotes = (warnings) =>
+  [...warnings.matchAll(UNREAD)].map(([line, path]) => (line.startsWith("Collection root") ? line : path.trim()));
+
+/** The first ten names, then how many more there are. */
+const listed = (names) =>
+  `${names.slice(0, 10).join(", ")}${names.length > 10 ? ` and ${names.length - 10} more` : ""}`;
 
 // The index is the plugin's own derived file, so an unreadable or wrong one is replaced.
 async function rebuild(vault) {
@@ -233,9 +250,8 @@ async function requireVectors(vault) {
     throw new CliError("index.unreadable: the search index cannot be read; run vault setup again");
   }
   if (coverage.incomplete.length > 0) {
-    const named = coverage.incomplete.slice(0, 10).join(", ");
-    const more = coverage.incomplete.length > 10 ? ` and ${coverage.incomplete.length - 10} more` : "";
-    throw new CliError(`index.incomplete_vectors: search cannot see ${named}${more}; fix these notes, then retry`);
+    const named = listed(coverage.incomplete);
+    throw new CliError(`index.incomplete_vectors: search cannot see ${named}; fix these notes, then retry`);
   }
   return coverage;
 }
@@ -251,10 +267,15 @@ async function search(vault) {
   requireModels();
   await requireIndex(vault);
   const progress = { vault, interval: SEARCH_PROGRESS_MS };
+  let warnings;
   try {
-    await indexVault(vault, progress);
+    warnings = await indexVault(vault, progress);
   } catch (error) {
     throw new CliError(`index.refresh_failed: ${error.message}; retry`);
+  }
+  const unread = unreadNotes(warnings);
+  if (unread.length > 0) {
+    throw new CliError(`index.refresh_failed: qmd could not read ${listed(unread)}; fix these notes, then retry`);
   }
   const { hasNotes } = await requireVectors(vault);
   let output;

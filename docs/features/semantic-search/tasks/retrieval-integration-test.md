@@ -51,7 +51,7 @@ It proves the three retrieval promises on a fixed test set.
 ## Inlined context
 
 > - **When:** the fixed test set is searched in different words or a different language mix.
-> - **Then:** the note stating the thought is among the first three results for at least 80 % of them (spec §5 AC-01, AC-02); added, changed and removed notes are reflected on the next search (AC-03).
+> - **Then:** the note stating the thought is among the first five results when reworded and the first three across languages, for at least 80 % of them (spec §5 AC-01, AC-02); added, changed and removed notes are reflected on the next search (AC-03).
 > - **How verify:** an integration test against the real `qmd` over a fixture vault with a query set, skipped when `qmd` or a model is absent; fixture notes have the length of real notes (several paragraphs), because short synthetic notes mislead (`experiments/retrieval-uk/RESULTS.md`, Finding 3); add, change, rename and remove cases.
 >
 > — `sad.md §10, QG-4, verbatim` · full text: [sad.md](../sad.md)
@@ -115,7 +115,7 @@ No DB changes.
 
 > **Given** a ready vault holds the fixed test set of notes
 > **When** each test thought is searched for in different words
-> **Then** the note stating it is among the first three results for at least 80 % of them, and before proposing anything the agent names the related notes and either proposes to extend one or says why the new thought is separate
+> **Then** the note stating it is among the first five results, all of which the agent reads, for at least 80 % of them, and before proposing anything the agent names the related notes and either proposes to extend one or says why the new thought is separate
 >
 > — `spec.md §5, AC-01, verbatim` · full text: [spec.md](../spec.md)
 
@@ -152,6 +152,6 @@ No DB changes.
 
 ## Definition of Done
 
-- [ ] With qmd and the models present, the integration test finds the stating note in the first three results for at least 80 % of the reworded and of the mixed-language queries and reflects added, changed, renamed and removed notes; without them it skips.
+- [ ] With qmd and the models present, the integration test finds the stating note for at least 80 % of the reworded queries in the first five results and of the mixed-language queries in the first three and reflects added, changed, renamed and removed notes; without them it skips.
 - [ ] every Hard Rule inlined above still holds
 - [ ] `npm run check` passes

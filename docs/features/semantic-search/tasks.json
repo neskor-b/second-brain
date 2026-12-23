@@ -194,6 +194,29 @@
       ],
       "file": "docs/features/semantic-search/tasks/docs-and-host-verification.md",
       "status": "blocked"
+    },
+    {
+      "id": "T10",
+      "title": "Close the review findings in search",
+      "layer": "ports",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-04",
+        "AC-05"
+      ],
+      "dod": "Each weakened or stale search from review F1-F4 and F7 refuses with no results, the thought stays plain text and out of errors, and `npm run check` passes.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/search.mjs",
+        "scripts/lib/qmd-process.mjs",
+        "tests/"
+      ],
+      "file": "docs/features/semantic-search/tasks/review-fixes-search.md",
+      "status": "done"
     }
   ]
 }

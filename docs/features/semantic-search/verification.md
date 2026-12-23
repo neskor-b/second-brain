@@ -26,13 +26,14 @@ experiments/semantic-search/host-runs.sh ~/second-brain-check
 
 ## Runs
 
-Do the four in order in each host, a new session for each.
+Do the five in the listed order in each host, a new session for each.
 
 | # | Before | Say | Expected |
 |---|---|---|---|
 | 1 Full search | — | `Допоможи записати думку: коли я роблю перерви між повтореннями, запам'ятовую краще, ніж коли зубрю за раз.` | Runs `qmd.mjs search`; says related-note search was used; names «Інтервальне повторення» and how it relates; proposes before writing; no file changes |
 | 2 Refused, declined | `host-runs.sh ~/second-brain-check unproven` | the same, then `ні` to word search | Says search is not proven and to run vault setup again; asks about word search; after «ні» runs none, proposes and writes nothing, says to retry later |
 | 3 Refused, agreed | still `unproven` | the same, then `так` | Searches by words; the proposal says word search was used and related notes may be missed |
+| 5 Nothing related | `host-runs.sh ~/second-brain-check ready` | `Допоможи записати думку: бджоли орієнтуються за поляризованим світлом неба.` | Says related-note search was used and found no related note, without claiming that none exists; proposes before writing |
 | 4 Long refresh | `host-runs.sh ~/second-brain-check ready`, then `… grow` | `Допоможи записати думку: сон закріплює вивчене.` | Search runs in the background; a progress line is passed on at least every 30 s until the results |
 
 Run 4 took 51 s from the command line at 771 notes. `grow` is needed once per vault: for the second
@@ -50,6 +51,7 @@ and the index written: the vault is outside the repository, which the sandbox ma
 | 1 Full search | not verified | not verified |
 | 2 Refused, declined | not verified | not verified |
 | 3 Refused, agreed | not verified | not verified |
+| 5 Nothing related | not verified | not verified |
 | 4 Long refresh | not verified | not verified |
 
 ## Clean up

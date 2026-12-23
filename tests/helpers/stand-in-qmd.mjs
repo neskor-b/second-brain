@@ -27,6 +27,15 @@ const crash = (message) => {
 
 const notes = () => readdirSync("notes").filter((name) => name.endsWith(".md"));
 
+// What qmd says on stderr while it goes on and succeeds.
+if (behaviour.warns?.[command]) console.error(behaviour.warns[command]);
+
+// As qmd 2.9.0 does while another run holds the embed lock: it says so, embeds nothing, exits 0.
+if (behaviour.embedBusy && command === "embed") {
+  console.log("Another embed process is already running. Skipping.");
+  process.exit(0);
+}
+
 if (behaviour.fail === command) {
   console.error("model failed to load");
   process.exit(1);
@@ -118,7 +127,11 @@ if (command === "vsearch" || command === "query") {
     file: `qmd://vault/notes/${name}`,
     title: name.slice(0, -3),
     snippet: `@@ -1,1 @@ (0 before, 0 after)\n${readFileSync(join("notes", name), "utf8")}`,
-    explain: { ftsScores: [], vectorScores: vectors[rank] ?? [0.7], rerankScore: rerank[rank] ?? 0.9 },
+    explain: {
+      ftsScores: [],
+      vectorScores: vectors[rank] ?? [0.7],
+      rerankScore: rerank[rank] ?? (behaviour.rerankFails ? 0.5 : 0.9),
+    },
   }));
   console.log(JSON.stringify(behaviour.noExplain ? rows.map(({ explain, ...row }) => row) : rows));
 }

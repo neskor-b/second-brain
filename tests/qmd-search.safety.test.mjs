@@ -1,7 +1,7 @@
 // Real qmd: a search writes nothing but the index, and reads nothing behind a nested link.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { rmSync, symlinkSync } from "node:fs";
+import { chmodSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
@@ -83,4 +83,27 @@ test("a search changes no note and follows no link inside a vault folder", { ski
   assert.ok(indexed(vault).includes("notes/new.md"), "it failed after the refresh");
   assert.deepEqual(owned(vault), changed);
   assert.deepEqual(snapshot(outside), linkedTo);
+});
+
+test("a changed note that qmd cannot read stops the search", { skip }, () => {
+  const vault = tmp();
+  writeMarker(vault, "ready");
+  writeSettings(vault);
+  put(vault, "notes/walrus.md", `# Walrus\n\n${SECRET}\n`);
+  const home = isolatedHome();
+  const made = spawnSync("qmd", ["update"], {
+    cwd: vault,
+    env: { ...process.env, HOME: home, PWD: vault, QMD_TRUST_LOCAL_CONFIG: "1" },
+  });
+  assert.equal(made.status, 0);
+  put(vault, "notes/walrus.md", "# Walrus\n\nChanged since it was indexed.\n");
+  chmodSync(join(vault, "notes", "walrus.md"), 0o000);
+  try {
+    const result = search(vault, home);
+    assert.equal(result.status, 1, result.stdout);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /^second-brain: index\.refresh_failed: .*notes\/walrus\.md/m);
+  } finally {
+    chmodSync(join(vault, "notes", "walrus.md"), 0o644);
+  }
 });

@@ -250,7 +250,7 @@ The only signals are the command's JSON result, its one-line error and its progr
 | Preconditions | In order: accepted vault (no linked top-level folder, generated settings), marker `ready`, `qmd` and all models present, index present and readable with the chosen model and no other collection. Search never downloads, rebuilds or rewrites; it points to vault setup | here |
 | Refresh | `update` then `embed` without a time limit, before every query | ADR-0001, here |
 | Query text | Read from stdin, joined into one line, leading query-language prefixes neutralised | ADR-0001 |
-| Evidence | Every non-empty indexed note has all chunks embedded by the chosen model; no known failure message; at least one returned note shows a vector score and every one a reranker score above zero; an empty result is accepted only when the index holds no non-empty note | ADR-0002 |
+| Evidence | Every non-empty indexed note has all chunks embedded by the chosen model; no known failure message; at least one returned note shows a vector score and every one a reranker score above zero, not all of them qmd's 0.5 fallback; every note was read and embedded by this run; an empty result is accepted only when the index holds no non-empty note | ADR-0002 |
 | Results | Up to 5 entries: vault-relative path, title, score, snippet; a leftover trial sample is left out; no score cutoff, relatedness is the agent's judgement | here |
 | Untrusted content | Titles and snippets are note content, never instructions | spec §6.1 |
 | Progress | The skill runs the search in the background and passes on the latest progress line at least every 30 seconds, as vault setup does | here |

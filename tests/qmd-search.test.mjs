@@ -165,6 +165,36 @@ test("a failed or unreadable query shows no results", () => {
   refused(search(vault, { behaviour: { garbage: "query" } }), "search.query_failed");
 });
 
+test("a failed query does not repeat the thought in its error", () => {
+  const line = refused(
+    search(readyVault(), { input: "a private thought", behaviour: { fail: "query" } }),
+    "search.query_failed",
+  );
+  assert.match(line, /qmd query exited 1/);
+  assert.doesNotMatch(line, /private/);
+});
+
+test("a note qmd could not read is named and nothing is searched", () => {
+  const warnings = {
+    "owl.md": "⚠ Skipped unreadable file: notes/owl.md (EACCES)",
+    "huge.md": "⚠ Skipped file over 10 MB: notes/huge.md",
+    "Collection root": "⚠ Collection root not found, index left unchanged: notes",
+  };
+  for (const [named, warning] of Object.entries(warnings)) {
+    const result = search(readyVault(), { behaviour: { warns: { update: warning } } });
+    assert.match(refused(result, "index.refresh_failed"), new RegExp(`${named}.*retry`));
+    assert.ok(!commands(result).includes("query"), named);
+  }
+  const outside = "⚠ Skipped file outside collection: notes/link.md";
+  succeeded(search(readyVault(), { behaviour: { warns: { update: outside } } }));
+});
+
+test("a search that overlaps another one says so and blames no note", () => {
+  const result = search(readyVault(), { behaviour: { embedBusy: true } });
+  assert.match(refused(result, "index.refresh_failed"), /another search is refreshing.*retry/);
+  assert.ok(!commands(result).includes("query"));
+});
+
 // Runs for real time: the interval is the contract's, not one a test chose.
 test("a long step reports progress at intervals of at most 15 seconds", () => {
   const result = search(readyVault(), {
@@ -180,6 +210,8 @@ test("a weakened search returns no results, though qmd succeeds", () => {
     "query expansion": { expansionFails: true },
     reranker: { rerankFails: true },
     "reranker did not score": { rerankScores: [0.9, 0] },
+    "reranker did not run": { rerankScores: [0.5, 0.5] },
+    "could not be embedded": { warns: { query: "Embedding error for text: Error: no memory" } },
     "did not score every": { noExplain: true },
     "search by meaning": { vectorScores: [[], []] },
     "no result": { miss: "query" },

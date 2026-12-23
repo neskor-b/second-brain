@@ -9,11 +9,21 @@ const RESULT_LIMIT = 5;
 
 // QMD reads these at the start of a query as its own query language (ADR-0001).
 const PREFIXES = /^(?:(?:lex|vec|hyde|intent|expand):\s*)+/i;
-// And a hyphen before a word as "leave out notes with this word".
-const EXCLUSIONS = /(?<=^| )-+(?=[^ -])/g;
+// And a hyphen before a word, at the start, after a space or after a quote, as "leave out notes
+// with this word".
+const EXCLUSIONS = /(?<=^| |")-+(?=[^ -])/g;
 
 /** The thought as one line that qmd searches as plain text; "" when nothing is left to search. */
-export const queryLine = (thought) => thought.replace(/\s+/g, " ").trim().replace(PREFIXES, "").replace(EXCLUSIONS, "");
+export const queryLine = (thought) => {
+  let line = thought.replace(/\s+/g, " ").trim();
+  let previous;
+  // Removing a prefix can uncover a hyphen, and removing a hyphen can uncover a prefix.
+  do {
+    previous = line;
+    line = line.replace(PREFIXES, "").replace(EXCLUSIONS, "");
+  } while (line !== previous);
+  return line;
+};
 
 // The line range qmd puts before an excerpt.
 const SNIPPET_HEADER = /^@@ [^\n]*\n\s*/;
@@ -43,18 +53,28 @@ const FAILURE_MESSAGES = [
   ["Structured query expansion failed", "query expansion did not run"],
   ["Reranker unavailable", "the reranker did not run"],
   ["need embeddings", "search by meaning did not cover every note"],
+  // Line starts only: qmd also echoes the thought, indented in its query tree.
+  [/^(Embedding error|Batch embedding error)/m, "a text of the query could not be embedded"],
 ];
+
+// The score qmd 2.9.0 gives every result when it has no memory to rank them.
+const UNRANKED_SCORE = 0.5;
 
 /**
  * Why qmd's answer does not show that the whole search ran, or null when it does (ADR-0002).
  * `rows` are qmd's `--explain` rows; `hasNotes` says whether there is any note to find.
  */
 export function missingEvidence({ rows, stderr, hasNotes }) {
-  const said = FAILURE_MESSAGES.find(([message]) => stderr.includes(message));
+  const said = FAILURE_MESSAGES.find(([message]) =>
+    typeof message === "string" ? stderr.includes(message) : message.test(stderr),
+  );
   if (said) return said[1];
   if (hasNotes && rows.every((row) => isSample(row.file)))
     return "the search returned no result, though there are notes";
   if (!rows.every((row) => row.explain?.rerankScore > 0)) return "the reranker did not score every result";
+  if (rows.length > 0 && rows.every((row) => row.explain.rerankScore === UNRANKED_SCORE)) {
+    return "the reranker did not run";
+  }
   // A note found by keywords only has no vector score, so one result with one is the evidence.
   if (rows.length > 0 && !rows.some((row) => row.explain.vectorScores?.length > 0)) {
     return "search by meaning did not run";

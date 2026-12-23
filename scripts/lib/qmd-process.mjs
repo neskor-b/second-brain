@@ -81,7 +81,8 @@ const reason = (stderr, stdout) => {
 
 function failure(args, status, stderr, stdout) {
   const detail = reason(stderr ?? "", stdout ?? "");
-  return new CliError(`qmd ${args.join(" ")} exited ${status}${detail ? `: ${detail}` : ""}`);
+  // The command's name only: its arguments can hold the user's whole thought.
+  return new CliError(`qmd ${args[0]} exited ${status}${detail ? `: ${detail}` : ""}`);
 }
 
 /**
@@ -152,7 +153,7 @@ async function watch(args, options, { label, interval = 30_000, quiet = false, e
     });
     if (stoppedBy) {
       // Marked, so that a caller running several commands does not go on to the next one.
-      throw Object.assign(new CliError(`qmd ${args.join(" ")} was interrupted by ${stoppedBy}`), { stoppedBy });
+      throw Object.assign(new CliError(`qmd ${args[0]} was interrupted by ${stoppedBy}`), { stoppedBy });
     }
     if (status !== 0) throw failure(args, status, stderr, stdout);
     return { stdout, stderr };

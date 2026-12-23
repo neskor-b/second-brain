@@ -34,6 +34,16 @@ test("a leading hyphen does not exclude a word from the keyword search", () => {
   );
 });
 
+test("removing a hyphen never leaves a query-language prefix behind", () => {
+  for (const text of ["-vec: heron", "lex: -vec: heron", "-lex: heron", "--hyde: -intent: heron"]) {
+    assert.equal(queryLine(text), "heron", text);
+  }
+});
+
+test("a hyphen after a quote does not exclude a word either", () => {
+  assert.equal(queryLine('"SQL"-запит and "a"--b'), '"SQL"запит and "a"b');
+});
+
 test("blank text is reported as blank", () => {
   for (const text of ["", "   \n\t ", "lex:", "vec: hyde:\n"]) assert.equal(queryLine(text), "", JSON.stringify(text));
 });
@@ -92,4 +102,20 @@ test("each part that did not run is named", () => {
     [/no result/, { rows: [], stderr: "" }],
   ];
   for (const [part, search] of cases) assert.match(missingEvidence({ hasNotes: true, ...search }) ?? "", part);
+});
+
+test("a reranker that gave every result its fallback score did not run", () => {
+  const rows = [evidence([0.7], 0.5), evidence([], 0.5)];
+  assert.match(missingEvidence({ rows, stderr: "", hasNotes: true }) ?? "", /reranker did not run/);
+  assert.equal(missingEvidence({ rows: [...rows, evidence([0.7], 0.9)], stderr: "", hasNotes: true }), null);
+});
+
+test("a text that failed to embed makes the search partial", () => {
+  const rows = [evidence([0.7], 0.9)];
+  for (const stderr of ["Embedding error: Error: x", "Embedding error for text: x", "a\nBatch embedding error: x"]) {
+    assert.match(missingEvidence({ rows, stderr, hasNotes: true }) ?? "", /could not be embedded/, stderr);
+  }
+  // qmd echoes the thought in its query tree; that is not a failure.
+  const echoed = "├─ Embedding error handling in my service";
+  assert.equal(missingEvidence({ rows, stderr: echoed, hasNotes: true }), null);
 });

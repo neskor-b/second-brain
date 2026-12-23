@@ -87,7 +87,7 @@ Recorded from the source of the installed qmd (`dist/`):
 |---|---|---|
 | A chunk fails to embed: `⚠ N chunks still failed after retries` on stdout, `embed` still succeeds | `cli/qmd.js` ≈2245 | only the vector coverage check catches it |
 | Another process holds the embed lock: `embed` prints a message on stdout and succeeds | `cli/qmd.js` ≈2258 | same |
-| `Reranker unavailable — skipping reranking (…)` on stderr; scores are zero | `llm.js:1263` | message and reranker-score checks |
+| `Reranker unavailable — skipping reranking (…)` on stderr; scores are zero, or 0.5 for every result when there is no memory to rank | `llm.js:1263` | message and reranker-score checks |
 | `Structured query expansion failed:` on stderr; search goes on with the original text | `llm.js:1597` | message check only |
 
 ## Codex sandbox

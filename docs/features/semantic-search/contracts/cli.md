@@ -42,7 +42,7 @@ SECOND_BRAIN_THOUGHT
 - The skill sends the thought through a quoted heredoc, so the shell interprets nothing. No line of
   the thought may equal the delimiter; if one does, the skill chooses another delimiter.
 - The command joins the text into one line and neutralises leading `lex:`, `vec:`, `hyde:` and
-  `intent:`, so any text is searched as plain text (ADR-0001).
+  `intent:` and the hyphens qmd reads as exclusions, so any text is searched as plain text (ADR-0001).
 
 ## Order of work
 
@@ -54,10 +54,13 @@ The first failure ends the run.
 4. Node, `qmd`, SQLite and all three models are present.
 5. The index exists, is readable, holds only the generated collection and was built with the chosen
    embedding model.
-6. Refresh: `update`, then `embed`, with no time limit.
+6. Refresh: `update`, then `embed`, with no time limit. A note that `update` could not read (no
+   permission, over qmd's size limit) or an `embed` skipped because another run holds the lock ends
+   the run as `index.refresh_failed`. A link that leads outside the vault is skipped on purpose.
 7. Every non-empty indexed note has all its chunks embedded by the chosen model.
 8. Query, then the evidence checks of ADR-0002: no known failure message; at least one result has a
-   vector score and every result has a reranker score above zero.
+   vector score, every result has a reranker score above zero and not all of them score exactly 0.5
+   (qmd's fallback).
 
 ## Success
 
