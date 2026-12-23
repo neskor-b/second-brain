@@ -9,8 +9,8 @@ files_hint: ["tests/skill-references.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Add skill-text tests for criteria the skill already meets
@@ -140,8 +140,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add one assertion per listed criterion against the shipped wording — `tests/skill-references.test.mjs`
-- [ ] If a criterion has no wording to match, report it instead of editing the skill
+- [x] Add one assertion per listed criterion against the shipped wording — `tests/skill-references.test.mjs`
+- [x] If a criterion has no wording to match, report it instead of editing the skill
 
 ## Edge cases
 
@@ -152,6 +152,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] each listed criterion has an assertion that fails when its sentence is removed
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] each listed criterion has an assertion that fails when its sentence is removed
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes

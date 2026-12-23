@@ -140,3 +140,24 @@ test("direct mode runs only on request, after a trial note written without an ex
     /asked for.*only the trial note is missing/i,
   );
 });
+
+const flat = (path) => zettelkasten(path).replace(/\s+/g, " ");
+
+// Rules the skill met before this change, kept so a rewrite cannot drop them unnoticed.
+const kept = [
+  ["AC-01 links", "SKILL.md", /Link only existing notes or notes created in the same approved operation/],
+  ["AC-01 report", "SKILL.md", /Report what was created, updated, left as draft or deliberately omitted/],
+  ["AC-02 mistake", "SKILL.md", /Discuss a central misconception before finalizing its replacement/],
+  ["AC-03 no invented understanding", "references/workflows.md", /Never present your own explanation as theirs/],
+  ["AC-06 no vault", "SKILL.md", /No marker: say so and offer the `vault-setup` skill\. Write no note/],
+  ["AC-06b unfinished", "SKILL.md", /notes can be written, but say that search is not proven yet/],
+  ["AC-13 map", "references/notes.md", /framing question, selected real links and explained reading routes/],
+  ["AC-13 source", "references/notes.md", /title, locator, version or context.*Do not copy full texts/],
+  ["AC-14 unread source", "references/workflows.md", /say so and use the supplied text without claiming verification/],
+  ["AC-15 recall first", "references/workflows.md", /ask for recall before showing the explanation/],
+  ["AC-15 difficulties", "references/workflows.md", /Record learning difficulties only when asked/],
+];
+
+for (const [rule, file, pattern] of kept) {
+  test(`the zettelkasten skill keeps ${rule}`, () => assert.match(flat(file), pattern));
+}
