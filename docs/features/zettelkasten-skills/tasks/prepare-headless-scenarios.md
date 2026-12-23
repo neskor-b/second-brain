@@ -9,8 +9,8 @@ files_hint: ["docs/features/zettelkasten-skills/verification.md"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Write the headless scenarios and their temporary vault setup
@@ -96,8 +96,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Describe four scenarios with prompt, starting vault files and expected result — `docs/features/zettelkasten-skills/verification.md`
-- [ ] Describe how the temporary vault is built outside the repository; never use the Owner's real vault
+- [x] Describe four scenarios with prompt, starting vault files and expected result — `docs/features/zettelkasten-skills/verification.md`
+- [x] Describe how the temporary vault is built outside the repository; never use the Owner's real vault
 
 ## Edge cases
 
@@ -108,6 +108,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] verification.md lists four scenarios with an observable pass condition each
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] verification.md lists four scenarios with an observable pass condition each
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes
