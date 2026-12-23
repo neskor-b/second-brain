@@ -112,3 +112,11 @@ test("drafts hold disagreements and the user's own words, and promotion clears t
   assert.match(drafts, /remove the resolved question and warnings/i);
   assert.match(section(zettelkasten("references/workflows.md"), "Guided mode"), /topic alone is not saved as a draft/i);
 });
+
+const calibration = () => zettelkasten("references/style-calibration.md").replace(/\s+/g, " ");
+
+test("after a write one question accepts the wording and names the profile record", () => {
+  assert.match(skillRules("After writing"), /ask in one question.*accept.*wording.*record.*style profile/i);
+  assert.match(skillRules("After writing"), /is the proposal for that record.*explicit yes/i);
+  assert.match(calibration(), /one answer may accept several named notes/i);
+});

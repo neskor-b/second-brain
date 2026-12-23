@@ -138,3 +138,9 @@ command you did not run.
 Check the changed files: properties, a unique new `id`, link targets and affected backlinks. Report
 what was created, updated, left as draft or deliberately omitted, the open questions and any limit
 on access to sources. Change nothing else, including `.obsidian` settings.
+
+For each note built on the user's own explanation, then ask in one question whether they accept the
+resulting wording and whether to record that in the style profile. The question names the profile
+change, so it is the proposal for that record: an explicit yes covers both. Without it the note does
+not count as accepted and the profile stays as it is. See
+[style calibration](references/style-calibration.md) for what to record.

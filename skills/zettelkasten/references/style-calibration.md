@@ -13,7 +13,7 @@ usual approved list; only its acceptance opens direct authoring for the forms it
 
 Count notes, not revisions or paragraphs. Each needs an attributable user explanation and explicit
 acceptance of the resulting wording: approving a candidate list does not accept future wording, so
-ask for that feedback after writing. One answer may accept several named notes. AI-generated notes
+ask for that feedback after writing, as the skill's After writing section says. One answer may accept several named notes. AI-generated notes
 do not count unless the user later supplies their own explanation and accepts the result. Notes of
 uncertain origin cannot count.
 

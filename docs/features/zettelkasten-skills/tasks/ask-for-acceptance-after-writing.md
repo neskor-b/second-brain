@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md", "skills/zettelkasten/references/sty
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Ask for acceptance and recording in one question after a write
@@ -66,9 +66,9 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add a failing test — `tests/skill-references.test.mjs`
-- [ ] Add the question to After writing and reconcile it with the approval rule — `skills/zettelkasten/SKILL.md`
-- [ ] Say that one yes may name several notes — `skills/zettelkasten/references/style-calibration.md`
+- [x] Add a failing test — `tests/skill-references.test.mjs`
+- [x] Add the question to After writing and reconcile it with the approval rule — `skills/zettelkasten/SKILL.md`
+- [x] Say that one yes may name several notes — `skills/zettelkasten/references/style-calibration.md`
 
 ## Edge cases
 
@@ -80,6 +80,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] skill-text test finds the combined question in `SKILL.md`
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] skill-text test finds the combined question in `SKILL.md`
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes
