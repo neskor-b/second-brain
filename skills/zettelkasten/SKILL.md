@@ -1,6 +1,6 @@
 ---
 name: zettelkasten
-description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts, build navigation notes and review what was learned. Use when the user wants to capture, understand, connect or revisit ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this", "quiz me on my notes"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
+description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts, build navigation notes and review what was learned. Use it before any change to an existing note, however small (a word, a typo, a link). Use when the user wants to capture, understand, connect or revisit ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this", "quiz me on my notes"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
 ---
 
 # Zettelkasten

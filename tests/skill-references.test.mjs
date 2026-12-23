@@ -131,6 +131,10 @@ test("an accepted note needs the written wording shown and one yes for all the n
   assert.match(after, /without it (a|the) note does not count as accepted and the profile stays as it is/i);
 });
 
+test("the skill description covers editing an existing note, however small", () => {
+  assert.match(zettelkasten("SKILL.md"), /^description: .*any change to an existing note, however small/m);
+});
+
 test("the trial note gets its own acceptance question and never counts", () => {
   assert.match(
     skillRules("After writing"),
