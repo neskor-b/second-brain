@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md", "tests/skill-references.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — State the partial-approval rule for links
@@ -66,8 +66,8 @@ Internal — no API surface.
 
 ## Checklist
 
-- [ ] Add a failing test — `tests/skill-references.test.mjs`
-- [ ] State that a link to an unapproved note is left out and reported, and any other change of content or a new file needs a new Proposal — `skills/zettelkasten/SKILL.md`
+- [x] Add a failing test — `tests/skill-references.test.mjs`
+- [x] State that a link to an unapproved note is left out and reported, and any other change of content or a new file needs a new Proposal — `skills/zettelkasten/SKILL.md`
 
 ## Edge cases
 
@@ -78,6 +78,6 @@ Internal — no API surface.
 
 ## Definition of Done
 
-- [ ] skill-text test finds the rule
-- [ ] every Hard Rule inlined above still holds
-- [ ] `npm run check` passes
+- [x] skill-text test finds the rule
+- [x] every Hard Rule inlined above still holds
+- [x] `npm run check` passes

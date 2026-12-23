@@ -44,7 +44,9 @@ enough style coverage and an accepted trial note. Generated notes do not count.
 **Both modes need a short proposal before any write.** List the candidate thoughts, the action
 (create, update, draft), the reason, the intended links and substantive corrections, plus any map,
 source or style-profile change. Wait for approval of that concrete list, then write only what was
-approved. Anything further or materially different goes back to a proposal.
+approved. Anything further or materially different goes back to a proposal. When only part is
+approved, a link to a note that was not approved does not: leave it out and say so. Any other change
+of content, or a new file, needs a new proposal.
 
 For a change to an existing note, the proposal shows the affected text that will be replaced or
 removed together with its replacement, so no wording changes unseen. Just before writing, read the

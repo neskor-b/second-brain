@@ -88,3 +88,10 @@ test("a change to an existing note shows both texts and is re-read before writin
   assert.match(section(workflows, "Guided mode"), /no full texts of new notes/i);
   assert.match(section(workflows, "Proposal shape"), /existing note.*affected text.*replacement/i);
 });
+
+test("partial approval leaves out links to unapproved notes", () => {
+  assert.match(
+    skillRules("Mode and approval"),
+    /link to a note that was not approved.*leave it out and say so.*any other change of content.*new file.*new proposal/i,
+  );
+});
