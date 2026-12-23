@@ -15,7 +15,7 @@
 | T5 | Make `search` fail closed unless every part of the search left evidence | ports | neskor | S | T1, T3, T4 | done | COMMIT |
 | T6 | Make the zettelkasten skill search by meaning and ask before word search | app | neskor | M | T5 | done | COMMIT |
 | T7 | Test reworded, mixed-language and changed-vault retrieval against the real qmd | tests | neskor | M | T5 | done | COMMIT |
-| T8 | Prove search changes no note, follows no nested link and meets the time targets | tests | neskor | S | T5 | todo | — |
+| T8 | Prove search changes no note, follows no nested link and meets the time targets | tests | neskor | S | T5 | done | COMMIT |
 | T9 | Verify the flow in Claude Code and Codex and update the docs | docs | neskor | S | T6, T7, T8 | todo | — |
 
 **Total:** 9 tasks, ~6 person-days.

@@ -9,8 +9,8 @@ files_hint: ["tests/qmd-search.safety.test.mjs","experiments/semantic-search/"]
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Prove search changes no note, follows no nested link and meets the time targets

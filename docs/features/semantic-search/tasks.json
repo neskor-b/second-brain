@@ -167,7 +167,7 @@
         "experiments/semantic-search/"
       ],
       "file": "docs/features/semantic-search/tasks/note-safety-and-latency.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
