@@ -42,7 +42,8 @@ SECOND_BRAIN_THOUGHT
 - The skill sends the thought through a quoted heredoc, so the shell interprets nothing. No line of
   the thought may equal the delimiter; if one does, the skill chooses another delimiter.
 - The command joins the text into one line and neutralises leading `lex:`, `vec:`, `hyde:` and
-  `intent:` and the hyphens qmd reads as exclusions, so any text is searched as plain text (ADR-0001).
+  `intent:`, the hyphens qmd reads as exclusions and an unmatched quote, so any text is searched as
+  plain text. That line is sent as a `lex:` and a `vec:` query, without expansion (ADR-0001).
 
 ## Order of work
 

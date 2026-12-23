@@ -217,6 +217,28 @@
       ],
       "file": "docs/features/semantic-search/tasks/review-fixes-search.md",
       "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Search without query expansion",
+      "layer": "ports",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-05"
+      ],
+      "dod": "The query is sent as lex and vec lines, the retrieval test meets AC-01 and AC-02, p95 is at most 10 s at 200 notes and `npm run check` passes.",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "scripts/lib/search.mjs",
+        "tests/",
+        "experiments/semantic-search/"
+      ],
+      "file": "docs/features/semantic-search/tasks/search-without-expansion.md",
+      "status": "done"
     }
   ]
 }

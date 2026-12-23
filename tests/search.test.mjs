@@ -40,6 +40,14 @@ test("removing a hyphen never leaves a query-language prefix behind", () => {
   }
 });
 
+test("an unmatched quote is dropped, since qmd rejects it", () => {
+  assert.equal(queryLine('a 5" pipe'), "a 5 pipe");
+  assert.equal(queryLine('"one" and "two'), "one and two");
+  assert.equal(queryLine('the "exact phrase" stays'), 'the "exact phrase" stays');
+  assert.equal(queryLine('"'), "");
+  assert.equal(queryLine('"-vec: heron'), "heron");
+});
+
 test("a hyphen after a quote does not exclude a word either", () => {
   assert.equal(queryLine('"SQL"-запит and "a"--b'), '"SQL"запит and "a"b');
 });
@@ -93,7 +101,6 @@ test("a full search shows one vector score and a reranker score on every result"
 test("each part that did not run is named", () => {
   const full = [evidence([0.7], 0.9)];
   const cases = [
-    [/query expansion/, { rows: full, stderr: "Structured query expansion failed: Error: no memory" }],
     [/reranker/, { rows: full, stderr: "Reranker unavailable — skipping reranking (no memory)." }],
     [/reranker/, { rows: [evidence([0.7], 0.9), evidence([], 0)], stderr: "" }],
     [/reranker/, { rows: [{ file: "qmd://vault/notes/a.md" }], stderr: "" }],

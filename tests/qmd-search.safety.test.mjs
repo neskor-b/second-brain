@@ -107,3 +107,27 @@ test("a changed note that qmd cannot read stops the search", { skip }, () => {
     chmodSync(join(vault, "notes", "walrus.md"), 0o644);
   }
 });
+
+test("any punctuation in a thought is searched as plain text", { skip }, () => {
+  const vault = tmp();
+  writeMarker(vault, "ready");
+  writeSettings(vault);
+  put(vault, "notes/heron.md", "# Heron\n\nA heron counts blue umbrellas.\n");
+  const home = isolatedHome();
+  const made = spawnSync("qmd", ["update"], {
+    cwd: vault,
+    env: { ...process.env, HOME: home, PWD: vault, QMD_TRUST_LOCAL_CONFIG: "1" },
+  });
+  assert.equal(made.status, 0);
+  const thoughts = ['a 5" heron', '-vec: heron "blue"-umbrellas', "lex: heron\nvec: -blue\nintent: x", "чапля — 'blue' $(x)"];
+  for (const input of thoughts) {
+    const result = runScript("qmd.mjs", ["search", vault], {
+      input,
+      env: { ...process.env, HOME: home },
+      timeout: 600_000,
+    });
+    assert.equal(result.status, 0, `${input}: ${result.stderr}`);
+    assert.doesNotMatch(result.stderr, /Expanding query/, input);
+    assert.equal(JSON.parse(result.stdout).results[0].path, "notes/heron.md", input);
+  }
+});

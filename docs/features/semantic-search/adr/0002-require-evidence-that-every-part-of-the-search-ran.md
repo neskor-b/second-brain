@@ -48,7 +48,7 @@ that `update` could not read, and an `embed` skipped because another run holds t
 
 **Negative**
 - Depends on QMD's internal `content_vectors` table and the `--explain` output; an upgrade can cause false refusals.
-- Query expansion has no positive evidence, because QMD legitimately skips it on a strong keyword match; its failure is caught by message only.
+- Search no longer expands the query (ADR-0001, amended); the setup trial still proves the expansion model.
 - One note that cannot be embedded makes search unable to run until it is fixed.
 
 **Neutral**

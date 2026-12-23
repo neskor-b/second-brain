@@ -69,7 +69,9 @@ test("a search refreshes, queries and returns related notes without changing the
   assert.deepEqual(result.calls, [
     "update",
     "embed --timeout 0",
-    'query --json --explain -n 10 -c vault -- a "heron" under $(a) bridge',
+    // One argument of two lines: keywords and meaning, and nothing for qmd to expand.
+    'query --json --explain -n 10 -c vault -- lex: a "heron" under $(a) bridge',
+    'vec: a "heron" under $(a) bridge',
   ]);
   assert.match(result.stderr, /progress: indexing the notes\n[\s\S]*progress: embedding[\s\S]*progress: searching/);
   assert.deepEqual(owned(vault), before);
@@ -207,7 +209,6 @@ test("a long step reports progress at intervals of at most 15 seconds", () => {
 
 test("a weakened search returns no results, though qmd succeeds", () => {
   const cases = {
-    "query expansion": { expansionFails: true },
     reranker: { rerankFails: true },
     "reranker did not score": { rerankScores: [0.9, 0] },
     "reranker did not run": { rerankScores: [0.5, 0.5] },

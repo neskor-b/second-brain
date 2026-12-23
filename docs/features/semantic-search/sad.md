@@ -41,7 +41,7 @@ Finding reworded thoughts is the feature's purpose and has its own scenario in �
 **Technical.**
 - JavaScript, Node >= 22.13, ES modules (`.mjs`), zero runtime dependencies, no build step (repository ADR-0001, vault-setup ADR-0003).
 - QMD (`@tobilu/qmd`) verified with 2.9.0, reached only through `scripts/qmd.mjs` over its CLI (repository ADR-0003).
-- Search is `qmd query` with Qwen3-Embedding-0.6B plus QMD's default reranker and query-expansion models (`experiments/retrieval-uk/RESULTS.md`, `docs/roadmap.md` §Decisions so far).
+- Search is `qmd query` with Qwen3-Embedding-0.6B plus QMD's default reranker; the thought is sent as typed keyword and meaning lines, so no expansion model runs (ADR-0001, `experiments/semantic-search/LATENCY.md`).
 - Search settings and index live in the vault's `.qmd/` folder (vault-setup ADR-0001).
 - Hosts: Claude Code and Codex, one shared `skills/` tree (repository ADR-0002).
 - macOS only, single operator. No plugin datastore and no migrations.
@@ -74,7 +74,7 @@ While helping with a thought, the agent asks the plugin which notes of the vault
 |---|---|---|
 | Owner | Person | Explains a thought, reads the proposal, decides about word search |
 | Agent host (Claude Code or Codex) | System (external) | Loads the `zettelkasten` skill and runs its shell commands |
-| QMD CLI | System (external, local) | Refreshes the index, expands the query, searches and reranks |
+| QMD CLI | System (external, local) | Refreshes the index, searches and reranks |
 | Vault folder | Data (local disk) | Notes, maps and source records, plus marker, search settings and index |
 
 **C4 Context (L1):**
@@ -102,8 +102,8 @@ C4Context
 
 1. **The surface is a command-line tool driven by a skill.** `target_surfaces: [cli]`, as in vault setup: the Owner talks to the agent, the `zettelkasten` skill runs the wrapper, and there is no screen or server.
 2. **One command does the whole search.** `qmd.mjs search <vault>` reads the thought from standard input, checks the vault, refreshes the index and queries it, so no step can be skipped. → [ADR-0001](adr/0001-expose-search-as-one-wrapper-command-that-checks-refreshes-and-queries.md)
-3. **Search fails closed, on evidence.** A result is returned only when the index and QMD's own output show that the chosen embedding and reranker models did the work. Query expansion is the exception: QMD skips it on a strong keyword match, so its failure is caught by QMD's message only. → [ADR-0002](adr/0002-require-evidence-that-every-part-of-the-search-ran.md)
-4. **The script retrieves, the skill judges.** The wrapper returns ranked notes; the agent reads them, decides which are related, explains how, and asks before falling back to word search. It runs `qmd query` as the retrieval experiment measured it; no model or search mode is chosen here.
+3. **Search fails closed, on evidence.** A result is returned only when the index and QMD's own output show that the chosen embedding and reranker models did the work. → [ADR-0002](adr/0002-require-evidence-that-every-part-of-the-search-ran.md)
+4. **The script retrieves, the skill judges.** The wrapper returns ranked notes; the agent reads them, decides which are related, explains how, and asks before falling back to word search. It runs `qmd query` with the models the retrieval experiment chose, without query expansion (ADR-0001, amended).
 
 ## 5. Building block view
 
@@ -269,7 +269,6 @@ The only signals are the command's JSON result, its one-line error and its progr
 **QG-1. Honest search**
 - **When:** a model is missing or different, or a part of the search fails while results still come back.
 - **Then:** search is treated as unable to run and those results are not presented (spec §5 AC-05); word search is used only with the Owner's consent and the proposal says so (AC-04, AC-06, AC-06b).
-- **Limit (accepted):** there is no positive evidence for query expansion; if QMD renames its failure message, a search without expansion passes as full (ADR-0002).
 - **How verify:** tests with a stand-in `qmd` for each failure; a prepared index with another model's vectors and one with a note missing vectors; a manual run of the skill in both hosts for the consent behaviour.
 
 **QG-2. Note safety**
@@ -292,7 +291,7 @@ The only signals are the command's JSON result, its one-line error and its progr
 | Risk / debt | Severity | Mitigation | Owner |
 |---|---|---|---|
 | A QMD upgrade changes the index table, `--explain` output or messages, so search refuses although it works | Medium | Fails closed; integration tests against the installed `qmd`; 2.9.0 is the verified version | neskor |
-| Latency: at 200 notes a search takes 5 to 7 s, but qmd's sampled query expansion sometimes takes it to about 12 s, so p95 was 12.3 s in two runs and 7.3 s in a third against a 10 s target (2026-12-23, `experiments/semantic-search/LATENCY.md`) | Medium | Owner's decision pending: search without expansion or a new target; progress is shown meanwhile | neskor |
+| Search runs without query expansion, so a thought worded far from its note may rank lower than it would have; no loss on the 30 test queries (`experiments/semantic-search/LATENCY.md`) | Low | p95 3.5 s at 200 notes; check retrieval at the final real-vault test | neskor |
 | The Codex sandbox may block GPU use or index writes when the vault is outside the working folder | Medium | The skill asks for the host's approval; a blocked run is reported as unable to search; try one real Codex run early | neskor |
 | A link inside `notes/`, `maps/` or `sources/` is not refused; QMD 2.9.0 does not follow it, so its target is silently not searched (spec §6.1) | Low | A test proves nothing behind a nested link is indexed | neskor |
 | Both hosts searching one vault at once can find the index busy | Low | Reported as unable to run; the Owner retries | neskor |
@@ -301,7 +300,6 @@ The only signals are the command's JSON result, its one-line error and its progr
 | The architecture map still says the index is refreshed after every write and predates the code | Low | Update the wording with this feature; refresh the map with `survey` | neskor |
 
 **Accepted debt (acceptable in v1, plan to fix later):**
-- Query expansion failure is detected by message only (ADR-0002).
 - Each thought in a proposal is searched by its own run.
 - Word search stays the agent's own file search; it has no script and no test beyond the skill's instructions.
 

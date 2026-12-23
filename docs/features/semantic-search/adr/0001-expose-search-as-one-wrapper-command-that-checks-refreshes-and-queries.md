@@ -32,6 +32,12 @@ The `zettelkasten` skill must search for related notes before every proposal. Ea
 
 **Chosen:** Option 1. The order of checks, refresh and query becomes code that tests can verify, instead of an instruction the agent may skip. Text on stdin, sent through a quoted heredoc, is never interpreted by the shell.
 
+**Amended 2026-12-23 (Owner), after review:** the wrapper sends the one plain line twice, as a
+`lex:` and a `vec:` line, so QMD searches by keywords and by meaning, reranks, and expands nothing.
+Expansion is a sampled step that took from 2 to 7 s and pushed p95 past the 10 s target; without it
+retrieval on the test set was no worse ([measurements](../../../../experiments/semantic-search/LATENCY.md)).
+An unmatched double quote is dropped, since QMD rejects it.
+
 ## Consequences
 
 **Positive**

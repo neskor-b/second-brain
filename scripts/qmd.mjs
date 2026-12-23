@@ -206,6 +206,9 @@ async function trial(vault) {
 const SEARCH_PROGRESS_MS = 15_000;
 // More than the five that are returned, so a leftover trial sample does not cost a result.
 const QUERY = ["query", "--json", "--explain", "-n", "10", "-c", COLLECTION];
+// Keywords and meaning, reranked. Typed lines keep qmd from expanding the query, a sampled step
+// that took from 2 to 7 s (experiments/semantic-search/LATENCY.md).
+const typedQuery = (line) => `lex: ${line}\nvec: ${line}`;
 
 async function readThought() {
   process.stdin.setEncoding("utf8");
@@ -280,7 +283,7 @@ async function search(vault) {
   const { hasNotes } = await requireVectors(vault);
   let output;
   try {
-    output = await runQmdWithProgress([...QUERY, "--", line], {
+    output = await runQmdWithProgress([...QUERY, "--", typedQuery(line)], {
       ...progress,
       label: "searching the notes",
       quiet: true,

@@ -39,3 +39,7 @@ so whether the target is met depends on how many searches hit a long expansion.
 
 The reranker still ran and vector scores were present. One run of each on invented notes: it shows
 no loss on this set, not on the Owner's notes. Using it would change ADR-0001.
+
+**Owner's decision (2026-12-23):** search without expansion. `latency.mjs` on the changed code:
+p95 3.52 s at 200 notes (20 searches between 3.11 and 3.68 s), refresh unchanged. The target is met.
+The tables above measure the earlier code.

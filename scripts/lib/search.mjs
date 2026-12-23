@@ -16,6 +16,8 @@ const EXCLUSIONS = /(?<=^| |")-+(?=[^ -])/g;
 /** The thought as one line that qmd searches as plain text; "" when nothing is left to search. */
 export const queryLine = (thought) => {
   let line = thought.replace(/\s+/g, " ").trim();
+  // qmd rejects a keyword query with an unmatched quote.
+  if (line.split('"').length % 2 === 0) line = line.replaceAll('"', "");
   let previous;
   // Removing a prefix can uncover a hyphen, and removing a hyphen can uncover a prefix.
   do {
@@ -50,7 +52,6 @@ export const shapeResults = (rows) =>
 
 // What qmd says when it goes on without a part of the search and still succeeds.
 const FAILURE_MESSAGES = [
-  ["Structured query expansion failed", "query expansion did not run"],
   ["Reranker unavailable", "the reranker did not run"],
   ["need embeddings", "search by meaning did not cover every note"],
   // Line starts only: qmd also echoes the thought, indented in its query tree.
