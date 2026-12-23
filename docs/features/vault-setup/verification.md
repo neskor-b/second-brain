@@ -4,7 +4,7 @@ Run 2026-12-22 on the Owner's Mac. **Status: all runs done; the Codex run is the
 
 ## Claude Code, repeated on the current code — passed
 
-Added by the round-4 review, last run on 2026-12-23, code at 1fa1a08. Claude Code 2.1.356, headless
+Added by the round-4 review, last run on 2026-12-23, on the skill text committed as 1a3394f. Claude Code 2.1.356, headless
 (`claude -p`), plugin loaded with `--plugin-dir`, user MCP servers off, tools limited to `node`,
 reading and writing. Disposable folders; prompts in Ukrainian; the reviewing agent answered the
 approval prompts, not the Owner. Models were already in the Owner's cache (the plugin ignores
@@ -13,14 +13,17 @@ approval prompts, not the Owner. Models were already in the Owner's cache (the p
 
 | Run | Result | Duration | Target |
 |---|---|---:|---|
-| Proposal, then declined | Folder never created (AC-04) | 11 s + 2 s | nothing created |
-| First run: proposal, then approved | `ready`; agreements and style profile in Ukrainian; no sample left | 13 s + 16 s | ≤ 180 s |
-| Repeat 1, 2, 3 on the healthy vault | `ready`, no approval asked, files unchanged | 28 s, 23 s, 19 s | ≤ 60 s |
-| Agreements cut off in rule 3 | `ready`; rule 3 named as cut off and rule 4 as missing; unchanged (AC-13) | 27 s | — |
-| Agreements missing: proposal, then approved | File created in Ukrainian with all four rules; `ready` (AC-13, AC-12) | 11 s + 22 s | — |
-| Search settings edited, proposal declined | Diff shown; files unchanged, marker stayed `ready`, no trial | 14 s + 2 s | — |
+| Proposal, then declined | Folder never created (AC-04) | 15 s + 2 s | nothing created |
+| First run: proposal, then approved | `ready`; agreements and style profile in Ukrainian; no sample left | 12 s + 17 s | ≤ 180 s |
+| Repeat 1, 2, 3 on the healthy vault | `ready`, no approval asked, files unchanged | 42 s, 20 s, 45 s | ≤ 60 s |
+| Agreements cut off in rule 3 | `ready`; rule 3 named as cut off and rule 4 as missing; unchanged (AC-13) | 43 s | — |
+| Agreements missing: proposal, then approved | File created in Ukrainian with all four rules; `ready` (AC-13, AC-12) | 12 s + 41 s | — |
+| Search settings edited, proposal declined | Diff shown; files unchanged, marker stayed `ready`, no trial | 17 s + 2 s | — |
+| Unreadable index, 25 notes: proposal, then approved | Rebuild and trial in the background; `ready`; files unchanged | 9 s + about 30 s | — |
 
-Longest silence: at most 28 s, the longest whole turn.
+Durations are wall-clock time per turn. Longest silence: at most 45 s. The rebuild run was
+interrupted for 15 minutes by the Mac sleeping with its lid closed; that time is left out. Every
+rebuild and trial here ended within one wait, so the gap during a long one was not measured.
 
 Limit seen on this Mac, where `permissions.blockReadsOutsideWorkingDirectories` is set: the runs
 needed the whole repository added with `--add-dir`. With only the skill folder added, the scripts
@@ -67,7 +70,8 @@ is affected was not checked.
 
 The Owner ran setup in Codex and reported on 2026-12-23 that everything passed: the vault was set up
 in a new folder and checked again, both times `ready`. The reviewing agent did not see the run.
-Durations, the longest silence, the Codex version, the code commit and any sandbox approvals were not
+The run was before the changes to the skill's progress rules (T28). Durations, the longest silence,
+the Codex version, the code commit and any sandbox approvals were not
 recorded, so for Codex only the "2 of 2 hosts" target (spec §6) is shown.
 
 ## Download visibility — passed
