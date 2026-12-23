@@ -14,6 +14,7 @@ import {
   modelState,
 } from "./lib/model-state.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
+import { SAMPLE_NAME } from "./lib/search.mjs";
 import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker, writeMarker } from "./lib/vault-state.mjs";
@@ -89,8 +90,6 @@ async function rebuild(vault) {
   return { rebuilt: true };
 }
 
-// Only the plugin's own sample matches: the prefix followed by a UUID.
-const SAMPLE_NAME = /^second-brain-trial-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.md$/;
 const SAMPLE_TEXT = "A heron counts blue umbrellas under a glass bridge.";
 const NOT_PROVEN = 'trial.model_not_proven: not ready: the invariant "search uses the chosen model" is not met';
 // Enough results for the sample to show up among the notes of a large vault.

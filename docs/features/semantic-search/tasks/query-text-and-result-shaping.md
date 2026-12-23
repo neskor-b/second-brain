@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/search.mjs","scripts/qmd.mjs","tests/search.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Add query-text preparation and result shaping in scripts/lib/search.mjs

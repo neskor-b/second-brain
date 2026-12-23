@@ -35,7 +35,7 @@
         "tests/search.test.mjs"
       ],
       "file": "docs/features/semantic-search/tasks/query-text-and-result-shaping.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
