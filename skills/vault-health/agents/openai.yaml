@@ -1,0 +1,5 @@
+interface:
+  display_name: "Vault health"
+  short_description: "Find broken links and orphan notes and repair links with approval"
+policy:
+  allow_implicit_invocation: true

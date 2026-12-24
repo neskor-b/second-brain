@@ -9,8 +9,8 @@ files_hint: ["skills/vault-health/", "skills/vault-setup/SKILL.md", "tests/skill
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Add the vault-health skill that runs the check and presents the report
