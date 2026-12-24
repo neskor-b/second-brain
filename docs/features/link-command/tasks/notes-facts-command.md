@@ -9,8 +9,8 @@ files_hint: ["scripts/notes.mjs", "tests/notes-cli.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Add the notes.mjs facts command
