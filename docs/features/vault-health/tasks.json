@@ -270,7 +270,7 @@
         "tests/links.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/review-inline-links.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T14",

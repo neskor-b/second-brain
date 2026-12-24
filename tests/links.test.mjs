@@ -234,3 +234,45 @@ test("a quote indented under a list item keeps the list", () => {
   assert.deepEqual(found("- item\n  > quote\n    [[Two]]"), ["[[Two]]"]);
   assert.deepEqual(found("- item\n> quote\n\n    [[Code]]"), []);
 });
+
+test("a Markdown link whose text goes over a line is a link, a wikilink over a line is not", () => {
+  const link = only("see [a long\nlabel](Gone.md) here");
+  assert.equal(link.line, 1);
+  assert.equal(link.target, "Gone.md");
+  assert.equal(link.text, "[a long\nlabel](Gone.md)");
+  assert.deepEqual(found("[[One\nTwo]]"), []);
+  assert.deepEqual(found("[a\n\nb](Gone.md)"), []);
+  assert.deepEqual(
+    parseLinks("> one\n> [a](A.md) and\n> [[B]]").map((found) => found.line),
+    [2, 3],
+  );
+});
+
+test("a long line or a large embedded image neither stops nor slows the reading", () => {
+  const start = performance.now();
+  assert.deepEqual(found(`![](data:image/png;base64,${"A".repeat(12_000_000)}) [[After]]`), ["[[After]]"]);
+  assert.deepEqual(found("x](b) ".repeat(40_000)), []);
+  assert.deepEqual(found(`${"x".repeat(200_000)}](b)`), []);
+  assert.equal(found(`[a](${"p".repeat(12_000_000)}.md)`).length, 1);
+  assert.equal(found("[[a]] ".repeat(20_000)).length, 20_000);
+  assert.ok(performance.now() - start < 3000, `${performance.now() - start} ms`);
+});
+
+test("math is not read as links, money amounts hide nothing", () => {
+  assert.deepEqual(found("$$\nA = [[1,2]]\n$$\n$[[x]]$ and $a + [[y]]$"), []);
+  assert.deepEqual(found("it costs $5, see [[A]], not $10"), ["[[A]]"]);
+  assert.deepEqual(found("$5-$10 [[B]]\n5$ [[C]] 10$"), ["[[B]]", "[[C]]"]);
+  assert.deepEqual(found("\\$ [[D]] \\$ and $$ alone [[E]]"), ["[[D]]", "[[E]]"]);
+});
+
+test("display text of a wikilink may hold brackets", () => {
+  assert.equal(only("[[Gone|see [1]]]").target, "Gone");
+  assert.equal(only("[[B|x [y] z]]").text, "[[B|x [y] z]]");
+  assert.equal(only("| [[B\\|[1]]] |").target, "B");
+});
+
+test("escapes and &amp; in a Markdown destination are read as the characters they stand for", () => {
+  assert.equal(only("[a](Plan\\(2\\).md)").target, "Plan(2).md");
+  assert.equal(only("[a](Plan\\(.md)").target, "Plan(.md");
+  assert.equal(only("[a](<R&amp;D.md>)").target, "R&D.md");
+});

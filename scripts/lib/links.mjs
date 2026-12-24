@@ -10,6 +10,18 @@ const QUOTE = /^(?: {0,3}> ?)*/;
 
 const blank = (text) => text.replace(/[^\n]/g, " ");
 
+// An odd number of backslashes before a character makes it ordinary text.
+function escaped(text, index) {
+  let start = index;
+  while (text[start - 1] === "\\") start--;
+  return (index - start) % 2 === 1;
+}
+
+// `$$…$$`, and `$…$` that does not read as two money amounts.
+const DISPLAY_MATH = /(?<!\\)\$\$[\s\S]*?\$\$/g;
+const INLINE_MATH = /(?<![\\$])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<![\s\\])\$(?![\d$])/g;
+const blankMath = (text) => text.replace(DISPLAY_MATH, blank).replace(INLINE_MATH, blank);
+
 // The line without its first `depth` quote markers.
 function unquoted(line, depth) {
   let rest = line;
@@ -24,8 +36,7 @@ function blankInlineCode(text) {
   for (let i = 0; i < runs.length; i++) {
     let start = runs[i].index;
     let length = runs[i][0].length;
-    const escapes = /\\*$/.exec(text.slice(0, start))[0].length;
-    if (escapes % 2 === 1) {
+    if (escaped(text, start)) {
       start += 1;
       length -= 1;
     }
@@ -46,11 +57,15 @@ function frontmatterLength(lines) {
   return end === -1 ? 0 : end + 1;
 }
 
-/** The lines of a note, and the same lines with code blanked out; columns are unchanged. */
+/**
+ * The lines of a note, the same lines with code and math blanked out (columns are unchanged), and the
+ * runs of lines a link can go over.
+ */
 function read(text) {
   const lines = text.replace(/^\uFEFF/, "").split(/\r\n|\r|\n/);
   const front = frontmatterLength(lines);
   const masked = [...lines];
+  const blocks = Array.from({ length: front }, (_, i) => [i]);
   let fence = null;
   let block = [];
   let depth = 0;
@@ -60,10 +75,11 @@ function read(text) {
 
   const flush = () => {
     if (block.length === 0) return;
-    const clean = blankInlineCode(block.map((i) => masked[i]).join("\n")).split("\n");
+    const clean = blankMath(blankInlineCode(block.map((i) => masked[i]).join("\n"))).split("\n");
     block.forEach((i, n) => {
       masked[i] = clean[n];
     });
+    blocks.push(block);
     block = [];
   };
 
@@ -123,23 +139,32 @@ function read(text) {
     canIndent = heading;
   }
   flush();
-  return { lines, masked, front };
+  return { lines, masked, front, blocks };
 }
 
-const WIKILINK = /(!?)\[\[([^[\]]+?)\]\]/g;
-// The destination of a Markdown link: in angle brackets, or without spaces and with balanced parentheses.
+// The display text after `|` may hold single brackets.
+const WIKILINK = /(!?)\[\[([^[\]\n|]+(?:\|(?:[^[\]\n]|\[[^[\]\n]*\])*)?)\]\]/g;
+// The destination of a Markdown link: in angle brackets, or without spaces and with balanced
+// parentheses. Written so that a long destination does not use up the regex stack.
 const DESTINATION =
-  /^\(\s*(<[^<>]*>|(?:[^()\s]|\((?:[^()\s]|\([^()\s]*\))*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/;
+  /\(\s*(<[^<>\n]*>|(?=[^\s)])[^()\s\\]*(?:(?:\\\S|\((?:[^()\s]*(?:\([^()\s]*\))?)*\))[^()\s\\]*)*)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/y;
 const SCHEME = /^([a-z][a-z0-9+.-]+):(?!\s)/i;
+// An address with a scheme is ignored before its destination, which may be megabytes, is read.
+const IGNORED = /\(\s*<?(?!file:)[a-z][a-z0-9+.-]+:(?!\s)/iy;
 
-const escaped = (text, index) => /\\*$/.exec(text.slice(0, index))[0].length % 2 === 1;
+const matchAt = (pattern, text, index) => {
+  pattern.lastIndex = index;
+  return pattern.exec(text);
+};
 
 const split = (target) => {
   const hash = target.indexOf("#");
   return hash === -1 ? [target.trim(), null] : [target.slice(0, hash).trim(), target.slice(hash + 1).trim() || null];
 };
 
-function link(text, address, embed, markdown) {
+function link(text, written, embed, markdown) {
+  // Backslash escapes and `&amp;` in a Markdown destination stand for the characters themselves.
+  const address = markdown ? written.replace(/\\([!-/:-@[-`{-~])/g, "$1").replaceAll("&amp;", "&") : written;
   const scheme = markdown ? SCHEME.exec(address)?.[1].toLowerCase() : undefined;
   if (markdown && ((scheme && scheme !== "file") || address.startsWith("//"))) return null;
   const [target, place] = split(address);
@@ -147,34 +172,37 @@ function link(text, address, embed, markdown) {
   return { text, target, place, embed, markdown, outside: scheme === "file" };
 }
 
-/** The index of the `[` that the `]` at `close` ends, or -1. */
-function opening(line, close) {
-  let depth = 0;
-  for (let i = close; i >= 0; i--) {
-    if (escaped(line, i)) continue;
-    if (line[i] === "]") depth++;
-    else if (line[i] === "[" && --depth === 0) return i;
+/** The `[` that each `]` ends, both by position. */
+function brackets(text) {
+  const open = [];
+  const pairs = new Map();
+  for (let i = 0; i < text.length; i++) {
+    if ((text[i] !== "[" && text[i] !== "]") || escaped(text, i)) continue;
+    if (text[i] === "[") open.push(i);
+    else if (open.length > 0) pairs.set(i, open.pop());
   }
-  return -1;
+  return pairs;
 }
 
-function linksInLine(original, masked) {
+// The links of one block of lines, each with the position it starts at.
+function linksInBlock(original, masked) {
   const links = [];
-  let rest = masked;
-  for (const match of masked.matchAll(WIKILINK)) {
-    const [whole, bang, inner] = match;
-    const bracket = match.index + bang.length;
-    if (escaped(masked, bracket)) continue;
-    const embed = bang !== "" && !escaped(masked, match.index);
-    const start = embed ? match.index : bracket;
-    const end = match.index + whole.length;
-    links.push({ start, ...link(original.slice(start, end), inner.split(/\\?\|/)[0], embed, false) });
-    rest = rest.slice(0, match.index) + blank(whole) + rest.slice(end);
-  }
+  const rest = masked.replace(WIKILINK, (whole, bang, _inner, index) => {
+    const bracket = index + bang.length;
+    if (escaped(masked, bracket)) return whole;
+    const embed = bang !== "" && !escaped(masked, index);
+    const start = embed ? index : bracket;
+    const inner = original.slice(bracket + 2, index + whole.length - 2);
+    const address = inner.split(/\\?\|/)[0];
+    links.push({ start, ...link(original.slice(start, index + whole.length), address, embed, false) });
+    return blank(whole);
+  });
+  const pairs = brackets(rest);
   for (let close = rest.indexOf("]("); close !== -1; close = rest.indexOf("](", close + 1)) {
-    const destination = DESTINATION.exec(rest.slice(close + 1));
-    const open = destination ? opening(rest, close) : -1;
-    if (open === -1) continue;
+    const open = pairs.get(close);
+    if (open === undefined || matchAt(IGNORED, rest, close + 1)) continue;
+    const destination = matchAt(DESTINATION, rest, close + 1);
+    if (!destination) continue;
     const embed = rest[open - 1] === "!" && !escaped(rest, open - 1);
     const start = embed ? open - 1 : open;
     const address = destination[1].replace(/^<(.*)>$/, "$1");
@@ -191,10 +219,17 @@ function linksInLine(original, masked) {
  *   markdown: boolean, outside: boolean}[]}
  */
 export function parseLinks(text) {
-  const { lines, masked } = read(text);
-  return lines.flatMap((line, i) =>
-    linksInLine(line, masked[i]).map(({ start, ...found }) => ({ line: i + 1, ...found })),
-  );
+  const { lines, masked, blocks } = read(text);
+  return blocks.flatMap((block) => {
+    const join = (from) => block.map((i) => from[i]).join("\n");
+    const original = join(lines);
+    let line = block[0] + 1;
+    let counted = 0;
+    return linksInBlock(original, join(masked)).map(({ start, ...found }) => {
+      for (; counted < start; counted++) if (original[counted] === "\n") line++;
+      return { line, ...found };
+    });
+  });
 }
 
 /** Names, paths, aliases and headings are compared this way. */
