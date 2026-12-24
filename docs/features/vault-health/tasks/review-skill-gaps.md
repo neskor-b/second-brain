@@ -9,8 +9,8 @@ files_hint: ["skills/vault-health/SKILL.md","tests/skill-references.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Close the two gaps in the skill instructions

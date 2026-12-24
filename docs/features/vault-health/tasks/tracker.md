@@ -22,6 +22,6 @@
 | T12 | [Fix how code blocks and lists are read](./review-block-reading.md) | domain | neskor | S | — | done | COMMIT |
 | T13 | [Fix how inline links are read](./review-inline-links.md) | domain | neskor | S | T12 | done | COMMIT |
 | T14 | [Fix how the command treats what it cannot read](./review-unreadable-files.md) | app | neskor | S | — | done | COMMIT |
-| T15 | [Close the two gaps in the skill instructions](./review-skill-gaps.md) | app | neskor | S | — | todo | — |
+| T15 | [Close the two gaps in the skill instructions](./review-skill-gaps.md) | app | neskor | S | — | done | COMMIT |
 
 **Total:** 15 tasks (T12–T15 are review follow-ups).

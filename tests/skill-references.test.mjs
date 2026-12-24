@@ -399,3 +399,11 @@ test("an orphan note is answered without a proposal", () => {
     /orphan note.*may stay isolated.*finding connections is the link command's job.*propose no change/i,
   );
 });
+
+const vaultHealth = () =>
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "vault-health", "SKILL.md"), "utf8");
+
+test("vault-health refuses without a marker and never reads a linked candidate", () => {
+  assert.match(section(vaultHealth(), "Resolve the vault"), /no marker.*offer the `vault-setup` skill.*check nothing/i);
+  assert.match(section(vaultHealth(), "Repair"), /`unchecked` as a symbolic link.*do not read it.*name it/i);
+});
