@@ -9,8 +9,8 @@ files_hint: ["scripts/qmd.mjs", "tests/qmd-related.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Add qmd.mjs related for a note searched whole

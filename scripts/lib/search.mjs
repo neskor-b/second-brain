@@ -5,7 +5,7 @@ import { COLLECTION } from "./search-settings.mjs";
 /** The name of vault setup's trial sample: its prefix followed by a UUID, nothing else. */
 export const SAMPLE_NAME = /^second-brain-trial-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\.md$/;
 
-const RESULT_LIMIT = 5;
+export const RESULT_LIMIT = 5;
 
 // QMD reads these at the start of a query as its own query language (ADR-0001).
 const PREFIXES = /^(?:(?:lex|vec|hyde|intent|expand):\s*)+/i;

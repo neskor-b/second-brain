@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The only entry point to QMD (ADR-0003). Skills call
-// `node <plugin-root>/scripts/qmd.mjs <command> [vault]`. `search` reads the thought from stdin.
+// `node <plugin-root>/scripts/qmd.mjs <command> [vault]`. `search` and `related` read stdin.
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -14,8 +14,17 @@ import {
   modelState,
   vectorCoverage,
 } from "./lib/model-state.mjs";
+import { cutNote, linkFacts, partText, readVault } from "./lib/notes.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
-import { missingEvidence, queryLine, SAMPLE_NAME, shapeResults, thoughtTooLong } from "./lib/search.mjs";
+import {
+  eligibleResults,
+  missingEvidence,
+  queryLine,
+  RESULT_LIMIT,
+  SAMPLE_NAME,
+  shapeResults,
+  thoughtTooLong,
+} from "./lib/search.mjs";
 import { COLLECTION, MODELS } from "./lib/search-settings.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker, writeMarker } from "./lib/vault-state.mjs";
@@ -204,8 +213,7 @@ async function trial(vault) {
 }
 
 const SEARCH_PROGRESS_MS = 15_000;
-// More than the five that are returned, so a leftover trial sample does not cost a result.
-const QUERY = ["query", "--json", "--explain", "-n", "10", "-c", COLLECTION];
+const queryArgs = (depth) => ["query", "--json", "--explain", "-n", String(depth), "-c", COLLECTION];
 // Keywords and meaning, reranked. Typed lines keep qmd from expanding the query, a sampled step
 // that took from 2 to 7 s (experiments/semantic-search/LATENCY.md).
 const typedQuery = (line) => `lex: ${line}\nvec: ${line}`;
@@ -216,11 +224,15 @@ const tooLong = () =>
 // Far more than the models read. Longer texts can crash qmd, which would not say they are too long.
 const MAX_THOUGHT_CHARS = 100_000;
 
-async function readThought() {
+async function readStdin() {
   process.stdin.setEncoding("utf8");
   let text = "";
   for await (const chunk of process.stdin) text += chunk;
-  const line = queryLine(text);
+  return text;
+}
+
+async function readThought() {
+  const line = queryLine(await readStdin());
   if (!line) throw new CliError("search.empty_query: there is no text to search for; send the thought on stdin", 2);
   if (line.length > MAX_THOUGHT_CHARS) throw tooLong();
   return line;
@@ -266,10 +278,8 @@ async function requireVectors(vault) {
   return coverage;
 }
 
-// The full related-note search, in the contract's order; the first failure ends it.
-async function search(vault) {
-  const line = await readThought();
-  assertAcceptedVault(vault);
+// Everything a search needs, proven and refreshed; the first failure ends it.
+async function prepareSearch(vault) {
   if (readMarker(vault).state !== "ready") {
     throw new CliError("search.not_ready: search is not proven for this vault yet; run vault setup again");
   }
@@ -288,23 +298,31 @@ async function search(vault) {
     throw new CliError(`index.refresh_failed: qmd could not read ${listed(unread)}; fix these notes, then retry`);
   }
   const { hasNotes } = await requireVectors(vault);
+  return { hasNotes, progress };
+}
+
+/**
+ * One full search, the answer shaped by `shape` and proven to be the whole search. Null when qmd
+ * says the text is too long to be searched whole.
+ */
+async function queryNotes(line, depth, shape, { hasNotes, progress }) {
   let output;
   try {
-    output = await runQmdWithProgress([...QUERY, "--", typedQuery(line)], {
+    output = await runQmdWithProgress([...queryArgs(depth), "--", typedQuery(line)], {
       ...progress,
       label: "searching the notes",
       quiet: true,
     });
   } catch (error) {
-    if (thoughtTooLong(error.message)) throw tooLong();
+    if (thoughtTooLong(error.message)) return null;
     throw new CliError(`search.query_failed: ${error.message}; retry`);
   }
-  if (thoughtTooLong(output.stderr)) throw tooLong();
+  if (thoughtTooLong(output.stderr)) return null;
   let rows;
-  let results;
+  let shaped;
   try {
     rows = JSON.parse(output.stdout);
-    results = shapeResults(rows);
+    shaped = shape(rows);
   } catch {
     // The parser's own message would quote note text, over several lines.
     throw new CliError("search.query_failed: qmd's output could not be read; retry");
@@ -313,7 +331,83 @@ async function search(vault) {
   if (missing) {
     throw new CliError(`search.not_proven: ${missing}, so the results are not used; run vault setup again`);
   }
+  return shaped;
+}
+
+// The full related-note search, in the contract's order.
+async function search(vault) {
+  const line = await readThought();
+  assertAcceptedVault(vault);
+  // More than the five that are returned, so a leftover trial sample does not cost a result.
+  const results = await queryNotes(line, 10, shapeResults, await prepareSearch(vault));
+  if (!results) throw tooLong();
   return { results };
+}
+
+const RELATED_SHAPE = 'send {"path":"...","skipHeadings":["..."]} on stdin';
+// Everything a query holds: qmd reranks no more than 40 candidates.
+const FULL_DEPTH = 40;
+
+async function readRelated() {
+  let input;
+  try {
+    input = JSON.parse(await readStdin());
+  } catch {
+    input = null;
+  }
+  const { path, skipHeadings } = input ?? {};
+  const headings = Array.isArray(skipHeadings) && skipHeadings.every((heading) => typeof heading === "string");
+  if (typeof path !== "string" || !path || !headings) {
+    throw new CliError(`notes.bad_input: ${RELATED_SHAPE}`, 2);
+  }
+  return { path, skipHeadings };
+}
+
+const namedNote = (notes, { path, skipHeadings }) => {
+  const note = notes.find((found) => found.path === path);
+  if (!note) throw new CliError(`notes.not_found: ${path} is not a note of the vault; run facts again`, 2);
+  if (note.unreadable) {
+    throw new CliError(`notes.unreadable: cannot read ${path}; fix its permissions, then retry`);
+  }
+  if (note.navigation) throw new CliError(`notes.navigation_note: ${path} is a navigation note`, 2);
+  const unknown = skipHeadings.find((heading) => !note.headings.some((found) => found.text === heading));
+  if (unknown !== undefined) {
+    throw new CliError(`notes.unknown_heading: ${path} has no heading "${unknown}"; run facts again`, 2);
+  }
+  return note;
+};
+
+// The notes that may be proposed: not the named one, not linked with it, not for navigation.
+const eligibleFor = (notes, named) => {
+  const linked = new Set(linkFacts(notes, named).linked);
+  return new Set(
+    notes
+      .filter((note) => note.path !== named.path && !note.navigation && !linked.has(note.path) && note.text.trim())
+      .map((note) => note.path),
+  );
+};
+
+// Notes related to the named note by meaning (link-command ADR-0002).
+async function related(vault) {
+  const input = await readRelated();
+  assertAcceptedVault(vault);
+  const { notes } = readVault(vault);
+  const named = namedNote(notes, input);
+  const whole = cutNote(named, input.skipHeadings);
+  const found = { nothingToSearch: !whole, candidates: [], searchedParts: 0, skippedParts: [], shortfall: null };
+  if (!whole) return found;
+  const prepared = await prepareSearch(vault);
+  const eligible = eligibleFor(notes, named);
+  const excluded = { has: (path) => !eligible.has(path) };
+  const line = queryLine(partText(whole));
+  const searched = await queryNotes(line, FULL_DEPTH, (rows) => eligibleResults(rows, excluded), prepared);
+  if (!searched) throw tooLong();
+  found.searchedParts = 1;
+  found.candidates = searched.results;
+  if (searched.results.length < RESULT_LIMIT && searched.eligible < eligible.size) {
+    found.shortfall = { fewestEligible: searched.eligible, eligibleNotes: eligible.size };
+  }
+  return found;
 }
 
 // `vault` says whether the command takes the chosen folder.
@@ -324,6 +418,7 @@ const commands = {
   rebuild: { vault: true, run: rebuild },
   trial: { vault: true, run: trial },
   search: { vault: true, run: search },
+  related: { vault: true, run: related },
 };
 
 await runMain(async ([name, ...args]) => {

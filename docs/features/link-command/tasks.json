@@ -135,7 +135,7 @@
         "tests/qmd-related.test.mjs"
       ],
       "file": "docs/features/link-command/tasks/related-command-whole-note.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

@@ -1,0 +1,193 @@
+import assert from "node:assert/strict";
+import { chmodSync, existsSync, readFileSync, symlinkSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { writeSettings } from "../scripts/lib/search-settings.mjs";
+import { writeMarker } from "../scripts/lib/vault-state.mjs";
+import { fakeQmd, homeWithModels, writeIndex } from "./helpers/qmd.mjs";
+import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
+
+const STAND_IN = join(root, "tests", "helpers", "stand-in-qmd.mjs");
+
+const NAMED = "# Named\n\nThe thought.\n\n## Connections\n\n- [[linked]]\n\n## Sources\n\nA book.\n";
+
+// The stand-in qmd indexes `notes/` and returns every note, best first by file name.
+const vaultOf = (notes = {}, state = "ready") => {
+  const vault = tmp();
+  writeMarker(vault, state);
+  writeSettings(vault);
+  writeIndex(vault, []);
+  put(vault, "notes/.keep");
+  for (const [name, text] of Object.entries({ Named: NAMED, ...notes })) put(vault, `notes/${name}.md`, text);
+  return vault;
+};
+
+const others = (...names) => Object.fromEntries(names.map((name) => [name, `About ${name}.`]));
+
+const INPUT = { path: "notes/Named.md", skipHeadings: ["Connections", "Sources"] };
+
+const related = (vault, { input = INPUT, behaviour = {}, home = homeWithModels(), path } = {}) => {
+  const fake = fakeQmd(`exec "${process.execPath}" "${STAND_IN}" "$@"`);
+  const result = runScript("qmd.mjs", ["related", vault], {
+    input: typeof input === "string" ? input : JSON.stringify(input),
+    env: { ...process.env, PATH: path ?? fake.dir, HOME: home, FAKE_QMD: JSON.stringify(behaviour) },
+  });
+  const calls = existsSync(fake.log) ? readFileSync(fake.log, "utf8").trim().split("\n") : [];
+  return { ...result, calls };
+};
+
+const succeeded = (result) => {
+  assert.equal(result.status, 0, result.stderr);
+  for (const line of result.stderr.trimEnd().split("\n").filter(Boolean)) {
+    assert.match(line, /^second-brain: progress: /);
+  }
+  return JSON.parse(result.stdout);
+};
+
+const refused = (result, code, status = 1) => {
+  assert.equal(result.status, status, result.stderr);
+  assert.equal(result.stdout, "");
+  const errors = result.stderr
+    .trimEnd()
+    .split("\n")
+    .filter((line) => !line.startsWith("second-brain: progress: "));
+  assert.equal(errors.length, 1, result.stderr);
+  assert.ok(errors[0].startsWith(`second-brain: ${code}: `), result.stderr);
+};
+
+const paths = (found) => found.candidates.map((candidate) => candidate.path);
+const notes = (...names) => names.map((name) => `notes/${name}.md`);
+
+const owned = (vault) =>
+  Object.fromEntries(Object.entries(snapshot(vault)).filter(([path]) => !path.startsWith(".qmd/")));
+
+test("the title and the thought are searched at full depth, and no note changes", () => {
+  const vault = vaultOf(others("a"));
+  const before = owned(vault);
+  const result = related(vault);
+  assert.deepEqual(succeeded(result), {
+    nothingToSearch: false,
+    candidates: [{ path: "notes/a.md", title: "a", score: 0.5, snippet: "About a." }],
+    searchedParts: 1,
+    skippedParts: [],
+    shortfall: null,
+  });
+  assert.deepEqual(result.calls, [
+    "--version",
+    "update",
+    "embed --timeout 0",
+    "query --json --explain -n 40 -c vault -- lex: # Named The thought.",
+    "vec: # Named The thought.",
+  ]);
+  assert.match(result.stderr, /progress: indexing the notes\n[\s\S]*progress: embedding[\s\S]*progress: searching/);
+  assert.deepEqual(owned(vault), before);
+});
+
+test("the named note, linked notes and navigation notes take no place among the five", () => {
+  const vault = vaultOf({
+    ...others("a", "c", "d", "e", "f", "g"),
+    b: "See [[Named]].",
+    linked: "Linked from the named note.",
+    map: "---\ntype: navigation\n---\nA route.",
+  });
+  const found = succeeded(related(vault));
+  assert.deepEqual(paths(found), notes("a", "c", "d", "e", "f"));
+  assert.equal(found.shortfall, null);
+});
+
+test("a shortfall is reported when exclusions leave fewer than five although the vault holds more", () => {
+  // The stand-in returns only what it indexes, so the note outside `notes/` stays out of reach.
+  const vault = vaultOf(others("a", "b"));
+  put(vault, "sources/far.md", "Out of reach.");
+  put(vault, "sources/empty.md", "\n");
+  put(vault, "maps/map.md", "A route.");
+  assert.deepEqual(succeeded(related(vault)).shortfall, { fewestEligible: 2, eligibleNotes: 3 });
+});
+
+test("a vault with no other eligible note has no shortfall", () => {
+  const found = succeeded(related(vaultOf({ linked: "Linked." })));
+  assert.deepEqual([found.candidates, found.shortfall], [[], null]);
+});
+
+test("a note with no thought is not searched and no qmd is run", () => {
+  for (const state of ["ready", "unfinished"]) {
+    const result = related(vaultOf({ Named: "# Named\n\n## Connections\n\n- [[a]]\n" }, state), {
+      input: { path: "notes/Named.md", skipHeadings: ["Connections"] },
+    });
+    assert.deepEqual(succeeded(result), {
+      nothingToSearch: true,
+      candidates: [],
+      searchedParts: 0,
+      skippedParts: [],
+      shortfall: null,
+    });
+    assert.deepEqual(result.calls, []);
+  }
+});
+
+test("input that is not the contract's JSON is refused", () => {
+  const vault = vaultOf();
+  for (const input of [
+    "",
+    "text",
+    "[]",
+    "{}",
+    { path: "notes/Named.md" },
+    { path: "", skipHeadings: [] },
+    {
+      path: "notes/Named.md",
+      skipHeadings: [1],
+    },
+  ]) {
+    refused(related(vault, { input }), "notes.bad_input", 2);
+  }
+  refused(runScript("qmd.mjs", ["related"]), "cli.usage", 2);
+});
+
+test("the named note is checked before anything is searched", (t) => {
+  const vault = vaultOf({ locked: "text" });
+  put(vault, "maps/map.md", "A route.");
+  const cases = [
+    [{ path: "notes/named.md", skipHeadings: [] }, "notes.not_found", 2],
+    [{ path: "../Named.md", skipHeadings: [] }, "notes.not_found", 2],
+    [{ path: "maps/map.md", skipHeadings: [] }, "notes.navigation_note", 2],
+    [{ path: "notes/Named.md", skipHeadings: ["Missing"] }, "notes.unknown_heading", 2],
+    [{ path: "notes/locked.md", skipHeadings: [] }, "notes.unreadable", 1],
+  ];
+  chmodSync(join(vault, "notes", "locked.md"), 0o000);
+  t.after(() => chmodSync(join(vault, "notes", "locked.md"), 0o644));
+  for (const [input, code, status] of cases) {
+    const result = related(vault, { input });
+    refused(result, code, status);
+    assert.deepEqual(result.calls, []);
+  }
+});
+
+test("the vault is accepted before the note is read, and readiness after it is cut", () => {
+  const plain = tmp();
+  refused(related(plain), "vault.not_vault");
+
+  const linked = vaultOf();
+  symlinkSync(tmp(), join(linked, "sources"));
+  refused(related(linked), "vault.linked_folder");
+
+  const edited = vaultOf();
+  put(edited, ".qmd/index.yml", "collections: {}\n");
+  refused(related(edited, { input: { path: "notes/Missing.md", skipHeadings: [] } }), "vault.settings_differ");
+
+  refused(related(vaultOf({}, "unfinished")), "search.not_ready");
+  refused(related(vaultOf(), { home: homeWithModels([]) }), "models.missing");
+  refused(related(vaultOf(), { path: tmp() }), "search.prerequisite_missing");
+});
+
+test("no candidate is printed after any failure of the refresh or the search", () => {
+  const vault = vaultOf(others("a"));
+  const cases = [
+    [{ fail: "update" }, "index.refresh_failed"],
+    [{ unembedded: "a.md" }, "index.incomplete_vectors"],
+    [{ fail: "query" }, "search.query_failed"],
+    [{ garbage: "query" }, "search.query_failed"],
+    [{ rerankFails: true }, "search.not_proven"],
+  ];
+  for (const [behaviour, code] of cases) refused(related(vault, { behaviour }), code);
+});
