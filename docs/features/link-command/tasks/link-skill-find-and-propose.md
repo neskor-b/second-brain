@@ -9,8 +9,8 @@ files_hint: ["skills/link/SKILL.md", "skills/link/agents/openai.yaml", "tests/sk
 owner: "neskor"
 estimate: "M"
 context_budget: "L"   # justified: one skill file whose tests must assert all seventeen criteria; splitting by criterion would make several tasks edit the same paragraphs
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Write the link skill up to the numbered proposal

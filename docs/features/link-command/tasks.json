@@ -190,7 +190,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/link-command/tasks/link-skill-find-and-propose.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T10",

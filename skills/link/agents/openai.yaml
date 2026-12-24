@@ -1,0 +1,6 @@
+interface:
+  display_name: "Link"
+  short_description: "Find meaningful connections of an existing note"
+  default_prompt: "Use $link to find what this note connects to and propose the links before writing."
+policy:
+  allow_implicit_invocation: true
