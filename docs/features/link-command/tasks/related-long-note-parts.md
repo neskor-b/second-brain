@@ -9,8 +9,8 @@ files_hint: ["scripts/qmd.mjs", "tests/qmd-related.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Search a too-long note in parts and name what is skipped

@@ -136,16 +136,30 @@ if (command === "vsearch" || command === "query") {
   // Vector and reranker scores by rank, as `--explain` gives them.
   const vectors = behaviour.vectorScores ?? [];
   const rerank = behaviour.rerankScores ?? [];
-  const rows = found.sort().map((name, rank) => ({
-    score: 1 / (rank + 1),
-    file: `qmd://vault/notes/${name}`,
-    title: name.slice(0, -3),
-    snippet: `@@ -1,1 @@ (0 before, 0 after)\n${readFileSync(join("notes", name), "utf8")}`,
-    explain: {
-      ftsScores: [],
-      vectorScores: vectors[rank] ?? [0.7],
-      rerankScore: rerank[rank] ?? (behaviour.rerankFails ? 0.5 : 0.9),
-    },
-  }));
+  const asked = process.argv.at(-1);
+  // Fails, or says it cut the text as qmd 2.9.0 does, only for some of the queries of one run.
+  if (behaviour.failsOn && asked.includes(behaviour.failsOn)) {
+    console.error("model failed to load");
+    process.exit(1);
+  }
+  const keywords = asked.split("\n")[0];
+  if (keywords.length > (behaviour.tooLongOver ?? Number.POSITIVE_INFINITY)) {
+    console.error("⚠ Text truncated to fit embedding context (512 tokens)");
+  }
+  // A query with one of these words ranks its note first.
+  const favoured = Object.entries(behaviour.favours ?? {}).find(([word]) => asked.includes(word))?.[1];
+  const rows = found
+    .sort((a, b) => (b === favoured) - (a === favoured) || (a < b ? -1 : 1))
+    .map((name, rank) => ({
+      score: 1 / (rank + 1),
+      file: `qmd://vault/notes/${name}`,
+      title: name.slice(0, -3),
+      snippet: `@@ -1,1 @@ (0 before, 0 after)\n${readFileSync(join("notes", name), "utf8")}`,
+      explain: {
+        ftsScores: [],
+        vectorScores: vectors[rank] ?? [0.7],
+        rerankScore: rerank[rank] ?? (behaviour.rerankFails ? 0.5 : 0.9),
+      },
+    }));
   console.log(JSON.stringify(behaviour.noExplain ? rows.map(({ explain, ...row }) => row) : rows));
 }

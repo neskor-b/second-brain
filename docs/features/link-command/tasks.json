@@ -154,7 +154,7 @@
         "tests/qmd-related.test.mjs"
       ],
       "file": "docs/features/link-command/tasks/related-long-note-parts.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

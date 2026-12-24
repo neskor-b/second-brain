@@ -14,7 +14,7 @@ import {
   modelState,
   vectorCoverage,
 } from "./lib/model-state.mjs";
-import { cutNote, linkFacts, partText, readVault } from "./lib/notes.mjs";
+import { cutNote, describePart, linkFacts, partText, readVault, splitPart } from "./lib/notes.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
 import {
   eligibleResults,
@@ -387,27 +387,66 @@ const eligibleFor = (notes, named) => {
   );
 };
 
-// Notes related to the named note by meaning (link-command ADR-0002).
+/**
+ * Searches the note whole, then in parts when qmd says a text is too long (link-command ADR-0002).
+ * Returns what each search found and the parts that could not be searched.
+ */
+async function searchParts(whole, excluded, prepared) {
+  const searches = [];
+  const skippedParts = [];
+  const queue = [whole];
+  while (queue.length > 0) {
+    const part = queue.shift();
+    const line = queryLine(partText(part));
+    const searched =
+      line.length > MAX_THOUGHT_CHARS
+        ? null
+        : await queryNotes(line, FULL_DEPTH, (rows) => eligibleResults(rows, excluded), prepared);
+    if (searched) {
+      searches.push(searched);
+      continue;
+    }
+    const smaller = splitPart(part);
+    // In front, so the parts are searched and named in the note's order.
+    if (smaller.length > 0) queue.unshift(...smaller);
+    else skippedParts.push(describePart(part));
+  }
+  return { searches, skippedParts };
+}
+
+// A note found by several parts is listed once, with its best score.
+const merged = (results) => {
+  const seen = new Set();
+  return results.sort((a, b) => b.score - a.score).filter(({ path }) => !seen.has(path) && seen.add(path));
+};
+
+// Set when a search left fewer than five eligible notes although the vault holds more.
+const shortfallOf = (searches, eligibleNotes) => {
+  const short = searches
+    .map((searched) => searched.eligible)
+    .filter((count) => count < RESULT_LIMIT && count < eligibleNotes);
+  return short.length > 0 ? { fewestEligible: Math.min(...short), eligibleNotes } : null;
+};
+
+// Notes related to the named note by meaning.
 async function related(vault) {
   const input = await readRelated();
   assertAcceptedVault(vault);
   const { notes } = readVault(vault);
   const named = namedNote(notes, input);
   const whole = cutNote(named, input.skipHeadings);
-  const found = { nothingToSearch: !whole, candidates: [], searchedParts: 0, skippedParts: [], shortfall: null };
-  if (!whole) return found;
+  if (!whole) return { nothingToSearch: true, candidates: [], searchedParts: 0, skippedParts: [], shortfall: null };
   const prepared = await prepareSearch(vault);
   const eligible = eligibleFor(notes, named);
   const excluded = { has: (path) => !eligible.has(path) };
-  const line = queryLine(partText(whole));
-  const searched = await queryNotes(line, FULL_DEPTH, (rows) => eligibleResults(rows, excluded), prepared);
-  if (!searched) throw tooLong();
-  found.searchedParts = 1;
-  found.candidates = searched.results;
-  if (searched.results.length < RESULT_LIMIT && searched.eligible < eligible.size) {
-    found.shortfall = { fewestEligible: searched.eligible, eligibleNotes: eligible.size };
-  }
-  return found;
+  const { searches, skippedParts } = await searchParts(whole, excluded, prepared);
+  return {
+    nothingToSearch: false,
+    candidates: merged(searches.flatMap((searched) => searched.results)),
+    searchedParts: searches.length,
+    skippedParts,
+    shortfall: shortfallOf(searches, eligible.size),
+  };
 }
 
 // `vault` says whether the command takes the chosen folder.

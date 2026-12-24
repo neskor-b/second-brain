@@ -191,3 +191,73 @@ test("no candidate is printed after any failure of the refresh or the search", (
   ];
   for (const [behaviour, code] of cases) refused(related(vault, { behaviour }), code);
 });
+
+const LONG = "# Named\n\nalpha one two three four.\n\n## Second\n\nbeta one two three four.\n";
+const WHOLE = { path: "notes/Named.md", skipHeadings: [] };
+// Longer than either part's query and shorter than the whole note's.
+const LIMIT = "lex: # Named ## Second beta one two three four.".length;
+
+const queries = (result) => result.calls.filter((call) => call.startsWith("query "));
+
+test("a note too long to search whole is searched in parts and the candidates are merged", () => {
+  const vault = vaultOf({ Named: LONG, ...others("a", "b", "c", "d", "e", "f", "g") });
+  const result = related(vault, { input: WHOLE, behaviour: { tooLongOver: LIMIT, favours: { beta: "g.md" } } });
+  const found = succeeded(result);
+  assert.equal(queries(result).length, 3);
+  assert.equal(found.searchedParts, 2);
+  assert.deepEqual(found.skippedParts, []);
+  // Five from each part; a note both parts found is listed once, with its best score. The named
+  // note takes the first rank of the stand-in's answer and a place in none.
+  assert.deepEqual(
+    found.candidates.map(({ path, score }) => [path, score]),
+    [
+      ["notes/g.md", 1],
+      ["notes/a.md", 1 / 2],
+      ["notes/b.md", 1 / 3],
+      ["notes/c.md", 1 / 4],
+      ["notes/d.md", 1 / 5],
+      ["notes/e.md", 1 / 6],
+    ],
+  );
+});
+
+test("a part that is too long and cannot be split is named and the others are searched", () => {
+  const long = `gamma ${"word ".repeat(30)}`;
+  const vault = vaultOf({ Named: `# Named\n\n## Short\n\nbeta.\n\n## Long\n\n${long}\n`, ...others("a") });
+  const found = succeeded(related(vault, { input: WHOLE, behaviour: { tooLongOver: 60 } }));
+  assert.equal(found.searchedParts, 1);
+  assert.deepEqual(found.skippedParts, [{ heading: "Long", excerpt: long.slice(0, 80).trimEnd() }]);
+  assert.deepEqual(paths(found), notes("a"));
+});
+
+test("with no part searched the run succeeds and says so", () => {
+  const vault = vaultOf({ Named: "# Named\n\nOne paragraph.\n", ...others("a") });
+  assert.deepEqual(succeeded(related(vault, { input: WHOLE, behaviour: { tooLongOver: 1 } })), {
+    nothingToSearch: false,
+    candidates: [],
+    searchedParts: 0,
+    skippedParts: [{ heading: null, excerpt: "One paragraph." }],
+    shortfall: null,
+  });
+});
+
+test("a text over 100,000 characters counts as too long without a qmd run", () => {
+  const vault = vaultOf({ Named: `# Named\n\n${"long ".repeat(20_001)}\n\nbeta.\n`, ...others("a") });
+  const result = related(vault, { input: WHOLE });
+  const found = succeeded(result);
+  assert.deepEqual([found.searchedParts, found.skippedParts.length, queries(result).length], [1, 1, 1]);
+});
+
+test("the shortfall reports the fewest eligible notes of any part", () => {
+  const vault = vaultOf({ Named: LONG, ...others("a", "b") });
+  put(vault, "sources/far.md", "Out of reach.");
+  const found = succeeded(related(vault, { input: WHOLE, behaviour: { tooLongOver: LIMIT } }));
+  assert.deepEqual(found.shortfall, { fewestEligible: 2, eligibleNotes: 3 });
+});
+
+test("a later part that fails leaves no candidate from any part", () => {
+  const vault = vaultOf({ Named: LONG, ...others("a") });
+  const result = related(vault, { input: WHOLE, behaviour: { tooLongOver: LIMIT, failsOn: "lex: # Named ## Second" } });
+  refused(result, "search.query_failed");
+  assert.equal(queries(result).length, 3);
+});
