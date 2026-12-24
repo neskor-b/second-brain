@@ -50,6 +50,12 @@ in guided mode, propose and wait. After approval write in the evidenced style.
 Propose factual corrections and check the affected claims; improve wording in place; separate
 independently useful ideas. An isolated note may stay isolated. A useful cluster may justify a map.
 
+**Link repair.** Only the link changes. When the target changes, keep the words the reader sees, as
+display text; an embed keeps its size setting and gets no display text. It needs no search, as
+[Related-note search](../SKILL.md#related-note-search) says, and its proposal says that no
+related-note search was needed. Everything in [Mode and approval](../SKILL.md#mode-and-approval)
+still applies: show the affected text with its replacement, wait, and read the note again.
+
 ## Learning review
 
 When asked to review, ask for recall before showing the explanation, or offer prediction,

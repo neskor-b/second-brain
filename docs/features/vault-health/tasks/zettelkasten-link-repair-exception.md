@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md", "skills/zettelkasten/references/wor
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Add the link-repair exception to the zettelkasten rules

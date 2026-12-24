@@ -17,7 +17,7 @@
 | T7 | [Split a long report into pages](./report-pages.md) | ports | neskor | M | T6 | done | COMMIT |
 | T8 | [Prove the quality targets with fixture vaults and a timed run](./acceptance-fixtures-and-timing.md) | tests | neskor | M | T7 | done | COMMIT |
 | T9 | [Add the vault-health skill that runs the check and presents the report](./vault-health-skill-report.md) | app | neskor | M | T4 | done | COMMIT |
-| T10 | [Add the link-repair exception to the zettelkasten rules](./zettelkasten-link-repair-exception.md) | app | neskor | S | — | todo | — |
+| T10 | [Add the link-repair exception to the zettelkasten rules](./zettelkasten-link-repair-exception.md) | app | neskor | S | — | done | COMMIT |
 | T11 | [Add the repair flow to the vault-health skill](./vault-health-skill-repair.md) | app | neskor | M | T9, T10 | todo | — |
 
 **Total:** 11 tasks, ~10 person-days.

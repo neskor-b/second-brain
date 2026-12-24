@@ -349,3 +349,22 @@ test("setup and health descriptions say which request is theirs", () => {
   assert.match(skillFile("vault-setup"), /^description: .*broken links or orphan notes.*vault-health/m);
   assert.match(health(), /^description: .*vault-setup/m);
 });
+
+test("repairing a link is the one change that needs no related-note search", () => {
+  const rules = skillRules("Related-note search");
+  assert.match(rules, /one exception.*only repairs a broken or ambiguous link needs no related-note search/i);
+  assert.match(rules, /another target.*plain text with the same words/i);
+  assert.match(rules, /creating a missing note.*any other text.*every usual rule, search included/i);
+  assert.equal(skillText().match(/needs no related-note search/gi).length, 1, "stated once");
+  assert.match(skillRules("Note quality"), /search before creating/i);
+});
+
+test("link repair is maintenance with the usual proposal, saying that no search was needed", () => {
+  const maintenance = section(zettelkasten("references/workflows.md"), "Maintenance");
+  assert.match(maintenance, /link repair.*only the link changes/i);
+  assert.match(maintenance, /words the reader sees.*display text/i);
+  assert.match(maintenance, /embed keeps its size.*no display text/i);
+  assert.match(maintenance, /\[Related-note search\]\(\.\.\/SKILL\.md#related-note-search\)/);
+  assert.match(maintenance, /proposal says that no related-note search was needed/i);
+  assert.match(maintenance, /\[Mode and approval\]\(\.\.\/SKILL\.md#mode-and-approval\)/);
+});

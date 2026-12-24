@@ -207,7 +207,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/zettelkasten-link-repair-exception.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
