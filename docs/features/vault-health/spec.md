@@ -197,4 +197,6 @@ Owner decision, 2026-12-24: repairing a link adds no thought, so it is an explic
 
 ## 8. Open questions
 
-<!-- N/A: the one question raised during drafting was resolved by the owner, see §1 and AC-10 -->
+| # | Question | Owner | Due |
+|---|---|---|---|
+| 1 | Does Obsidian ignore punctuation when it matches a heading link (`[[B#Step 1 Setup]]` against `## Step 1. Setup`)? The check now reports it as a broken place. Try it in the app, then decide (review 2026-12-24, F8). | neskor (vault owner) | Roadmap step 9, final verification |
