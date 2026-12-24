@@ -285,3 +285,22 @@ test("an unbalanced or spaced parenthesis in a destination does not stall the re
   assert.equal(only("[a](Plan(v(2)).md)").target, "Plan(v(2)).md");
   assert.ok(performance.now() - start < 3000, `${performance.now() - start} ms`);
 });
+
+test("a display equation over several lines is math and hides nothing around it", () => {
+  const between = "$$\nx = a\n+ b\n$$\nwhere [[Gone]] is and\n$$\ny = c\n$$";
+  assert.deepEqual(found(between), ["[[Gone]]"]);
+  assert.equal(parseLinks(between)[0].line, 5);
+  assert.deepEqual(found("$$\nx = a\n+ [[1,2]]\n- [[3,4]]\n\n[[5]]\n$$\n[[After]]"), ["[[After]]"]);
+  assert.deepEqual(found("> $$\n> - [[1,2]]\n> $$ then [[A]]"), ["[[A]]"]);
+  assert.deepEqual(found("see $$\n+ [[1,2]]\n$$ [[B]]"), ["[[B]]"]);
+  assert.deepEqual(found("$$\n\n[[Open]]"), ["[[Open]]"]);
+  assert.deepEqual(found("$$\n[[Open]]\n```\n$$\n```"), ["[[Open]]"]);
+  assert.deepEqual(found("> $$\n[[Open]]\n$$"), ["[[Open]]"]);
+});
+
+test("a dollar after a digit or inside a wikilink opens no math", () => {
+  assert.deepEqual(found("коштує 100$, дивись [[Gone]], або 200$."), ["[[Gone]]"]);
+  assert.deepEqual(found("(100$) [[A]] (200$)"), ["[[A]]"]);
+  assert.deepEqual(found("[[Price $5]] then [[Rate 5$]]"), ["[[Price $5]]", "[[Rate 5$]]"]);
+  assert.deepEqual(found("[[A $$]]\n[[B]]\n[[C $$]]"), ["[[A $$]]", "[[B]]", "[[C $$]]"]);
+});

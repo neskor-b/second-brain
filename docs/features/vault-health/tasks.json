@@ -342,7 +342,7 @@
         "tests/links.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/review-math-reading.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T18",

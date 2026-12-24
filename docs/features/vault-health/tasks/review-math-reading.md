@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/links.mjs","tests/links.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T17 — Fix how math is read

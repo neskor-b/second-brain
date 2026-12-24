@@ -17,10 +17,35 @@ function escaped(text, index) {
   return (index - start) % 2 === 1;
 }
 
-// `$$…$$`, and `$…$` that does not read as two money amounts.
+// `$$…$$`, and `$…$` that does not read as two money amounts: none opens right after a digit.
 const DISPLAY_MATH = /(?<!\\)\$\$[\s\S]*?\$\$/g;
-const INLINE_MATH = /(?<![\\$])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<![\s\\])\$(?![\d$])/g;
-const blankMath = (text) => text.replace(DISPLAY_MATH, blank).replace(INLINE_MATH, blank);
+const INLINE_MATH = /(?<![\\$\d])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<![\s\\])\$(?![\d$])/g;
+const MATH_MARK = /(?<!\\)\$\$/g;
+const LINK_SPAN = /\[\[[^\n]*?\]\]/g;
+
+// A `$` inside a complete `[[…]]` is part of a name: it neither opens nor closes math.
+const hideLinkDollars = (text) => text.replace(LINK_SPAN, (span) => span.replaceAll("$", "_"));
+
+function blankMath(text) {
+  let seen = hideLinkDollars(text);
+  let result = text;
+  for (const pattern of [DISPLAY_MATH, INLINE_MATH]) {
+    for (const { 0: math, index } of [...seen.matchAll(pattern)]) {
+      const hide = (from) => from.slice(0, index) + blank(math) + from.slice(index + math.length);
+      seen = hide(seen);
+      result = hide(result);
+    }
+  }
+  return result;
+}
+
+// Where a line opens a display equation that it does not close, or -1. The `$$` starts or ends the line.
+function mathOpening(text) {
+  const seen = blankInlineCode(hideLinkDollars(text));
+  const marks = [...seen.matchAll(MATH_MARK)];
+  if (marks.length % 2 === 0) return -1;
+  return seen.trimStart().startsWith("$$") || seen.trimEnd().endsWith("$$") ? marks.at(-1).index : -1;
+}
 
 // The line without its first `depth` quote markers.
 function unquoted(line, depth) {
@@ -57,6 +82,19 @@ function frontmatterLength(lines) {
   return end === -1 ? 0 : end + 1;
 }
 
+// The line and column where the equation opened before line `from` ends, or null when nothing closes it
+// before its quote ends, a code fence or a heading.
+function mathClosing(lines, from, depth) {
+  for (let i = from; i < lines.length; i++) {
+    if (QUOTE.exec(lines[i])[0].split(">").length - 1 < depth) return null;
+    const rest = unquoted(lines[i], depth);
+    if (FENCE.test(rest) || HEADING.test(rest)) return null;
+    const mark = rest.search(new RegExp(MATH_MARK.source));
+    if (mark !== -1) return { line: i, end: lines[i].length - rest.length + mark + 2 };
+  }
+  return null;
+}
+
 /**
  * The lines of a note, the same lines with code and math blanked out (columns are unchanged), and the
  * runs of lines a link can go over.
@@ -72,6 +110,7 @@ function read(text) {
   let inList = false;
   let listOutside = false; // a list that goes on around the quote being read
   let canIndent = true; // an indented line cannot interrupt a paragraph
+  let math = null; // where the display equation being read ends
 
   const flush = () => {
     if (block.length === 0) return;
@@ -83,7 +122,31 @@ function read(text) {
     block = [];
   };
 
+  // Blanks an equation that starts on line `i` and goes on below it.
+  const openMath = (i, quoteDepth) => {
+    const rest = unquoted(masked[i], quoteDepth);
+    const at = mathOpening(rest);
+    const close = at === -1 ? null : mathClosing(lines, i + 1, quoteDepth);
+    if (close) {
+      const start = masked[i].length - rest.length + at;
+      masked[i] = masked[i].slice(0, start) + blank(masked[i].slice(start));
+      flush();
+    }
+    return close;
+  };
+
   for (let i = front; i < lines.length; i++) {
+    if (math) {
+      if (i < math.line) {
+        masked[i] = blank(lines[i]);
+      } else {
+        masked[i] = blank(lines[i].slice(0, math.end)) + lines[i].slice(math.end);
+        block.push(i);
+        math = openMath(i, depth);
+        canIndent = false;
+      }
+      continue;
+    }
     const quote = QUOTE.exec(lines[i])[0];
     const content = lines[i].slice(quote.length);
     const quoteDepth = quote.split(">").length - 1;
@@ -135,6 +198,7 @@ function read(text) {
 
     if (item || heading || content.trimStart().startsWith("|")) flush();
     block.push(i);
+    math = openMath(i, quoteDepth);
     if (heading) flush();
     canIndent = heading;
   }
