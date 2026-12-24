@@ -50,3 +50,25 @@ test("the base skill and the sections the review relies on exist", () => {
     assert.ok(section(base, heading), heading);
   }
 });
+
+test("AC-01 with nothing named, subjects are offered without a search or a thought", () => {
+  matches(rules("Choosing what to review"), [
+    /nothing named.*read the navigation notes and the list of notes, without a search.*offer a few subjects or navigation notes, worded so that none states a thought.*start with the one the user picks/i,
+    /a note named.*open it/i,
+    /only permanent notes are offered or count/i,
+  ]);
+});
+
+test("a named subject is searched by meaning under the base skill's rules", () => {
+  matches(rules("Choosing what to review"), [
+    /a subject named.*\[related-note search\]\(\.\.\/zettelkasten\/SKILL\.md#related-note-search\).*progress.*failure.*asking before word search/i,
+    /declines word search.*no review of this subject.*can still name a note/i,
+  ]);
+  assert.doesNotMatch(review(), /qmd\.mjs/, "the command is not copied");
+});
+
+test("AC-03 with no permanent note there is no question from the agent's own knowledge", () => {
+  matches(rules("Choosing what to review"), [
+    /no permanent note on the subject, or none at all.*say so.*offer other subjects if there are any.*ask no question from your own knowledge/i,
+  ]);
+});

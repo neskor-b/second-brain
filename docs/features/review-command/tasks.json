@@ -35,7 +35,7 @@
         "tests/review-skill.test.mjs"
       ],
       "file": "docs/features/review-command/tasks/choose-what-to-review.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

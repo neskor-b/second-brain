@@ -9,7 +9,7 @@
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
 | T1 | [Create the review skill with its triggers and vault check](create-review-skill.md) | ports | neskor | S | — | done | COMMIT |
-| T2 | [Add the rules for choosing what to review](choose-what-to-review.md) | app | neskor | S | T1 | todo | — |
+| T2 | [Add the rules for choosing what to review](choose-what-to-review.md) | app | neskor | S | T1 | done | COMMIT |
 | T3 | [Add the Review question, Draft and hint rules](ask-without-giving-the-thought-away.md) | app | neskor | M | T2 | todo | — |
 | T4 | [Add the rules for comparing the Attempt with the note](compare-the-attempt-with-the-note.md) | app | neskor | S | T3 | todo | — |
 | T5 | [Add recording of Learning difficulties](record-learning-difficulties.md) | app | neskor | S | T4 | todo | — |
