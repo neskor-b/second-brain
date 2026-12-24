@@ -72,3 +72,15 @@ Record a Learning difficulty only when the user asks. The proposal lists each en
 note and what did not come out; add exactly the approved entries. Without that request and their
 approval, record nothing. The record is not a note, so a change to it needs a proposal but needs no
 related-note search.
+
+## Reviewing recorded difficulties
+
+When the user asks to review their difficulties, find each note by its `id` in `notes/` and `maps/`
+and ask a Review question about one of them at a time, without showing what did not come out. If the
+note of an entry no longer exists, say so, ask no question about it and propose removing the entry.
+
+After any comparison, whether or not the review started from the record, when the user recalled the
+thought, check the record by note `id`. If it has an entry for what they recalled, show the entry
+and propose removing it; remove it only after approval. When a hint or the note came first, the
+thought was not recalled: offer no removal. Keep the file and its heading when the last entry is
+removed.

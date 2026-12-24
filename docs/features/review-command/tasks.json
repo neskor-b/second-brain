@@ -113,7 +113,7 @@
         "tests/review-skill.test.mjs"
       ],
       "file": "docs/features/review-command/tasks/review-and-close-difficulties.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

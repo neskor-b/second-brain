@@ -137,3 +137,24 @@ test("AC-15 the review asks for recall before showing the explanation", () => {
   assert.match(flat(review()), /before showing it|before the attempt/i);
   assert.match(rules("The Review question"), /ask for recall/i);
 });
+
+test("AC-12 a review from the record finds notes by id without showing what did not come out", () => {
+  matches(rules("Reviewing recorded difficulties"), [
+    /asks to review their difficulties.*find each note by its `id` in `notes\/` and `maps\/`/i,
+    /without showing what did not come out/i,
+  ]);
+});
+
+test("AC-13 a recalled difficulty is offered for removal after any comparison", () => {
+  matches(rules("Reviewing recorded difficulties"), [
+    /after any comparison.*recalled.*check the record by note `id`.*show the entry and propose removing it.*only after approval/i,
+    /hint or the note came first.*not recalled.*offer no removal/i,
+    /keep the file and its heading when the last entry is removed/i,
+  ]);
+});
+
+test("AC-14 an entry whose note is gone gets no question, only a proposed removal", () => {
+  matches(rules("Reviewing recorded difficulties"), [
+    /no longer exists.*say so, ask no question about it and propose removing the entry/i,
+  ]);
+});

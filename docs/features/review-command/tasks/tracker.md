@@ -13,7 +13,7 @@
 | T3 | [Add the Review question, Draft and hint rules](ask-without-giving-the-thought-away.md) | app | neskor | M | T2 | done | COMMIT |
 | T4 | [Add the rules for comparing the Attempt with the note](compare-the-attempt-with-the-note.md) | app | neskor | S | T3 | done | COMMIT |
 | T5 | [Add recording of Learning difficulties](record-learning-difficulties.md) | app | neskor | S | T4 | done | COMMIT |
-| T6 | [Add reviewing from the Difficulties record and removing entries](review-and-close-difficulties.md) | app | neskor | S | T5 | todo | — |
+| T6 | [Add reviewing from the Difficulties record and removing entries](review-and-close-difficulties.md) | app | neskor | S | T5 | done | COMMIT |
 | T7 | [Add proposing a correction to a note from a review](correct-a-note-from-a-review.md) | app | neskor | S | T4, T8 | todo | — |
 | T8 | [Require re-confirmation when an Accepted note changes its claim or explanation](re-confirm-a-changed-accepted-note.md) | app | neskor | M | — | todo | — |
 | T9 | [Hand review requests from the base skill to the review skill](hand-review-requests-to-the-review-skill.md) | wiring | neskor | S | T3, T5, T8 | todo | — |

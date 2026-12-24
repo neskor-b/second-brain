@@ -9,8 +9,8 @@ files_hint: ["skills/review/SKILL.md", "tests/review-skill.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Add reviewing from the Difficulties record and removing entries
