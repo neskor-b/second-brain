@@ -93,7 +93,7 @@ Traceability:
 ### AC-05 (US-02) — domain invariant: no thought before the Attempt
 **Given** a review has started
 **When** the agent asks a Review question
-**Then** it asks one question at a time and, until the Owner has answered, shows no title, note text, Navigation note explanation or recorded difficulty that states the thought
+**Then** it asks one question at a time and, until the Owner has answered, shows no title, note text, Navigation note explanation or recorded difficulty that states the thought. This covers what the agent says to the Owner, not what the agent host shows of the agent's own file reads and commands
 
 ### AC-06 (US-02) — error
 **Given** the agent has asked a Review question
@@ -159,7 +159,7 @@ Traceability:
 
 | Aspect | Target | Measurement |
 |---|---|---|
-| Answer protection | 0 Review questions preceded by a statement of the tested thought | Final verification: read the review transcripts on a test vault |
+| Answer protection | 0 Review questions preceded by a statement of the tested thought in the agent's messages | Final verification: read the review transcripts on a test vault |
 | Write safety | 0 files changed without an approved Proposal | Final verification: compare vault changes with the approved list; the search index does not count |
 | Pacing | 1 Review question per agent turn | Final verification: transcripts |
 | Host parity | 17 of 17 acceptance criteria give the same outcome on both supported agent hosts | Final verification on each host |
@@ -178,7 +178,7 @@ Traceability:
 ## 7. Metrics / KPIs
 
 - **Learning reviews the Owner starts (primary)** — baseline: 0, target: at least 4 within 30 days of final verification, counted by hand.
-- **Reviews where the thought was shown before the Attempt** — baseline: 0, target: 0 over the same 30 days.
+- **Reviews where the agent's messages showed the thought before the Attempt** — baseline: 0, target: 0 over the same 30 days.
 - **Writes outside an approved Proposal** — baseline: 0, target: 0 over the same 30 days.
 
 ## 8. Open questions
