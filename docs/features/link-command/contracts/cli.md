@@ -150,7 +150,9 @@ The first failure ends the run.
 4. Marker state is `ready`; prerequisites, models and index, as `search` checks them.
 5. One refresh and the vector coverage check, as `search` does them.
 6. Search the whole text by meaning, at the full depth of the query; the keyword line, which `qmd`
-   also reranks against, holds only the first 500 characters. A text reported too long is split at
+   also reranks against, holds at most 500 characters: the title and the start of each paragraph,
+   evenly shared (with more than eleven paragraphs, eleven spread from first to last), cut at a space
+   only when one is near the limit. A text reported too long is split at
    headings, then at paragraphs, and each part is searched. A part that is still too long and cannot
    be split is recorded as skipped. A line over 100,000 characters counts as too long without
    starting `qmd`. Every query passes the evidence checks of semantic-search ADR-0002.
@@ -243,7 +245,7 @@ SECOND_BRAIN_FILES
 ```json
 {
   "files": [
-    { "path": "notes/Example thought.md", "fingerprint": "sha256:<64 hex digits>" },
+    { "path": "notes/Example thought.md", "fingerprint": "sha256:<64 hex digits>", "id": "<the note's id>" },
     { "path": "maps/Example map.md", "fingerprint": null }
   ]
 }
@@ -251,6 +253,7 @@ SECOND_BRAIN_FILES
 
 `files[]` follows the order of `paths[]`. `fingerprint` is the digest of the file's bytes, or `null`
 when no file has exactly that path; the skill proposes nothing that writes to or links such a file.
+`id` is the file's `id` property, and is absent when it has none.
 
 | Error code | When | Exit |
 |---|---|---|
@@ -272,7 +275,7 @@ before the first write (SAD §4).
 
 ```sh
 node ../../scripts/notes.mjs changed "/Users/<user>/vault" <<'SECOND_BRAIN_FILES'
-{ "files": [{ "path": "notes/Example thought.md", "fingerprint": "sha256:<64 hex digits>" }] }
+{ "files": [{ "path": "notes/Example thought.md", "fingerprint": "sha256:<64 hex digits>", "id": "<the note's id>" }] }
 SECOND_BRAIN_FILES
 ```
 
@@ -287,8 +290,11 @@ SECOND_BRAIN_FILES
 | Field | Type | Values |
 |---|---|---|
 | `changed[]` | array | empty when every file is unchanged |
-| `changed[].change` | string | `modified` (other content) \| `renamed` (path gone, the same content under one other path) \| `missing` (path gone otherwise) |
+| `changed[].change` | string | `modified` (other content) \| `renamed` (path gone, and one other note has the same content, else exactly one has the same `id`) \| `missing` (path gone otherwise) |
 | `changed[].renamedTo` | string | only with `renamed` |
+| `changed[].modified` | boolean | `true`, only with `renamed` found by `id` when the content differs |
+
+`files[].id` in the input is optional: the one `fingerprint` printed.
 
 A path is gone when no file has that name (Unicode composition aside), so a change of letter case
 alone is a rename.
@@ -316,7 +322,7 @@ accepted debt).
 | exit `2` | corrects the call, or runs `facts` again, and repeats; no word search |
 | Owner declines word search | no search, no proposal; says to retry once search works (AC-13b) |
 | Owner agrees to word search | searches names and text itself, leaving out the named note, `linked` and navigation notes; says connections may have been missed (AC-13c) |
-| `changed` lists a file | writes no item that writes to or links it, says what changed, fingerprints and reads the files anew and proposes it again (nothing new for a `missing` file); writes the other approved items (AC-12) |
+| `changed` lists a file | writes no item that writes to or links it, says what changed, runs `facts` again, fingerprints and reads the files anew and proposes it again (nothing new for a `missing` file or for what is now recorded); writes the other approved items (AC-12) |
 
 A failure of `facts`, `fingerprint` or `changed` other than the rows above stops the run: the skill
 reports it and writes nothing.

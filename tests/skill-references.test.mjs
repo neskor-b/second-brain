@@ -469,6 +469,23 @@ test("the link skill reads a changed file anew before proposing its item again",
   ]);
 });
 
+test("the link skill drops what was linked meanwhile and follows a renamed note", () => {
+  // AC-04, AC-05, AC-12
+  assertRules(linkRules("Write"), [
+    /before proposing it again.*`facts` again.*drop .*`linked`.*`listsNote`.*`true`/i,
+    /this run wrote/i,
+    /`id`.*as `fingerprint` printed/i,
+  ]);
+});
+
+test("the link skill goes on without an unreadable file and searches words in notes only", () => {
+  // AC-13c
+  assertRules(linkRules("Read before judging"), [/`unread`.*out of .*`fingerprint`.*not checked/i]);
+  assertRules(linkRules("When related-note search cannot run"), [
+    /only the vault's notes.*every symbolic link, file or folder.*`_system\/`, `attachments\/`.*hidden/i,
+  ]);
+});
+
 test("the link skill states the search limits with a list and with none", () => {
   // AC-05, AC-08, AC-09
   assertRules(linkRules("Proposal"), [/with either answer.*`shortfall`.*`skippedParts`.*`unread`/i]);

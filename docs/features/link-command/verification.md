@@ -11,13 +11,14 @@ updated_at: "2026-12-24"
 ## Real-qmd tests
 
 `node --test tests/qmd-related.integration.test.mjs`, with the real `qmd` and the three models, on an
-invented Ukrainian vault (`tests/fixtures/link-command`). Three of three passed.
+invented Ukrainian vault (`tests/fixtures/link-command`). Four of four passed.
 
 | What | Observed |
 |---|---|
 | Linked notes (wikilink, encoded Markdown link, embed, backlink, property link) | none proposed; five candidates; the navigation note took no place |
 | 45 linked near-copies and 6 unrelated notes | 0 eligible within reach; shortfall `{ fewestEligible: 0, eligibleNotes: 6 }` |
 | A note too long to search whole, with one unsplittable 400-sentence paragraph | 6 parts searched, that paragraph named as skipped |
+| A note with a second subject after about 800 characters, among close matches of the first | a note on the second subject is among the five; it was not while the keyword line held only the first 500 characters |
 
 With the exclusion of linked notes deliberately removed, the first two tests failed; the script was
 then restored.
@@ -29,17 +30,18 @@ note). The vault is small (about 20 notes), so this does not settle the question
 ## Timing
 
 `node experiments/link-command/latency.mjs <empty-dir>` on an Apple M3 Pro, 36 GB, 200 notes plus 21
-named notes. First index, trial included: 37.7 s.
+named notes. First index, trial included: 34.0 s.
 
 | Measure | Target (spec §6) | Result |
 |---|---|---|
-| `related`, note of 3,846 to 3,994 characters, nothing changed, 20 runs | p95 ≤ 20 s | met: p95 15.1 s; runs from 8.9 to 15.5 s; each searched whole |
-| `related` after all 200 notes changed | progress at least every 30 s | met: 22.6 s in total, longest wait 12.7 s |
-| A note of 15,883 characters (information only) | none | 349 s, 100 parts searched, 0 skipped, longest wait 9.2 s |
+| `related`, note of 3,846 to 3,994 characters, nothing changed, 20 runs | p95 ≤ 20 s | met: p95 12.4 s; runs from 9.4 to 12.7 s; each searched whole |
+| `related` after all 200 notes changed | progress at least every 30 s | met: 22.7 s in total, longest wait 12.7 s |
+| A note of 15,883 characters (information only) | none | 348 s, 100 parts searched, 0 skipped, longest wait 9.2 s |
 
 - The first run missed the target (p95 37.6 s): `qmd` reranks against the keyword line, which held
-  the whole note. The keyword line now holds the first 500 characters; meaning search still gets the
-  whole text. This changes the order of candidates: the review measured 3 to 4 of the top five kept.
+  the whole note. The keyword line now holds at most 500 characters: the title and the start of each
+  paragraph. Meaning search still gets the whole text. Shortening changes the order of candidates:
+  the first review measured 3 to 4 of the top five kept, with the line cut from the start only.
 - A too-long text is cut at all its paragraphs at once (contract: headings, then paragraphs), so a
   long note without headings costs one search per paragraph, each adding up to five candidates.
 

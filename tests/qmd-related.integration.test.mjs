@@ -106,3 +106,24 @@ test("a note too long to search whole is searched in parts, and what cannot be s
   assert.ok(found.candidates.length >= 5);
   assert.equal(new Set(found.candidates.map((candidate) => candidate.path)).size, found.candidates.length);
 });
+
+test("a later subject of a long note still reaches the candidates", { skip }, (t) => {
+  const first = paragraph(1, 8);
+  const later =
+    "Окремо: сіль витягує сік із капусти, починається молочнокисле бродіння, і квашена капуста стає кислою.";
+  const { related } = vaultWith((vault) => {
+    cpSync(FIXTURE, vault, { recursive: true });
+    // Close matches of the opening, enough to take all five places.
+    const close = [
+      "Перерва між повтореннями змушує пригадувати, і тому пам’ять міцнішає.",
+      "Повторювати вивчене варто тоді, коли воно вже починає забуватися.",
+      "Розклад повторень із дедалі довшими проміжками береже час.",
+      "Пригадування після паузи навчає краще, ніж перечитування поспіль.",
+    ];
+    for (const [i, text] of close.entries()) put(vault, `notes/Пауза ${i + 1}.md`, `# Пауза ${i + 1}\n\n${text}\n`);
+    put(vault, "notes/Two.md", `# Повторення\n\n${first}\n\n${later}\n`);
+  });
+  const paths = related("notes/Two.md").candidates.map((candidate) => candidate.path);
+  t.diagnostic(`candidates: ${paths.join(", ")}`);
+  assert.ok(paths.includes("notes/Квашена капуста.md"));
+});

@@ -198,7 +198,7 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 
 **Given** after the proposal, the Owner made any change to the text or name of a note or navigation note that a proposed item writes to or links, or deleted it
 **When** the Owner approves that item
-**Then** nothing is written for it, the agent says what changed and proposes it again, and the other approved items are written
+**Then** nothing is written for it, the agent says what changed and proposes it again, and the other approved items are written; an item is not proposed again when its file is gone and neither its content nor its `id` finds it, or when the Owner has meanwhile recorded it
 
 ### AC-13 (US-06) — error
 

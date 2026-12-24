@@ -70,13 +70,36 @@ const scalar = (written) => {
 const flowList = (written) =>
   [...written.matchAll(new RegExp(`${SCALAR.source}|[^,\\[\\]\\s][^,\\]]*`, "g"))].map(([value]) => scalar(value));
 
+// A quoted value, kept, or a comment, dropped.
+const QUOTED_OR_COMMENT = new RegExp(`(${SCALAR.source})|(^|\\s)#.*$`, "g");
+const NEXT_KEY = /^[^\s\]#"'[-][^:]*:(\s|$)/;
+
+/** A bracketed list that starts with `first`, joined up to the line that closes it. */
+const bracketed = (first, following) => {
+  let joined = "";
+  for (const line of [first, ...following]) {
+    if (joined && NEXT_KEY.test(line)) break;
+    joined += ` ${line.replace(QUOTED_OR_COMMENT, "$1").trim()}`;
+    if (joined.endsWith("]")) break;
+  }
+  return joined.trim();
+};
+
 /** The values of a property, whether written as one value, `[a, b]` or a block list. */
 const propertyValues = (properties, key) => {
   const lines = properties.split("\n");
   const start = lines.findIndex((line) => line.startsWith(`${key}:`));
   if (start === -1) return [];
-  const rest = lines[start].slice(key.length + 1).trim();
-  if (rest.startsWith("[")) return flowList(rest).filter(Boolean);
+  let rest = lines[start].slice(key.length + 1).trim();
+  let next = start + 1;
+  if (!rest || rest.startsWith("#")) {
+    const found = lines.findIndex((line, index) => index > start && line.trim() && !line.trim().startsWith("#"));
+    if (found !== -1 && lines[found].trim().startsWith("[")) {
+      rest = lines[found].trim();
+      next = found + 1;
+    }
+  }
+  if (rest.startsWith("[")) return flowList(bracketed(rest, lines.slice(next))).filter(Boolean);
   if (rest && !rest.startsWith("#")) return [scalar(rest)].filter(Boolean);
   const values = [];
   for (const line of lines.slice(start + 1)) {
@@ -87,20 +110,27 @@ const propertyValues = (properties, key) => {
   return values.filter(Boolean);
 };
 
-const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
+// A fence, after the list and quote markers it may open behind.
+const FENCE = /^((?:\s*(?:>|(?:[-*+]|\d{1,9}[.)])(?=\s)))*\s*)(`{3,}|~{3,})(.*)$/;
+const LIST_MARKER = /[-*+\d]/;
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*))?$/;
 
 /** Each line of a body, marked when it belongs to a code block. */
 const bodyLines = (body) => {
   let fence = null;
+  // A fence left open ends with the quote or the list item that holds it.
+  const outside = (line) =>
+    fence.quoted ? !/^\s*>/.test(line) : line.trim() !== "" && line.search(/\S/) < fence.indent;
   return body.split("\n").map((line) => {
-    const mark = FENCE.exec(line);
-    if (fence) {
-      if (mark?.[1].startsWith(fence) && !mark[2].trim()) fence = null;
+    const [, prefix = "", mark, info] = FENCE.exec(line) ?? [];
+    if (fence && !outside(line)) {
+      if (mark?.startsWith(fence.mark) && !LIST_MARKER.test(prefix) && !info.trim()) fence = null;
       return { line, code: true };
     }
-    if (mark && !(mark[1].startsWith("`") && mark[2].includes("`"))) {
-      fence = mark[1];
+    fence = null;
+    if (mark && !(mark.startsWith("`") && info.includes("`"))) {
+      const indent = LIST_MARKER.test(prefix) ? prefix.length : 0;
+      fence = { mark, indent, quoted: prefix.includes(">") };
       return { line, code: true };
     }
     return { line, code: false };
@@ -129,6 +159,7 @@ export const parseNote = (path, content) => {
     headings,
     title: headings.find((heading) => heading.level === 1 && heading.text)?.text ?? fileName(path),
     aliases: propertyValues(properties, "aliases"),
+    id: propertyValues(properties, "id")[0] ?? null,
     navigation: path.startsWith("maps/") || types[0]?.toLowerCase() === "navigation",
   };
 };
@@ -171,10 +202,23 @@ const WIKILINK = /\[\[([^[\]\n]+)\]\]/g;
 // `](target)`, with `<...>` or one level of parentheses, and an optional title.
 const MARKDOWN_LINK = /\]\(\s*(<[^<>\n]*>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)/g;
 const REFERENCE_LINK = /^ {0,3}\[[^\]\n^]+\]:[ \t]*(<[^<>\n]*>|\S+)/gm;
-const CODE_SPAN = /(`+)(?!`)[\s\S]*?[^`]\1(?!`)/g;
+// An escaped backtick opens no code span.
+const CODE_SPAN = /(?<=(?<![\\`])(?:\\\\)*)(`+)(?!`)[\s\S]*?[^`]\1(?!`)/g;
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]+:/i;
-// A heading, list item, table row or quote: no code span reaches into one from above.
-const BLOCK_START = /^\s*(?:#{1,6}(?:\s|$)|[-*+]\s|\d+[.)]\s|[|>])/;
+// A heading, list item or table row: no code span reaches into one from above, nor into a quote.
+const BLOCK_START = /^\s*(?:#{1,6}(?:\s|$)|[-*+]\s|\d+[.)]\s|\|)/;
+const QUOTE_MARKERS = /^(?:\s{0,3}>[ \t]?)+/;
+// The line under a table's header.
+const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$/;
+
+/** A block without its code spans. In a table each cell is read by itself. */
+const withoutCode = (block) => {
+  if (!block[0]?.trimStart().startsWith("|") && !TABLE_DELIMITER.test(block[1] ?? "")) {
+    return block.join("\n").replace(CODE_SPAN, "");
+  }
+  const cells = (row) => row.split(/(?<!\\)\|/).map((cell) => cell.replace(CODE_SPAN, ""));
+  return block.map((row) => cells(row).join("|")).join("\n");
+};
 
 const decoded = (target) => {
   try {
@@ -188,20 +232,25 @@ const decoded = (target) => {
 const linkTargets = (text) => {
   const { properties, body } = splitProperties(text);
   const blocks = [[]];
+  let quoted = false;
   for (const { line, code } of bodyLines(body)) {
-    const ends = code || !line.trim();
-    if (ends || BLOCK_START.test(line)) blocks.push([]);
-    if (!ends) blocks.at(-1).push(line);
-    if (HEADING.test(line)) blocks.push([]);
+    const inner = line.replace(QUOTE_MARKERS, "");
+    const quoteStarts = inner !== line && !quoted;
+    quoted = inner !== line;
+    const ends = code || !inner.trim();
+    if (ends || quoteStarts || BLOCK_START.test(inner)) blocks.push([]);
+    if (!ends) blocks.at(-1).push(inner);
+    if (HEADING.test(inner)) blocks.push([]);
   }
-  const prose = blocks.map((block) => block.join("\n").replace(CODE_SPAN, "")).join("\n");
+  const prose = blocks.map(withoutCode).join("\n");
   const whole = `${properties}\n${prose}`;
   const wiki = [...whole.matchAll(WIKILINK)].map(([, inside]) => inside.split("|")[0].replace(/\\$/, ""));
   const markdown = [...whole.matchAll(MARKDOWN_LINK), ...whole.matchAll(REFERENCE_LINK)]
     .map(([, target]) => target.replace(/^<(.*)>$/, "$1"))
     .filter((target) => !HAS_SCHEME.test(target))
-    .map(decoded);
-  return [...wiki, ...markdown].map((target) => target.split(/[#^]/)[0].trim()).filter(Boolean);
+    // The fragment is cut off first: an encoded "#" belongs to the file name.
+    .map((target) => decoded(target.split("#")[0]));
+  return [...wiki.map((target) => target.split(/[#^]/)[0]), ...markdown].map((target) => target.trim()).filter(Boolean);
 };
 
 const withoutExtension = (path) => path.replace(/\.md$/i, "");
@@ -284,6 +333,15 @@ export const fingerprintOf = (vault, path) =>
     .update(readFileSync(join(vault, path)))
     .digest("hex")}`;
 
+/** The notes with this `id` property. */
+export const notesById = (vault, id) =>
+  readVault(vault)
+    .notes.filter((note) => note.id === id)
+    .map((note) => note.path);
+
+/** The `id` property of a file, or null. */
+export const idOf = (vault, path) => parseNote(path, readFileSync(join(vault, path), "utf8")).id;
+
 /** The notes that hold exactly these bytes; a note that cannot be read holds nothing. */
 export const notesWith = (vault, fingerprint) =>
   listNotes(vault).paths.filter((path) => {
@@ -309,15 +367,55 @@ const trimmed = (lines) =>
 const COMMENT = /%%[\s\S]*?%%|<!--[\s\S]*?-->/g;
 const DIVIDER = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/gm;
 
-// Text other than headings, comments and dividers.
-const hasProse = (lines) =>
+// A list item or quote with nothing in it.
+const EMPTY_ITEM = /^[ \t]*(?:(?:[-*+]|\d+[.)])(?:[ \t]+\[[ xX]?\])?|>)[ \t]*$/gm;
+
+/**
+ * The body's lines with comments blanked in `shown`, found over the whole body so that one may span
+ * paragraphs. `inComment` marks a line that starts inside one.
+ */
+const readLines = (body) => {
+  const lines = bodyLines(body);
+  // A comment mark inside code is not one.
+  const searched = lines.map(({ line, code }) => (code ? "x".repeat(line.length) : line)).join("\n");
+  const spans = [...searched.matchAll(COMMENT)].map((found) => [found.index, found.index + found[0].length]);
+  let start = 0;
+  return lines.map(({ line, code }) => {
+    let shown = line;
+    for (const [from, to] of spans) {
+      const first = Math.max(from - start, 0);
+      const last = Math.min(to - start, line.length);
+      if (first < last) shown = shown.slice(0, first) + " ".repeat(last - first) + shown.slice(last);
+    }
+    const inComment = spans.some(([from, to]) => from < start && start < to);
+    start += line.length + 1;
+    return { line, code, shown, inComment };
+  });
+};
+
+const headingIn = (line) => (line.inComment ? null : headingOf(line));
+
+const textOf = (lines) =>
   lines
-    .filter((line) => !headingOf(line))
-    .map(({ line }) => line)
+    .filter((line) => !headingIn(line))
+    .map(({ shown }) => shown)
     .join("\n")
-    .replace(COMMENT, "")
     .replace(DIVIDER, "")
-    .trim() !== "";
+    .replace(EMPTY_ITEM, "");
+
+// Text other than headings, comments, dividers and empty items.
+const hasProse = (lines) => textOf(lines).trim() !== "";
+
+/** The heading above the first words of `lines`, else the one they were under before. */
+const headingAbove = (lines, before) => {
+  let above = before;
+  for (const line of lines) {
+    const heading = headingIn(line);
+    if (heading) above = heading.text;
+    else if (hasProse([line])) break;
+  }
+  return above;
+};
 
 /**
  * The title and the thought of a note: without properties and the sections under `skipHeadings`.
@@ -326,8 +424,8 @@ const hasProse = (lines) =>
 export const cutNote = (note, skipHeadings) => {
   let skippedLevel = null;
   let titled = false;
-  const kept = bodyLines(splitProperties(note.text).body).filter((line) => {
-    const heading = headingOf(line);
+  const kept = readLines(splitProperties(note.text).body).filter((line) => {
+    const heading = headingIn(line);
     if (heading && skippedLevel !== null && heading.level <= skippedLevel) skippedLevel = null;
     if (heading && skippedLevel === null && skipHeadings.includes(heading.text)) skippedLevel = heading.level;
     if (skippedLevel !== null) return false;
@@ -359,8 +457,8 @@ const chunked = (lines, startsChunk) => {
 
 /** A part cut at its highest headings that cut it, else at paragraphs; [] when it cannot be cut. */
 export const splitPart = ({ title, heading, body }) => {
-  const lines = bodyLines(body);
-  const headings = lines.map(headingOf);
+  const lines = readLines(body);
+  const headings = lines.map(headingIn);
   const levels = [...new Set(headings.filter(Boolean).map((found) => found.level))].sort();
   const blank = ({ line, code }) => !code && !line.trim();
   const cuts = [
@@ -368,13 +466,13 @@ export const splitPart = ({ title, heading, body }) => {
     (line, index) => !blank(line) && index > 0 && blank(lines[index - 1]),
   ];
   for (const startsChunk of cuts) {
-    const chunks = chunked(lines, startsChunk);
+    // No cut falls inside a comment.
+    const chunks = chunked(lines, (line, index) => !line.inComment && startsChunk(line, index));
     if (chunks.length < 2) continue;
     let current = heading;
     return chunks.map((chunk) => {
-      const own = chunk.map(headingOf).filter(Boolean);
-      const under = headingOf(chunk[0]) ? own[0].text : current;
-      current = own.at(-1)?.text ?? current;
+      const under = headingAbove(chunk, current);
+      current = chunk.map(headingIn).filter(Boolean).at(-1)?.text ?? current;
       return { title, heading: under, body: trimmed(chunk) };
     });
   }
@@ -385,11 +483,12 @@ const EXCERPT_LENGTH = 80;
 
 /** How the skill names a part to the Owner. */
 export const describePart = ({ heading, body }) => {
-  const words = bodyLines(body)
-    .filter((line) => !headingOf(line))
+  const lines = readLines(body);
+  const words = lines
+    .filter((line) => !headingIn(line))
     .map(({ line }) => line)
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();
-  return { heading, excerpt: words.slice(0, EXCERPT_LENGTH).trimEnd() };
+  return { heading: headingAbove(lines, heading), excerpt: words.slice(0, EXCERPT_LENGTH).trimEnd() };
 };

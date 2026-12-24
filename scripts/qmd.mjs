@@ -221,9 +221,45 @@ const typedQuery = (line, keywords = line) => `lex: ${keywords}\nvec: ${line}`;
 // qmd reranks against the keyword line, so a whole note there is read again for every result.
 const KEYWORD_CHARS = 500;
 
-// The words at the start of the line. Neutralised again: the cut can leave a quote unmatched.
-const keywordsOf = (line) =>
-  line.length <= KEYWORD_CHARS ? line : queryLine(line.slice(0, KEYWORD_CHARS + 1).replace(/ [^ ]*$/, ""));
+// The fewest characters that still say what a paragraph is about.
+const SHORTEST_PIECE = 40;
+
+// The start of a text, ending at a space when one is near the limit: some scripts write none.
+const startOf = (text, limit) => {
+  if (text.length <= limit) return text;
+  const space = text.lastIndexOf(" ", limit);
+  if (space > limit * 0.8) return text.slice(0, space);
+  return text.slice(0, limit).replace(/[\uD800-\uDBFF]$/, "");
+};
+
+/**
+ * The keyword line of a long note: its title and the start of its paragraphs, evenly shared, so that
+ * a later subject is ranked too. With too many paragraphs, evenly spaced ones are taken.
+ */
+const keywordsOf = (line, { title, body }) => {
+  if (line.length <= KEYWORD_CHARS) return line;
+  let paragraphs = body
+    .split(/\n\s*\n/)
+    .map(queryLine)
+    .filter(Boolean);
+  const most = Math.floor(KEYWORD_CHARS / (SHORTEST_PIECE + 1)) - 1;
+  if (paragraphs.length > most) {
+    const step = (paragraphs.length - 1) / (most - 1);
+    paragraphs = Array.from({ length: most }, (_, i) => paragraphs[Math.round(i * step)]);
+  }
+  const pieces = [queryLine(`# ${title}`), ...paragraphs];
+  // Shortest first, so what a short piece leaves goes to the longer ones.
+  let room = KEYWORD_CHARS - (pieces.length - 1);
+  let left = pieces.length;
+  const taken = [...pieces];
+  for (const index of pieces.map((_, i) => i).sort((a, b) => pieces[a].length - pieces[b].length)) {
+    taken[index] = startOf(pieces[index], Math.floor(room / left));
+    room -= taken[index].length;
+    left -= 1;
+  }
+  // Neutralised again: a cut can leave a quote unmatched.
+  return queryLine(taken.join(" "));
+};
 
 const tooLong = () =>
   new CliError("search.thought_too_long: the text is too long to search whole; shorten it or split it, then search");
@@ -408,7 +444,13 @@ async function searchParts(whole, excluded, prepared) {
     const searched =
       line.length > MAX_THOUGHT_CHARS
         ? null
-        : await queryNotes(line, FULL_DEPTH, (rows) => eligibleResults(rows, excluded), prepared, keywordsOf(line));
+        : await queryNotes(
+            line,
+            FULL_DEPTH,
+            (rows) => eligibleResults(rows, excluded),
+            prepared,
+            keywordsOf(line, part),
+          );
     if (searched) {
       searches.push(searched);
       continue;

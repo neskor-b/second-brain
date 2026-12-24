@@ -283,3 +283,28 @@ test("a name stored decomposed is found by its composed path, and the case stays
   assert.deepEqual(paths(found), notes("Named", "a"));
   refused(related(vault, { input: { path: composed.toLowerCase(), skipHeadings: [] } }), "notes.not_found", 2);
 });
+
+const keywordsSent = (body) => {
+  const vault = vaultOf({ Named: `# Named\n\n${body}\n`, ...others("a") });
+  const result = related(vault, { input: WHOLE });
+  succeeded(result);
+  const query = result.calls.at(-2);
+  return query.slice(query.indexOf("lex: ") + "lex: ".length);
+};
+
+test("the keyword line takes the start of every paragraph of a long note", () => {
+  const paragraphs = ["first", "second", "third"].map((word) => `${word} ${"filler ".repeat(100)}`);
+  const keywords = keywordsSent(paragraphs.join("\n\n"));
+  assert.ok(keywords.length <= 500 && keywords.length > 400, String(keywords.length));
+  for (const word of ["Named", "first", "second", "third"]) assert.ok(keywords.includes(word), word);
+  const many = keywordsSent(Array.from({ length: 60 }, (_, i) => `p${i} ${"filler ".repeat(10)}`).join("\n\n"));
+  assert.ok(many.length <= 500, String(many.length));
+  assert.ok(many.includes(" p0 ") && many.includes(" p59 "), many);
+});
+
+test("text without spaces is cut at the limit, not back to the title", () => {
+  for (const body of ["間隔反復は記憶を強める。".repeat(80), "字".repeat(900)]) {
+    const keywords = keywordsSent(body);
+    assert.ok(keywords.length <= 500 && keywords.length > 450, String(keywords.length));
+  }
+});

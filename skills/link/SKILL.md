@@ -90,7 +90,9 @@ Use no word search for it.
 ## Read before judging
 
 Take a fingerprint of the named note, every candidate and every path in `navigationNotes` before you
-read them, and keep the values for the write:
+read them, and keep the values, each `id` included, for the write. Leave every path in `unread` out of
+the `fingerprint` call and the reading, propose no item that writes to or links it, and say that it
+was not checked:
 
 ```bash
 node "<skill-folder>/../../scripts/notes.mjs" fingerprint "<vault>" <<'SECOND_BRAIN_FILES'
@@ -141,7 +143,8 @@ it. Then ask whether to use word search instead, and wait.
   say they can retry once related-note search works.
 - The user agrees: search file names, `aliases`, titles and body text yourself for the note's terms,
   synonyms and translations. Leave out the named note, the notes in `linked` and navigation notes
-  from the candidates. Do not enter a folder that is a symbolic link. Then read, fingerprint first,
+  from the candidates. Search only the vault's notes: skip every symbolic link, file or folder, as
+  well as `_system/`, `attachments/` and hidden files and folders. Then read, fingerprint first,
   and judge as above. The proposal says that word search was used and that connections may have been
   missed. The agreement covers this proposal only.
 
@@ -162,15 +165,23 @@ writes to or links, all in one call of `changed`:
 
 ```bash
 node "<skill-folder>/../../scripts/notes.mjs" changed "<vault>" <<'SECOND_BRAIN_FILES'
-{ "files": [{ "path": "notes/Example thought.md", "fingerprint": "sha256:<as fingerprint printed it>" }] }
+{ "files": [{ "path": "notes/Example thought.md", "fingerprint": "sha256:<as fingerprint printed it>", "id": "<the same>" }] }
 SECOND_BRAIN_FILES
 ```
 
-If an approved item writes to or links a file listed in `changed`, write nothing for it, say what
-changed (modified, renamed to `renamedTo`, or missing) and propose it again as a new item that needs
-its own approval. Write the other approved items. If the check fails, write nothing and report it.
+Pass each `id` as `fingerprint` printed it, and leave it out where it printed none: it finds a note
+that was both renamed and edited.
 
-Before proposing it again, take a new `fingerprint` of each file that item writes to or links, at its
+If an approved item writes to or links a file listed in `changed`, write nothing for it, say what
+changed (modified, renamed to `renamedTo`, also edited when `modified` is `true`, or missing) and,
+unless the file is missing, propose it again as a new item that needs its own approval. Write the
+other approved items. If the check fails, write nothing and report it.
+
+Before proposing it again, run `facts` again with the named note's current path, and drop a
+connection with a note now in `linked` and an addition to a navigation note whose `listsNote` is now
+`true`. A link this run wrote does not count: the other side of that pair keeps its item.
+
+For what remains, take a new `fingerprint` of each file that item writes to or links, at its
 current path (`renamedTo` after a rename), then read those files and judge again. Keep the new values
 for the next check. A `missing` file gets no new item.
 

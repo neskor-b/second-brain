@@ -194,3 +194,28 @@ test("a name stored decomposed has the fingerprint of its composed path, case ke
   assert.equal(lower.fingerprint, null);
   assert.deepEqual(output(call("changed", vault, { files: [exact] })), { changed: [] });
 });
+
+test("a note renamed and edited is found by its id", () => {
+  const note = (id, text) => `---\nid: ${id}\n---\n${text}`;
+  const vault = vaultOf({
+    "notes/A.md": note("one", "before"),
+    "notes/Twin.md": note("two", "same"),
+    "notes/Gone.md": note("three", "gone"),
+  });
+  const taken = fingerprints(vault, "notes/A.md", "notes/Twin.md", "notes/Gone.md");
+  assert.deepEqual(
+    taken.map((file) => file.id),
+    ["one", "two", "three"],
+  );
+  rmSync(join(vault, "notes/A.md"));
+  put(vault, "notes/B.md", note("one", "after"));
+  rmSync(join(vault, "notes/Gone.md"));
+  rmSync(join(vault, "notes/Twin.md"));
+  put(vault, "notes/Twin 2.md", note("two", "same"));
+  put(vault, "notes/Copy.md", note("other", "same"));
+  assert.deepEqual(changed(vault, taken), [
+    { path: "notes/A.md", change: "renamed", renamedTo: "notes/B.md", modified: true },
+    { path: "notes/Twin.md", change: "renamed", renamedTo: "notes/Twin 2.md" },
+    { path: "notes/Gone.md", change: "missing" },
+  ]);
+});

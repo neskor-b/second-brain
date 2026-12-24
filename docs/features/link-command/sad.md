@@ -97,7 +97,7 @@ C4Context
 
 **Inline decisions (below the ADR gate):**
 
-- **Change detection:** the agent takes a content fingerprint of every file of the proposal before reading it, after related-note search and word search alike. After approval and before the first write, all are checked at once; an item whose named note, other note or navigation note changed, moved or disappeared is not written; the agent fingerprints and reads its files anew, judges again and proposes it again, with no new item for a missing file. After its own writes the agent takes those fingerprints anew, so they do not count as the Owner's changes.
+- **Change detection:** the agent takes a content fingerprint of every file of the proposal before reading it, after related-note search and word search alike. After approval and before the first write, all are checked at once; an item whose named note, other note or navigation note changed, moved or disappeared is not written; the agent reads the link facts again, fingerprints and reads its files anew, judges again and proposes it again, with no new item for a missing file or for what is now recorded. A renamed file that was also edited is found by its `id`. After its own writes the agent takes those fingerprints anew, so they do not count as the Owner's changes.
 - **Long notes:** the text is searched whole. Only when QMD reports it too long is it split at headings, then paragraphs. A paragraph that still does not fit is listed as skipped.
 - **Navigation notes:** the facts list every one (under `maps/` or with `type: navigation`); the agent reads them all.
 
@@ -457,7 +457,7 @@ sequenceDiagram
 | Open architectural decision: when a whole note is searched, do different but related notes reach the candidates, or mostly near-copies? | Open question | Resolve at the final real-vault test; default is the existing search with exclusions applied before the limit | neskor |
 | The search reaches about 20 notes, so a heavily linked note gets few new candidates | Medium | Report the shortfall; revisit if it shows up in the real vault | neskor |
 | Own link parsing differs from the note application on unusual forms, so a linked note is proposed again | Medium | Fixture vault with every supported form; approval still guards the write | neskor |
-| The reranker reads the keyword line for every result, so a long one breaks the 20 s target (p95 37.6 s with the whole note) | Medium | The line holds the first 500 characters (p95 15.1 s, verification.md); check ranking quality at the final test | neskor |
+| The reranker reads the keyword line for every result, so a long one breaks the 20 s target (p95 37.6 s with the whole note) | Medium | The line holds 500 characters taken from the title and the start of each paragraph (verification.md); check ranking quality at the final test | neskor |
 | A note of up to 4,000 characters that QMD finds too long is split, and the extra model runs can break the 20 s target | Medium | Time such a note before release; split earlier if needed | neskor |
 | The agent picks `zettelkasten` for a linking request, or the reverse | Medium | Boundary in both descriptions; approval rule in both skills; host check at the final test | neskor |
 | Instructions written inside a note reach a step that can write | Medium | Skill states note text is content; every item is shown and approved | neskor |

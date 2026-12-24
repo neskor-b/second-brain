@@ -2,7 +2,7 @@
 // Facts about the notes for the link command (link-command ADR-0001). Skills call
 // `node <plugin-root>/scripts/notes.mjs <command> <vault>` with the input on stdin. Writes nothing.
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
-import { entryAt, fingerprintOf, linkFacts, matchName, notesWith, readVault } from "./lib/notes.mjs";
+import { entryAt, fingerprintOf, idOf, linkFacts, matchName, notesById, notesWith, readVault } from "./lib/notes.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker } from "./lib/vault-state.mjs";
 
@@ -72,8 +72,23 @@ async function fingerprint(vault) {
   const paths = await readList("paths", FILES_SHAPE);
   if (!paths.every(isVaultPath)) throw badInput(`${FILES_SHAPE}, each path relative to the vault`);
   requireVault(vault);
-  return { files: paths.map((path) => ({ path, fingerprint: currentFingerprint(vault, path) })) };
+  const files = paths.map((path) => {
+    const taken = currentFingerprint(vault, path);
+    const id = taken && idOf(vault, path);
+    return { path, fingerprint: taken, ...(id && { id }) };
+  });
+  return { files };
 }
+
+// Where a file that is gone went: the one note with its bytes, else the one note with its id.
+const whereabouts = (vault, path, taken, id) => {
+  const same = notesWith(vault, taken);
+  if (same.length === 1) return { path, change: "renamed", renamedTo: same[0] };
+  const known = typeof id === "string" && id ? notesById(vault, id) : [];
+  if (known.length !== 1) return { path, change: "missing" };
+  const [renamedTo] = known;
+  return { path, change: "renamed", renamedTo, ...(!same.includes(renamedTo) && { modified: true }) };
+};
 
 async function changed(vault) {
   const files = await readList("files", CHANGED_SHAPE);
@@ -82,12 +97,10 @@ async function changed(vault) {
   }
   requireVault(vault);
   return {
-    changed: files.flatMap(({ path, fingerprint: taken }) => {
+    changed: files.flatMap(({ path, fingerprint: taken, id }) => {
       const now = currentFingerprint(vault, path);
       if (now === taken) return [];
-      if (now !== null) return [{ path, change: "modified" }];
-      const found = notesWith(vault, taken);
-      return found.length === 1 ? [{ path, change: "renamed", renamedTo: found[0] }] : [{ path, change: "missing" }];
+      return [now === null ? whereabouts(vault, path, taken, id) : { path, change: "modified" }];
     }),
   };
 }

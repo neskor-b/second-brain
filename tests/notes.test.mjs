@@ -394,3 +394,79 @@ test("a byte-order mark hides no heading", () => {
   assert.deepEqual([note.title, note.headings], ["T", [{ level: 1, text: "T" }]]);
   assert.equal(cut("\uFEFF## Connections\n- [[A]]", ["Connections"]), null);
 });
+
+test("a fence opened on a list or quote line ends where it was closed", () => {
+  for (const [open, close] of [
+    ["- ```sh", "  ```"],
+    ["1. ~~~", "   ~~~"],
+    ["> ```", "> ```"],
+  ]) {
+    const inside = close.replace(/[`~]+$/, "[[hidden]]");
+    const body = `# T\n\n${open}\n${inside}\n${close}\n\n## Connections\n\n- [[linked]]`;
+    const files = {
+      "notes/Named.md": body,
+      "notes/linked.md": "",
+      "notes/hidden.md": "",
+      "maps/Map.md": `${open}\n${close}\n\n- [[Named]]`,
+    };
+    assert.deepEqual(
+      facts(files),
+      { linked: ["notes/linked.md"], navigationNotes: [{ path: "maps/Map.md", listsNote: true }] },
+      open,
+    );
+    assert.deepEqual(
+      parseNote("notes/x.md", body).headings.map((heading) => heading.text),
+      ["T", "Connections"],
+      open,
+    );
+  }
+  // A fence left open ends with its quote or list item.
+  for (const body of ["> ```\n> code\n\n[[linked]]", "- ```\n  code\n[[linked]]"]) {
+    assert.deepEqual(facts({ "notes/Named.md": body, "notes/linked.md": "" }).linked, ["notes/linked.md"], body);
+  }
+});
+
+test("backticks in other table cells, escaped or in a wrapped quote hide or show no link wrongly", () => {
+  const linked = (body) => facts({ "notes/Named.md": body, "notes/linked.md": "" }).linked;
+  for (const body of [
+    "| зв`язок | [[linked]] | об`єкт |",
+    "a | b | c\n---|---|---\nзв`язок | [[linked]] | об`єкт",
+    "Зв\\`язок [[linked]] об\\`єкт",
+  ]) {
+    assert.deepEqual(linked(body), ["notes/linked.md"], body);
+  }
+  for (const body of ["> a `b\n> [[linked]] c` d", "| `[[linked]]` |"]) assert.deepEqual(linked(body), [], body);
+  assert.deepEqual(linked("> a `b\n>\n> [[linked]] c` d"), ["notes/linked.md"]);
+});
+
+test("an encoded hash in a Markdown link is part of the file name", () => {
+  const files = { "notes/Named.md": "[x](C%23%20tips.md#part)", "notes/C# tips.md": "", "notes/C.md": "" };
+  assert.deepEqual(facts(files).linked, ["notes/C# tips.md"]);
+});
+
+test("aliases are read from a bracketed list over several lines", () => {
+  for (const written of ["aliases: [One,\n  Two]", 'aliases:\n  [\n    "One", # first\n    "Two",\n  ]']) {
+    const note = parseNote("notes/x.md", `---\n${written}\ntype: permanent\n---\n`);
+    assert.deepEqual(note.aliases, ["One", "Two"], written);
+  }
+});
+
+test("a skipped part is named by the heading above its first words", () => {
+  const name = (body) => describePart({ heading: null, body }).heading;
+  assert.equal(name("## Example\n\nhuge"), "Example");
+  assert.equal(name("---\n\n## Example\n\nhuge"), "Example");
+  assert.equal(name("intro\n\n## Example\n\nhuge"), null);
+  const parts = splitPart({ title: "T", heading: null, body: "---\n\n## Example\n\nhuge one\n\nhuge two" });
+  assert.deepEqual(
+    parts.map((part) => part.heading),
+    ["Example", "Example"],
+  );
+});
+
+test("a comment over several paragraphs is never a part of its own", () => {
+  assert.deepEqual(split("# T\n\nintro here\n\n%%\n\nsecret one\n\n%%\n\ntwo here"), [
+    "# T\n\nintro here",
+    "# T\n\n%%\n\nsecret one\n\n%%\n\ntwo here",
+  ]);
+  for (const text of ["# T\n\n- ", "# T\n\n1. \n- [ ] \n>"]) assert.equal(whole(text), null, JSON.stringify(text));
+});
