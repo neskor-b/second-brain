@@ -1,6 +1,6 @@
 ---
 status: living
-updated_at: "2026-12-23"
+updated_at: "2026-12-24"
 ---
 
 # Roadmap — second-brain
@@ -25,7 +25,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 | 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed before every search | idea-brief.md §2 Problem · [spec](features/semantic-search/spec.md) | S | shipped |
 | 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope | S | idea |
 | 6 | Review command — learning review (recall, prediction, application) over existing notes, as the base skill defines it | idea-brief.md §5 Out of scope | S | idea |
-| 7 | Vault-health command — reports orphans and broken links | idea-brief.md §5 Out of scope | S | idea |
+| 7 | Vault-health command — reports orphans and broken links | idea-brief.md §5 Out of scope · [spec](features/vault-health/spec.md) | S | spec'd |
 | 8 | Capture & inbox → see [Not yet specified](#not-yet-specified) | idea-brief.md §5 Out of scope | fog | idea |
 | 9 | Final verification — manual testing of the finished plugin in Claude Code and Codex on a real vault, including every deferred host run and known limit | owner decision, 2026-12-23 | M | idea |
 
