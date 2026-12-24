@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | [Read vault notes and match a name by path, file name or alias](./note-reading-and-name-matching.md) | domain | neskor | M | — | todo | — |
+| T1 | [Read vault notes and match a name by path, file name or alias](./note-reading-and-name-matching.md) | domain | neskor | M | — | done | COMMIT |
 | T2 | [Find links in both directions and list navigation notes](./links-both-ways-and-navigation-notes.md) | domain | neskor | M | T1 | todo | — |
 | T3 | [Add the notes.mjs facts command](./notes-facts-command.md) | ports | neskor | M | T2 | todo | — |
 | T4 | [Add the fingerprint and changed commands](./fingerprint-and-changed-commands.md) | ports | neskor | S | T3 | todo | — |

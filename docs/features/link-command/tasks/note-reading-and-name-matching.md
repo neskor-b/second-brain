@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/notes.mjs", "tests/notes.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Read vault notes and match a name by path, file name or alias
