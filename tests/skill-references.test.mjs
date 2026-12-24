@@ -461,6 +461,19 @@ test("the link skill checks for changes before the first write", () => {
   ]);
 });
 
+test("the link skill reads a changed file anew before proposing its item again", () => {
+  // AC-12
+  assertRules(linkRules("Write"), [
+    /before proposing it again.*new `fingerprint`.*`renamedTo`.*read .*judge again/i,
+    /`missing`.*no new item/i,
+  ]);
+});
+
+test("the link skill states the search limits with a list and with none", () => {
+  // AC-05, AC-08, AC-09
+  assertRules(linkRules("Proposal"), [/with either answer.*`shortfall`.*`skippedParts`.*`unread`/i]);
+});
+
 test("the link skill writes only the approved text and reports what it did", () => {
   assertRules(linkRules("Write"), [
     // AC-02

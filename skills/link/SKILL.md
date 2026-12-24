@@ -122,9 +122,9 @@ Say which kind of search was used. Then give one numbered list. Each item names 
 states the nature of the connection, and shows the exact text to be added and the file and place
 where it goes. Say that nothing has been changed yet, and that the user can approve any items or all.
 
-With the list, say what limits it: a `shortfall` means only `fewestEligible` notes that could be
-proposed were within the search's reach, though the vault holds `eligibleNotes`; name the
-`skippedParts` and `unread`.
+With either answer, a list or no connection found, say what limits it: a `shortfall` means only
+`fewestEligible` notes that could be proposed were within the search's reach, though the vault holds
+`eligibleNotes`; name the `skippedParts` and `unread`.
 
 When no candidate has a connection you can state, say that no connection was found, which kind of
 search was used, how many candidates you judged and that you checked the navigation notes. Do not
@@ -169,6 +169,10 @@ SECOND_BRAIN_FILES
 If an approved item writes to or links a file listed in `changed`, write nothing for it, say what
 changed (modified, renamed to `renamedTo`, or missing) and propose it again as a new item that needs
 its own approval. Write the other approved items. If the check fails, write nothing and report it.
+
+Before proposing it again, take a new `fingerprint` of each file that item writes to or links, at its
+current path (`renamedTo` after a rename), then read those files and judge again. Keep the new values
+for the next check. A `missing` file gets no new item.
 
 Add only the approved text, each link with its explanation, in the place the item showed, and change
 nothing else. Use a path in a wikilink when two notes share a file name. A later change to a file you
