@@ -232,22 +232,35 @@ const startOf = (text, limit) => {
   return text.slice(0, limit).replace(/[\uD800-\uDBFF]$/, "");
 };
 
+// A heading belongs to the line it introduces.
+const HEADING_BREAK = /^( {0,3}#{1,6} .*)\n+/gm;
+const HAS_WORDS = /[\p{L}\p{N}]/u;
+
+// `count` items spread from the first to the last.
+const spread = (items, count) => {
+  if (items.length <= count) return items;
+  const step = (items.length - 1) / (count - 1);
+  return Array.from({ length: count }, (_, i) => items[Math.round(i * step)]);
+};
+
 /**
- * The keyword line of a long note: its title and the start of its paragraphs, evenly shared, so that
- * a later subject is ranked too. With too many paragraphs, evenly spaced ones are taken.
+ * The keyword line of a long note: its title and the start of its lines, evenly shared, so that a
+ * later subject is ranked too. A paragraph, a list item and a heading with its text each start a
+ * line. With too many lines, evenly spaced ones are taken.
  */
 const keywordsOf = (line, { title, body }) => {
   if (line.length <= KEYWORD_CHARS) return line;
-  let paragraphs = body
-    .split(/\n\s*\n/)
-    .map(queryLine)
-    .filter(Boolean);
-  const most = Math.floor(KEYWORD_CHARS / (SHORTEST_PIECE + 1)) - 1;
-  if (paragraphs.length > most) {
-    const step = (paragraphs.length - 1) / (most - 1);
-    paragraphs = Array.from({ length: most }, (_, i) => paragraphs[Math.round(i * step)]);
-  }
-  const pieces = [queryLine(`# ${title}`), ...paragraphs];
+  const heading = queryLine(`# ${title}`);
+  const lines = body
+    .replace(HEADING_BREAK, "$1 ")
+    .split("\n")
+    .filter((text) => HAS_WORDS.test(text))
+    .map(queryLine);
+  // As many as can each say something: a short one needs less than SHORTEST_PIECE.
+  const needed = (pieces) => pieces.reduce((sum, piece) => sum + Math.min(piece.length, SHORTEST_PIECE) + 1, 0);
+  let count = lines.length;
+  while (count > 2 && needed(spread(lines, count)) > KEYWORD_CHARS - heading.length) count -= 1;
+  const pieces = [heading, ...spread(lines, count).filter(Boolean)];
   // Shortest first, so what a short piece leaves goes to the longer ones.
   let room = KEYWORD_CHARS - (pieces.length - 1);
   let left = pieces.length;

@@ -34,9 +34,11 @@ code. No async flows, so no `events.md`.
 | related.shortfall | AC-05; spec §6 Candidates; ADR-0002 | high |
 | related.shortfall.fewestEligible, .eligibleNotes | chosen here | medium |
 | fingerprint.paths[], files[] | SAD §4 Change detection; SAD §6 "Judge and present" | high |
+| fingerprint.files[].id | AC-12 (a renamed and edited note is still found); the note's `id` property | high |
 | fingerprint format `sha256:` | chosen here; SAD §12 says a digest of the content | medium |
 | changed.files[], changed[] | AC-12; SAD §6 "Approve and write" | high |
-| changed[].renamedTo, rename by equal content | SAD §6 (changed, renamed and deleted files); method chosen here | medium |
+| changed[].renamedTo, rename by equal content or equal `id` | SAD §6 (changed, renamed and deleted files); method chosen here | medium |
+| changed[].modified | AC-12; chosen here to tell a renamed and edited note from a renamed one | medium |
 | progress, exit codes, stderr line | semantic-search contract; `scripts/lib/cli.mjs`, `qmd-process.mjs` | high |
 | existing codes (`cli.usage`, `vault.*`, `search.*`, `index.*`, `models.missing`) | shipped `scripts/qmd.mjs` | high |
 | new codes (`notes.*`) | naming convention `module.error_name`, proposed here | medium |

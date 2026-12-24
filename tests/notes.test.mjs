@@ -470,3 +470,53 @@ test("a comment over several paragraphs is never a part of its own", () => {
   ]);
   for (const text of ["# T\n\n- ", "# T\n\n1. \n- [ ] \n>"]) assert.equal(whole(text), null, JSON.stringify(text));
 });
+
+test("a fence on a list line is measured in columns, so tabs continue it", () => {
+  for (const [open, close] of [
+    ["- ```sh", "\t```"],
+    ["1. ```", "\t```"],
+    ["-\t```", "\t```"],
+    ["\t- ```", "\t\t```"],
+    ["- [ ] ```sh", "  ```"],
+    ["- [x] ~~~", "\t~~~"],
+  ]) {
+    const code = close.replace(/[`~]+$/, "[[hidden]]");
+    const body = `${open}\n${code}\n${close}\n\n## Connections\n\n- [[linked]]`;
+    const files = { "notes/Named.md": body, "notes/linked.md": "", "notes/hidden.md": "" };
+    assert.deepEqual(facts(files).linked, ["notes/linked.md"], JSON.stringify(open));
+    assert.equal(cut(body, ["Connections"]), cut(`${open}\n${code}\n${close}`), JSON.stringify(open));
+  }
+});
+
+test("a quoted fence shown inside a code block does not close it", () => {
+  for (const inner of ["> ```\n> x\n> ```", ">> ```", "- > ```"]) {
+    const body = `\`\`\`md\n${inner}\n[[hidden]]\n\`\`\`\n\n## Connections\n\n[[linked]]`;
+    const files = { "notes/Named.md": body, "notes/linked.md": "", "notes/hidden.md": "" };
+    assert.deepEqual(facts(files).linked, ["notes/linked.md"], inner);
+    assert.deepEqual(parseNote("notes/x.md", body).headings, [{ level: 2, text: "Connections" }], inner);
+  }
+});
+
+test("comment marks in inline code open no comment", () => {
+  for (const [open, close] of [
+    ["`<!--`", "`-->`"],
+    ["`%%`", "`%%`"],
+    ["> a `<!--`", "- `` --> ``"],
+    ["| `%%` | b |", "| c | `%%` |"],
+  ]) {
+    const body = `# T\n\n${open}\n\n## Connections\n\n- [[x]] why\n\n## Next\n\n${close}`;
+    assert.equal(cut(body, ["Connections"]), `# T\n\n${open}\n\n## Next\n\n${close}`, open);
+  }
+});
+
+test("a skipped heading inside a comment is left out up to the end of the comment", () => {
+  for (const [open, close] of [
+    ["%%", "%%"],
+    ["<!--", "-->"],
+  ]) {
+    const body = `# T\n\nThought.\n\n${open}\n## Connections\n- [[A]] - why\n${close}\n\nAfter.`;
+    const kept = cut(body, ["Connections"]);
+    assert.ok(!kept.includes("[[A]]") && !kept.includes("Connections"), kept);
+    assert.ok(kept.includes("Thought.") && kept.includes("After."), kept);
+  }
+});

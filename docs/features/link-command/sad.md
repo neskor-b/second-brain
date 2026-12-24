@@ -348,9 +348,16 @@ sequenceDiagram
         S-->>C: changed, renamed and deleted files
         opt an approved item writes to or links such a file
             C->>C: withholds that item and says what changed
-            C->>S: requests new fingerprints of that item's files
-            C->>D: reads them again and judges again
-            C-->>U: proposes it again, with nothing new for a missing file
+            C->>S: requests the facts of the named note again
+            S->>D: reads the notes again
+            S-->>C: linked notes and what each navigation note lists
+            alt the connection or the listing is now recorded, or a file is missing
+                C-->>U: says why the item is not proposed again
+            else it is still new
+                C->>S: requests new fingerprints of that item's files
+                C->>D: reads them again and judges again
+                C-->>U: proposes it again
+            end
         end
         C->>D: writes the other approved items, each link with its explanation
         Note over C,D: persists link and explanation in a note, or an entry in a navigation note
@@ -457,7 +464,7 @@ sequenceDiagram
 | Open architectural decision: when a whole note is searched, do different but related notes reach the candidates, or mostly near-copies? | Open question | Resolve at the final real-vault test; default is the existing search with exclusions applied before the limit | neskor |
 | The search reaches about 20 notes, so a heavily linked note gets few new candidates | Medium | Report the shortfall; revisit if it shows up in the real vault | neskor |
 | Own link parsing differs from the note application on unusual forms, so a linked note is proposed again | Medium | Fixture vault with every supported form; approval still guards the write | neskor |
-| The reranker reads the keyword line for every result, so a long one breaks the 20 s target (p95 37.6 s with the whole note) | Medium | The line holds 500 characters taken from the title and the start of each paragraph (verification.md); check ranking quality at the final test | neskor |
+| The reranker reads the keyword line for every result, so a long one breaks the 20 s target (p95 37.6 s with the whole note) | Medium | The line holds 500 characters taken from the title and the start of each line, so a subject in a line left out of a long list may not be ranked (verification.md); check ranking quality at the final test | neskor |
 | A note of up to 4,000 characters that QMD finds too long is split, and the extra model runs can break the 20 s target | Medium | Time such a note before release; split earlier if needed | neskor |
 | The agent picks `zettelkasten` for a linking request, or the reverse | Medium | Boundary in both descriptions; approval rule in both skills; host check at the final test | neskor |
 | Instructions written inside a note reach a step that can write | Medium | Skill states note text is content; every item is shown and approved | neskor |

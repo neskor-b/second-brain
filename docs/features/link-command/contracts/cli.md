@@ -137,7 +137,8 @@ SECOND_BRAIN_RELATED
 
 The agent picks the connections and sources headings from `facts`, because they are in the Owner's
 language. Properties are always cut. A skipped heading cuts its section up to the next heading of the
-same or a higher level. What is left is the title and the thought (AC-09b).
+same or a higher level; one inside a comment cuts only up to the end of that comment. What is left is
+the title and the thought (AC-09b).
 
 ### Order of work
 
@@ -150,9 +151,11 @@ The first failure ends the run.
 4. Marker state is `ready`; prerequisites, models and index, as `search` checks them.
 5. One refresh and the vector coverage check, as `search` does them.
 6. Search the whole text by meaning, at the full depth of the query; the keyword line, which `qmd`
-   also reranks against, holds at most 500 characters: the title and the start of each paragraph,
-   evenly shared (with more than eleven paragraphs, eleven spread from first to last), cut at a space
-   only when one is near the limit. A text reported too long is split at
+   also reranks against, holds at most 500 characters: the title and the start of each line,
+   evenly shared, so that a paragraph, a list item and a heading with its first line each count. A
+   line is cut at a space only when one is near the limit. When there are too many lines for each to
+   keep 40 characters (or the whole of a shorter one), evenly spaced ones from first to last are
+   taken, and a subject that only the others name may not be ranked. A text reported too long is split at
    headings, then at paragraphs, and each part is searched. A part that is still too long and cannot
    be split is recorded as skipped. A line over 100,000 characters counts as too long without
    starting `qmd`. Every query passes the evidence checks of semantic-search ADR-0002.

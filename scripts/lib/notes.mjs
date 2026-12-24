@@ -110,26 +110,33 @@ const propertyValues = (properties, key) => {
   return values.filter(Boolean);
 };
 
-// A fence, after the list and quote markers it may open behind.
-const FENCE = /^((?:\s*(?:>|(?:[-*+]|\d{1,9}[.)])(?=\s)))*\s*)(`{3,}|~{3,})(.*)$/;
+// A fence, after the list, task and quote markers it may open behind.
+const FENCE = /^((?:\s*(?:>|(?:[-*+]|\d{1,9}[.)])(?=\s)(?:\s+\[[ xX]\](?=\s))?))*\s*)(`{3,}|~{3,})(.*)$/;
+const TASK_BOX = /\[[ xX]\]\s+/g;
 const LIST_MARKER = /[-*+\d]/;
 const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*))?$/;
+
+/** The column a text ends at, with tab stops every four. */
+const columns = (text) => [...text].reduce((at, char) => at + (char === "\t" ? 4 - (at % 4) : 1), 0);
 
 /** Each line of a body, marked when it belongs to a code block. */
 const bodyLines = (body) => {
   let fence = null;
   // A fence left open ends with the quote or the list item that holds it.
   const outside = (line) =>
-    fence.quoted ? !/^\s*>/.test(line) : line.trim() !== "" && line.search(/\S/) < fence.indent;
+    fence.quoted ? !/^\s*>/.test(line) : line.trim() !== "" && columns(/^\s*/.exec(line)[0]) < fence.indent;
   return body.split("\n").map((line) => {
     const [, prefix = "", mark, info] = FENCE.exec(line) ?? [];
     if (fence && !outside(line)) {
-      if (mark?.startsWith(fence.mark) && !LIST_MARKER.test(prefix) && !info.trim()) fence = null;
+      // Behind a list marker, or a quote marker the fence did not open behind, it is code shown in the block.
+      const nested = LIST_MARKER.test(prefix) || (!fence.quoted && prefix.includes(">"));
+      if (mark?.startsWith(fence.mark) && !nested && !info.trim()) fence = null;
       return { line, code: true };
     }
     fence = null;
     if (mark && !(mark.startsWith("`") && info.includes("`"))) {
-      const indent = LIST_MARKER.test(prefix) ? prefix.length : 0;
+      // An item's own lines start under its text, which for a task is its checkbox.
+      const indent = LIST_MARKER.test(prefix) ? columns(prefix.replace(TASK_BOX, "")) : 0;
       fence = { mark, indent, quoted: prefix.includes(">") };
       return { line, code: true };
     }
@@ -211,13 +218,29 @@ const QUOTE_MARKERS = /^(?:\s{0,3}>[ \t]?)+/;
 // The line under a table's header.
 const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$/;
 
-/** A block without its code spans. In a table each cell is read by itself. */
-const withoutCode = (block) => {
+/** A block with its code spans replaced. In a table each cell is read by itself. */
+const replaceCode = (block, replacement) => {
   if (!block[0]?.trimStart().startsWith("|") && !TABLE_DELIMITER.test(block[1] ?? "")) {
-    return block.join("\n").replace(CODE_SPAN, "");
+    return block.join("\n").replace(CODE_SPAN, replacement);
   }
-  const cells = (row) => row.split(/(?<!\\)\|/).map((cell) => cell.replace(CODE_SPAN, ""));
+  const cells = (row) => row.split(/(?<!\\)\|/).map((cell) => cell.replace(CODE_SPAN, replacement));
   return block.map((row) => cells(row).join("|")).join("\n");
+};
+
+/** The prose lines in blocks no code span reaches out of, each without its quote markers. */
+const proseBlocks = (lines) => {
+  const blocks = [[]];
+  let quoted = false;
+  lines.forEach(({ line, code }, index) => {
+    const inner = line.replace(QUOTE_MARKERS, "");
+    const quoteStarts = inner !== line && !quoted;
+    quoted = inner !== line;
+    const ends = code || !inner.trim();
+    if (ends || quoteStarts || BLOCK_START.test(inner)) blocks.push([]);
+    if (!ends) blocks.at(-1).push({ index, inner });
+    if (HEADING.test(inner)) blocks.push([]);
+  });
+  return blocks.filter((block) => block.length);
 };
 
 const decoded = (target) => {
@@ -231,18 +254,14 @@ const decoded = (target) => {
 /** What a note points at, without headings, blocks or display text. Code is not a link. */
 const linkTargets = (text) => {
   const { properties, body } = splitProperties(text);
-  const blocks = [[]];
-  let quoted = false;
-  for (const { line, code } of bodyLines(body)) {
-    const inner = line.replace(QUOTE_MARKERS, "");
-    const quoteStarts = inner !== line && !quoted;
-    quoted = inner !== line;
-    const ends = code || !inner.trim();
-    if (ends || quoteStarts || BLOCK_START.test(inner)) blocks.push([]);
-    if (!ends) blocks.at(-1).push(inner);
-    if (HEADING.test(inner)) blocks.push([]);
-  }
-  const prose = blocks.map(withoutCode).join("\n");
+  const prose = proseBlocks(bodyLines(body))
+    .map((block) =>
+      replaceCode(
+        block.map(({ inner }) => inner),
+        "",
+      ),
+    )
+    .join("\n");
   const whole = `${properties}\n${prose}`;
   const wiki = [...whole.matchAll(WIKILINK)].map(([, inside]) => inside.split("|")[0].replace(/\\$/, ""));
   const markdown = [...whole.matchAll(MARKDOWN_LINK), ...whole.matchAll(REFERENCE_LINK)]
@@ -376,8 +395,18 @@ const EMPTY_ITEM = /^[ \t]*(?:(?:[-*+]|\d+[.)])(?:[ \t]+\[[ xX]?\])?|>)[ \t]*$/g
  */
 const readLines = (body) => {
   const lines = bodyLines(body);
-  // A comment mark inside code is not one.
-  const searched = lines.map(({ line, code }) => (code ? "x".repeat(line.length) : line)).join("\n");
+  // A comment mark inside code is not one, so code is filled over, keeping every position.
+  const masked = lines.map(({ line, code }) => (code ? "x".repeat(line.length) : line));
+  for (const block of proseBlocks(lines)) {
+    const filled = replaceCode(
+      block.map(({ inner }) => inner),
+      (span) => span.replace(/[^\n]/g, "x"),
+    ).split("\n");
+    block.forEach(({ index, inner }, i) => {
+      masked[index] = lines[index].line.slice(0, -inner.length) + filled[i];
+    });
+  }
+  const searched = masked.join("\n");
   const spans = [...searched.matchAll(COMMENT)].map((found) => [found.index, found.index + found[0].length]);
   let start = 0;
   return lines.map(({ line, code }) => {
@@ -424,7 +453,12 @@ const headingAbove = (lines, before) => {
 export const cutNote = (note, skipHeadings) => {
   let skippedLevel = null;
   let titled = false;
+  // Under a skipped heading that a comment holds, only the comment's own lines are left out.
+  let hidden = false;
   const kept = readLines(splitProperties(note.text).body).filter((line) => {
+    if (!line.inComment) hidden = false;
+    else if (skipHeadings.includes(headingOf(line)?.text)) hidden = true;
+    if (hidden) return false;
     const heading = headingIn(line);
     if (heading && skippedLevel !== null && heading.level <= skippedLevel) skippedLevel = null;
     if (heading && skippedLevel === null && skipHeadings.includes(heading.text)) skippedLevel = heading.level;

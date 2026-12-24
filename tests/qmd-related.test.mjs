@@ -308,3 +308,24 @@ test("text without spaces is cut at the limit, not back to the title", () => {
     assert.ok(keywords.length <= 500 && keywords.length > 450, String(keywords.length));
   }
 });
+
+test("headings, single line breaks and list items each start a piece of the keyword line", () => {
+  const filler = "filler ".repeat(40);
+  const words = ["first", "second", "third"];
+  for (const body of [
+    words.map((word) => `## ${word}\n${word}text ${filler}`).join("\n"),
+    words.map((word) => `${word}text ${filler}`).join("\n"),
+    words.map((word) => `- ${word}text ${filler}`).join("\n"),
+  ]) {
+    const keywords = keywordsSent(body);
+    assert.ok(keywords.length <= 500, String(keywords.length));
+    for (const word of words) assert.ok(keywords.includes(`${word}text filler`), `${word}: ${keywords}`);
+  }
+});
+
+test("all short list items are in the keyword line when they fit", () => {
+  const items = Array.from({ length: 24 }, (_, i) => `- item${i}x`);
+  const keywords = keywordsSent([...items, `tail ${"filler ".repeat(60)}`].join("\n"));
+  assert.ok(keywords.length <= 500, String(keywords.length));
+  for (let i = 0; i < 24; i++) assert.ok(keywords.includes(`item${i}x`), `item${i}x: ${keywords}`);
+});
