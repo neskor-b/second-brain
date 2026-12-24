@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseLinks } from "../scripts/lib/links.mjs";
+import { indexFiles, parseLinks, resolveTarget } from "../scripts/lib/links.mjs";
 
 const found = (text) => parseLinks(text).map((link) => link.text);
 const only = (text) => {
@@ -78,4 +78,76 @@ test("inline code is skipped, also over a line break, and unmatched backticks hi
   assert.deepEqual(found("- a ` b\n- [[d]] ` e"), ["[[d]]"]);
   assert.deepEqual(found("\\` [[e]] `"), ["[[e]]"]);
   assert.equal(only("[`code`](x.md)").text, "[`code`](x.md)");
+});
+
+const files = [
+  "notes/Alpha.md",
+  "notes/Plan.md",
+  "sources/Plan.md",
+  "notes/deep/Beta.md",
+  "notes/My note.md",
+  "notes/Node.js.md",
+  "attachments/pic.png",
+  "attachments/Alpha.pdf",
+  "notes/50%.md",
+];
+const index = indexFiles(files);
+const resolve = (text, from = "notes/Alpha.md", within = index) => resolveTarget(within, only(text), from);
+const at = (path) => ({ kind: "found", path });
+
+test("a bare name finds a note first, then a file with that extension", () => {
+  assert.deepEqual(resolve("[[Beta]]"), at("notes/deep/Beta.md"));
+  assert.deepEqual(resolve("[[Beta.md]]"), at("notes/deep/Beta.md"));
+  assert.deepEqual(resolve("[[Node.js]]"), at("notes/Node.js.md"));
+  assert.deepEqual(resolve("[[pic.png]]"), at("attachments/pic.png"));
+  assert.deepEqual(resolve("[[Alpha]]"), at("notes/Alpha.md"));
+  assert.deepEqual(resolve("[[pic]]"), { kind: "missing" });
+  assert.deepEqual(resolve("[[Gone]]"), { kind: "missing" });
+});
+
+test("a target without a name is the note itself", () => {
+  assert.deepEqual(resolve("[[#Part]]", "notes/My note.md"), at("notes/My note.md"));
+});
+
+test("two files that fit are ambiguous, with every candidate", () => {
+  assert.deepEqual(resolve("[[Plan]]"), { kind: "ambiguous", candidates: ["notes/Plan.md", "sources/Plan.md"] });
+});
+
+test("a path goes from the root, then from the note's folder, then as an ending", () => {
+  assert.deepEqual(resolve("[[sources/Plan]]"), at("sources/Plan.md"));
+  assert.deepEqual(resolve("[a](deep/Beta.md)"), at("notes/deep/Beta.md"));
+  assert.deepEqual(resolve("[a](../sources/Plan.md)"), at("sources/Plan.md"));
+  assert.deepEqual(resolve("[a](./Plan.md)"), at("notes/Plan.md"));
+  assert.deepEqual(resolve("[a](/sources/Plan.md)"), at("sources/Plan.md"));
+  assert.deepEqual(resolve("[[deep/Beta]]", "sources/Plan.md"), at("notes/deep/Beta.md"));
+  assert.deepEqual(resolve("[[other/Beta]]"), { kind: "missing" });
+});
+
+test("a path that leaves the vault is outside", () => {
+  assert.deepEqual(resolve("[a](../../secret.md)"), { kind: "outside" });
+  assert.deepEqual(resolve("[[../../Beta]]"), { kind: "outside" });
+  assert.deepEqual(resolve("[a](%2E%2E/%2E%2E/x.md)"), { kind: "outside" });
+  assert.deepEqual(resolve("[a](file:///etc/hosts)"), { kind: "outside" });
+});
+
+test("letter case and the way letters are stored do not matter", () => {
+  assert.deepEqual(resolve("[[ALPHA]]"), at("notes/Alpha.md"));
+  assert.deepEqual(resolve("[[Sources/PLAN.MD]]"), at("sources/Plan.md"));
+  const composed = "Й".normalize("NFC");
+  const decomposed = "Й".normalize("NFD");
+  assert.notEqual(composed, decomposed);
+  for (const [stored, written] of [
+    [composed, decomposed],
+    [decomposed, composed],
+  ]) {
+    const path = `notes/${stored}.md`;
+    assert.deepEqual(resolve(`[[${written.toLowerCase()}]]`, "notes/a.md", indexFiles([path])), at(path));
+  }
+});
+
+test("a Markdown target is percent-decoded, a wikilink and a malformed sequence are not", () => {
+  assert.deepEqual(resolve("[a](My%20note.md)"), at("notes/My note.md"));
+  assert.deepEqual(resolve("[a](<My note.md>)"), at("notes/My note.md"));
+  assert.deepEqual(resolve("[a](50%.md)"), at("notes/50%.md"));
+  assert.deepEqual(resolve("[[My%20note]]"), { kind: "missing" });
 });

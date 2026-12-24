@@ -184,3 +184,83 @@ export function parseLinks(text) {
     linksInLine(line, masked[i]).map(({ start, ...found }) => ({ line: i + 1, ...found })),
   );
 }
+
+/** Names, paths, aliases and headings are compared this way. */
+export const fold = (text) => text.normalize("NFC").toLowerCase();
+
+/** A Markdown link target or place as meant: percent-decoded, unless a sequence is malformed. */
+export function decode(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+}
+
+const add = (map, key, value) => map.set(key, [...(map.get(key) ?? []), value]);
+
+/** The vault's files, by vault-relative path with `/`, ready for `resolveTarget`. */
+export function indexFiles(files) {
+  const index = { paths: new Map(), names: new Map(), stems: new Map() };
+  for (const file of files) {
+    const path = fold(file);
+    const name = path.slice(path.lastIndexOf("/") + 1);
+    add(index.paths, path, file);
+    add(index.names, name, file);
+    if (name.endsWith(".md")) add(index.stems, name.slice(0, -3), file);
+  }
+  return index;
+}
+
+// The path with `.` and `..` applied, or null when it leaves the vault.
+function normalise(path) {
+  const parts = [];
+  for (const part of path.split("/")) {
+    if (part === "..") {
+      if (parts.length === 0) return null;
+      parts.pop();
+    } else if (part !== "" && part !== ".") parts.push(part);
+  }
+  return parts.join("/");
+}
+
+// A note first, then a file written with its extension.
+function byPath(index, target, from) {
+  const rooted = target.startsWith("/");
+  const fromRoot = normalise(target);
+  const folder = from.slice(0, from.lastIndexOf("/") + 1);
+  const fromFolder = rooted ? fromRoot : normalise(folder + target);
+  const relative = /(^|\/)\.\.?(\/|$)/.test(target);
+  for (const path of [/^\.\.?\//.test(target) ? null : fromRoot, fromFolder]) {
+    if (path === null) continue;
+    const matches = index.paths.get(fold(`${path}.md`)) ?? index.paths.get(fold(path));
+    if (matches) return matches;
+  }
+  if (!rooted && !relative) {
+    for (const ending of [fold(`${target}.md`), fold(target)]) {
+      const name = ending.slice(ending.lastIndexOf("/") + 1);
+      const matches = (index.names.get(name) ?? []).filter((file) => fold(file).endsWith(`/${ending}`));
+      if (matches.length > 0) return matches;
+    }
+  }
+  return fromFolder === null ? null : [];
+}
+
+/**
+ * Where a link from the note `from` leads.
+ * @returns {{kind: "found", path: string} | {kind: "ambiguous", candidates: string[]} |
+ *   {kind: "missing"} | {kind: "outside"}}
+ */
+export function resolveTarget(index, link, from) {
+  if (link.outside) return { kind: "outside" };
+  const target = link.markdown ? decode(link.target) : link.target;
+  if (!target) return { kind: "found", path: from };
+  const matches =
+    target.includes("/") || target === ".."
+      ? byPath(index, target, from)
+      : (index.stems.get(fold(target)) ?? index.names.get(fold(target)) ?? []);
+  if (matches === null) return { kind: "outside" };
+  if (matches.length === 0) return { kind: "missing" };
+  if (matches.length === 1) return { kind: "found", path: matches[0] };
+  return { kind: "ambiguous", candidates: [...matches].sort() };
+}

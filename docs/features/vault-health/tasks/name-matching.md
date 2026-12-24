@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/links.mjs", "tests/links.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Resolve a link target against the vault file list

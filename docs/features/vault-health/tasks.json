@@ -36,7 +36,7 @@
         "tests/links.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/name-matching.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",
