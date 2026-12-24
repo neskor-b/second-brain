@@ -16,7 +16,7 @@
         "tests/review-skill.test.mjs"
       ],
       "file": "docs/features/review-command/tasks/create-review-skill.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

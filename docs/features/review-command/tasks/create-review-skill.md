@@ -9,8 +9,8 @@ files_hint: ["skills/review/", "tests/review-skill.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Create the review skill with its triggers and vault check
