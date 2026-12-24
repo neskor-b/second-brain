@@ -104,4 +104,4 @@ reconnoitred; step 9 waits for it too.
 | 2 · Zettelkasten skills | 2026-12-23 | [changelog](features/zettelkasten-skills/changelog.md) · [PR #3](https://github.com/neskor-b/second-brain/pull/3) |
 | 3 · New-vault setup | 2026-12-23 | [changelog](features/vault-setup/changelog.md) |
 | 4 · Semantic search-before-create | 2026-12-23 | [changelog](features/semantic-search/changelog.md) |
-| 6 · Review command | 2026-12-24 | [changelog](features/review-command/changelog.md) |
+| 6 · Review command | 2026-12-24 | [changelog](features/review-command/changelog.md) · [PR #4](https://github.com/neskor-b/second-brain/pull/4) |
