@@ -41,15 +41,29 @@ function openVault(vault) {
     if (error.code === "ENOENT") throw new CliError(`vault.not_vault: no vault marker in ${vault}`);
     throw new CliError(`vault.unreadable: ${vault} cannot be read (${error.code})`);
   }
-  // Not `linkedPath`: a linked area such as `notes/` is only left unchecked.
-  const linked = ["_system", MARKER_PATH].find((path) => isLink(join(vault, path)));
-  if (linked) throw new CliError(linkedRefusal(linked));
-  const marker = readMarker(vault);
-  if (marker.kind === "none") throw new CliError(`vault.not_vault: no vault marker in ${vault}`);
-  if (marker.kind === "bad") {
-    throw new CliError(`vault.bad_marker: ${MARKER_PATH} cannot be read or has an unknown format`);
+  const badMarker = () => new CliError(`vault.bad_marker: ${MARKER_PATH} cannot be read or has an unknown format`);
+  let marker;
+  try {
+    // Not `linkedPath`: a linked area such as `notes/` is only left unchecked.
+    const linked = ["_system", MARKER_PATH].find((path) => isLink(join(vault, path)));
+    if (linked) throw new CliError(linkedRefusal(linked));
+    marker = readMarker(vault);
+  } catch (error) {
+    throw error instanceof CliError ? error : badMarker();
   }
+  if (marker.kind === "none") throw new CliError(`vault.not_vault: no vault marker in ${vault}`);
+  if (marker.kind === "bad") throw badMarker();
   return top;
+}
+
+// `vaultPath`, with a folder that cannot even be looked at reported like any unreadable vault.
+function checkedPath(path) {
+  try {
+    return vaultPath(path);
+  } catch (error) {
+    if (error instanceof CliError) throw error;
+    throw new CliError(`vault.unreadable: ${path} cannot be read (${error.code})`);
+  }
 }
 
 const pointsAtFolder = (path) => {
@@ -101,6 +115,11 @@ function walk(vault, top) {
       } else {
         files.push(path);
         if (system || !isNote(path)) continue;
+        // Reading a pipe or a device could never end.
+        if (!entry.isFile()) {
+          skipped("file", "unreadable");
+          continue;
+        }
         try {
           notes.set(path, readFileSync(full, "utf8"));
         } catch {
@@ -256,5 +275,5 @@ function parse([path, ...flags]) {
 
 await runMain(async (args) => {
   const { path, page } = parse(args);
-  printJson(pageOf(check(vaultPath(path)), page));
+  printJson(pageOf(check(checkedPath(path)), page));
 });

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
 import { chmodSync, cpSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -407,4 +408,25 @@ test("a vault of 1,000 notes is checked within 5 seconds", () => {
   assert.equal(result.counts.notes.checked, 1000);
   assert.equal(result.counts.broken.note, 1000);
   assert.ok(seconds <= 5, `${seconds.toFixed(2)} s`);
+});
+
+test("an unreadable system folder or parent folder is refused with its code", () => {
+  const dir = vault();
+  locked(join(dir, "_system"), () => refused([dir], "vault.bad_marker"));
+  const parent = tmp();
+  put(parent, "v/_system/vault.json", marker());
+  locked(parent, () => refused([join(parent, "v")], "vault.unreadable"));
+});
+
+test("a named pipe with a note's name is not read", () => {
+  const dir = vault({ "notes/a.md": "" });
+  execFileSync("mkfifo", [join(dir, "notes/pipe.md")]);
+  const run = spawnSync(process.execPath, [join(root, "scripts/health.mjs"), dir], {
+    encoding: "utf8",
+    timeout: 10_000,
+  });
+  assert.equal(run.status, 0, run.stderr || "did not end");
+  const result = JSON.parse(run.stdout);
+  assert.equal(result.complete, false);
+  assert.deepEqual(result.unchecked, [{ path: "notes/pipe.md", type: "file", reason: "unreadable" }]);
 });
