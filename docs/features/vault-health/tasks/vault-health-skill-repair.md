@@ -9,8 +9,8 @@ files_hint: ["skills/vault-health/", "tests/skill-references.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — Add the repair flow to the vault-health skill

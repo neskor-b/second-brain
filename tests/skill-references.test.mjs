@@ -368,3 +368,34 @@ test("link repair is maintenance with the usual proposal, saying that no search 
   assert.match(maintenance, /proposal says that no related-note search was needed/i);
   assert.match(maintenance, /\[Mode and approval\]\(\.\.\/SKILL\.md#mode-and-approval\)/);
 });
+
+test("a repair follows the zettelkasten write rules and proposes with the fact behind the target", () => {
+  const repair = healthRules("Repair");
+  assert.match(repair, /only when the user asks/i);
+  assert.match(repair, /load the `zettelkasten` skill first/i);
+  assert.match(repair, /read the note that holds the link and every possible target/i);
+  assert.match(repair, /proposal.*affected text.*replacement.*why/i);
+  assert.match(repair, /write only what the user approves/i);
+  assert.doesNotMatch(repair, /display text/i, "the write rules are not copied");
+});
+
+test("a repair asks when no target is evident", () => {
+  const repair = healthRules("Repair");
+  assert.match(repair, /evident only when you can cite a fact/i);
+  assert.match(repair, /similar name is not (a|such a) fact/i);
+  assert.match(repair, /no single evident target.*say so.*candidates.*ask.*do not choose/i);
+});
+
+test("a changed text stops the write, and a new check confirms a repair", () => {
+  const repair = healthRules("Repair");
+  assert.match(repair, /read the note again.*changed since the proposal.*write nothing.*propose again/i);
+  assert.match(repair, /after writing, run the check again/i);
+  assert.match(repair, /declines.*change nothing/i);
+});
+
+test("an orphan note is answered without a proposal", () => {
+  assert.match(
+    healthRules("Repair"),
+    /orphan note.*may stay isolated.*finding connections is the link command's job.*propose no change/i,
+  );
+});

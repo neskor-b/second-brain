@@ -229,7 +229,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/vault-health-skill-repair.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

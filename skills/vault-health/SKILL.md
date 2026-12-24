@@ -47,3 +47,24 @@ node "<skill-folder>/../../scripts/health.mjs" "<vault>" --page 1
   to connect it.
 
 Report every finding, each time. Do not add findings of your own.
+
+## Repair
+
+Repair only when the user asks to fix a finding.
+
+**Orphan note:** say that a note may stay isolated and that finding connections is the link command's
+job, and propose no change.
+
+**Broken or ambiguous link:**
+
+1. Load the `zettelkasten` skill first. Its rules govern every write, including what a link repair may
+   change and that it needs no search.
+2. Read the note that holds the link and every possible target.
+3. A target is evident only when you can cite a fact for it: an alias, the text around the link, the
+   only note that has the missing heading or block. A similar name is not such a fact. When there is
+   no single evident target, say so, show the candidates if any, ask the user, and do not choose.
+4. Show a proposal with the affected text, its replacement and why that target is believed to be the
+   intended one. Wait, and write only what the user approves. If the user declines, change nothing.
+5. Just before writing, read the note again. If the affected text changed since the proposal, write
+   nothing to that note and propose again.
+6. After writing, run the check again and say whether the finding is gone.
