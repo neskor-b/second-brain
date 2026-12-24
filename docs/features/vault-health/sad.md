@@ -367,6 +367,8 @@ The only signals are the command's JSON report and its one-line error.
 - Links inside comments are checked like ordinary text.
 - Aliases are read from the usual frontmatter forms only, without a full YAML parser.
 - A large vault yields a long report every time; dismissed findings are not remembered (spec §3).
+- In a list inside a quote, a link indented after a nested quote is read as code and missed (review 2026-12-24, N6).
+- A single line of about 12 million characters inside an unclosed wikilink stops the check with an error that names no note (review 2026-12-24, N7).
 
 ## 12. Glossary
 
