@@ -134,11 +134,11 @@ test("AC-11 nothing is recorded without the request and the approval", () => {
   ]);
 });
 
-test("AC-15 difficulties are recorded only when asked", () => {
+test("difficulties are recorded only when asked", () => {
   assert.match(rules("Learning difficulties"), /record a learning difficulty only when the user asks/i);
 });
 
-test("AC-15 the review asks for recall before showing the explanation", () => {
+test("the review asks for recall before showing the explanation", () => {
   assert.match(flat(review()), /before showing it|before the attempt/i);
   assert.match(rules("The Review question"), /ask for recall/i);
 });
@@ -178,4 +178,24 @@ test("AC-16 a correction follows the base rules of any change to a note", () => 
     /\[changing an accepted note\]\(\.\.\/zettelkasten\/SKILL\.md#changing-an-accepted-note\)/i,
     /declines word search.*still propose the correction.*no related-note search ran.*no new note/i,
   ]);
+});
+
+test("AC-08 the base skill and its workflows hand review requests to the review skill", () => {
+  const base = read("zettelkasten/SKILL.md");
+  assert.match(flat(base), /asks to review.*follow \[the review skill\]\(\.\.\/review\/SKILL\.md\)/i);
+  assert.match(
+    section(read("zettelkasten/references/workflows.md"), "Learning review"),
+    /follow \[the review skill\]\(\.\.\/\.\.\/review\/SKILL\.md\)/i,
+  );
+});
+
+test("AC-08 only the review description carries the review triggers, and no review rule is left in the base skill", () => {
+  assert.doesNotMatch(description("zettelkasten/SKILL.md"), /review|quiz|revisit/i);
+  for (const file of ["zettelkasten/SKILL.md", "zettelkasten/references/workflows.md"]) {
+    assert.doesNotMatch(
+      flat(read(file)),
+      /ask for recall|learning difficult|spaced repetition|review what was learned/i,
+      file,
+    );
+  }
 });

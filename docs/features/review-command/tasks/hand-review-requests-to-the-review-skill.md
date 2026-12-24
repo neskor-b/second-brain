@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md", "skills/zettelkasten/references/wor
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Hand review requests from the base skill to the review skill

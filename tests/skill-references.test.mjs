@@ -191,8 +191,6 @@ const kept = [
   ["AC-13 map", "references/notes.md", /framing question, selected real links and explained reading routes/],
   ["AC-13 source", "references/notes.md", /title, locator, version or context.*Do not copy full texts/],
   ["AC-14 unread source", "references/workflows.md", /say so and use the supplied text without claiming verification/],
-  ["AC-15 recall first", "references/workflows.md", /ask for recall before showing the explanation/],
-  ["AC-15 difficulties", "references/workflows.md", /Record learning difficulties only when asked/],
   ["AC-01 approval", "SKILL.md", /Wait for approval of that concrete list, then write only what was approved/],
   ["AC-01 proposal", "SKILL.md", /Both modes need a short proposal before any write/],
   ["AC-01 properties", "SKILL.md", /Check the changed files: properties, a unique new `id`, link targets/],

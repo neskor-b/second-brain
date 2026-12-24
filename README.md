@@ -4,8 +4,8 @@ A personal agent plugin, installed into both Claude Code and Codex, that helps b
 Obsidian Zettelkasten in your own language. Skills guide note creation, linking and review; helper
 scripts handle deterministic mechanics; semantic search runs through the QMD CLI.
 
-**Status:** early (v0.1.0). `vault-setup` creates or repairs a vault and `zettelkasten` turns your own
-explanations into approved, linked notes; the other workflows arrive per [`docs/roadmap.md`](docs/roadmap.md).
+**Status:** early (v0.1.0). `vault-setup` creates or repairs a vault, `zettelkasten` turns your own
+explanations into approved, linked notes and `review` asks you to recall them before showing them; the other workflows arrive per [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Requirements
 

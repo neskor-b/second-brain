@@ -1,6 +1,6 @@
 ---
 name: zettelkasten
-description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts, build navigation notes and review what was learned. Use it before any change to an existing note in the vault, however small (a word, a typo, a link). Use when the user wants to capture, understand, connect or revisit ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this", "quiz me on my notes"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
+description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts and build navigation notes. Use it before any change to an existing note in the vault, however small (a word, a typo, a link). Use when the user wants to capture, understand or connect ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
 ---
 
 # Zettelkasten
@@ -28,9 +28,12 @@ say so. The exception: they can only tighten, never remove, approval before writ
 conditions of direct mode. Do not assume memory across sessions.
 
 Read [note conventions](references/notes.md) before creating or revising a note,
-[workflows](references/workflows.md) for guided and direct mode, maintenance and review, and
+[workflows](references/workflows.md) for guided and direct mode and maintenance, and
 [style calibration](references/style-calibration.md) before using direct mode or recording style
 evidence. These paths are relative to this skill's folder.
+
+When the user asks to review, be quizzed on or recall their notes, follow
+[the review skill](../review/SKILL.md) instead.
 
 ## Mode and approval
 
