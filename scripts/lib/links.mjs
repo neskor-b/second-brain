@@ -20,7 +20,7 @@ function escaped(text, index) {
 // `$$…$$`, and `$…$` that does not read as two money amounts: none opens right after a digit.
 const DISPLAY_MATH = /(?<!\\)\$\$[\s\S]*?\$\$/g;
 const INLINE_MATH = /(?<![\\$\d])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<![\s\\])\$(?![\d$])/g;
-const MATH_MARK = /(?<!\\)\$\$/g;
+const MATH_MARK = /(?<![\\$])\$\$(?!\$)/g; // `$$$` is not a mark
 const LINK_SPAN = /\[\[[^[\n]*?\]\]/g;
 
 // A `$` inside a complete `[[…]]` is part of a name: it neither opens nor closes math.
@@ -89,12 +89,17 @@ function frontmatterLength(lines) {
 }
 
 // The line and column where the equation opened before line `from` ends, or null when nothing closes it
-// before its quote ends, a code fence or a heading. `alone` asks for a closing `$$` that starts its line.
+// before its quote ends, a code fence, a heading or, when it opened on a list item, the next item that is
+// no deeper. `alone` asks for a closing `$$` that starts its line, with no blank line on the way.
 function mathClosing(lines, from, depth, alone) {
+  const opener = unquoted(lines[from - 1], depth);
+  const item = LIST_ITEM.test(opener) ? opener.search(/\S/) : -1;
   for (let i = from; i < lines.length; i++) {
     if (QUOTE.exec(lines[i])[0].split(">").length - 1 < depth) return null;
     const rest = unquoted(lines[i], depth);
     if (FENCE.test(rest) || HEADING.test(rest)) return null;
+    if (alone && !rest.trim()) return null;
+    if (LIST_ITEM.test(rest) && rest.search(/\S/) <= item) return null;
     const mark = rest.search(new RegExp(MATH_MARK.source));
     if (mark !== -1 && (!alone || rest.trimStart().startsWith("$$")))
       return { line: i, end: lines[i].length - rest.length + mark + 2 };

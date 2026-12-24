@@ -320,3 +320,10 @@ test("many math marks in one paragraph are read quickly", () => {
   found("$$x ".repeat(100_001));
   assert.ok(performance.now() - start < 3000, `${performance.now() - start} ms`);
 });
+
+test("`$$` used as a price level opens no equation across list items or paragraphs", () => {
+  assert.deepEqual(found("- $$ — [[B]]\n- $$$ — [[C]]"), ["[[B]]", "[[C]]"]);
+  assert.deepEqual(found("- $$ — [[A]]\n- [[B]]\n- $$ — [[C]]"), ["[[A]]", "[[B]]", "[[C]]"]);
+  assert.deepEqual(found("$$ places:\n- [[B]]\n- [[B2]]\n\n$$$ places:\n- [[C]]"), ["[[B]]", "[[B2]]", "[[C]]"]);
+  assert.deepEqual(found("Price: $$\n\nSee [[Gone]].\n\n$$\nx = 1\n$$"), ["[[Gone]]"]);
+});
