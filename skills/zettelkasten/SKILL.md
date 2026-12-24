@@ -164,9 +164,13 @@ never counts towards the 10. See
 
 An Accepted note is one listed in the style profile's accepted examples. When a change alters what an
 Accepted note claims or how it explains it, the proposal says so and lists removing its row and
-lowering `accepted_notes`, in the same approved write as the change. After writing, show the new
-wording or its path and ask whether they accept it; record it again only on an explicit yes. Without
-one it does not count.
+lowering `accepted_notes`, in the same approved write as the change. The two cannot be split: if the
+removal is not approved, do not write the change to the claim or explanation, and say why.
+
+After writing, show the new wording or its path and ask whether they accept it. As in
+[After writing](#after-writing), the question names the record, its explanatory form and the counter
+change, so one yes covers both; record it again only on an explicit yes. Without one it does not
+count.
 
 For the trial note only its record is removed: the counter is unchanged, and direct mode closes for
 the forms it covered until an explicit yes. A change that leaves the claim and the explanation as

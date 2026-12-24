@@ -314,6 +314,8 @@ test("AC-17 a change to an Accepted note's claim or explanation drops its record
     /alters what an accepted note claims or how it explains it/i,
     /proposal says so and lists removing its row .*lowering `accepted_notes`.*same approved write/i,
     /after writing, show the new wording.*ask whether they accept it.*record it again only on an explicit yes/i,
+    /cannot be split.*not approved.*do not write the change to the claim or explanation.*say why/i,
+    /question names the record, its explanatory form and the counter change.*one yes covers both/i,
     /without (it|one) .*does not count/i,
     /trial note.*only its record is removed.*counter is unchanged.*direct mode closes for the forms it covered/i,
     /leaves the claim and the explanation as they were.*record stays/i,

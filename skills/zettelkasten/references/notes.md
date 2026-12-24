@@ -7,7 +7,7 @@ notes/          Permanent thoughts and drafts
 maps/           Navigation notes and learning routes
 sources/        Optional reusable source records
 attachments/    Images and other attachments
-_system/        Vault marker, agreements and style profile
+_system/        Vault marker, agreements, style profile and Difficulties record
 ```
 
 `vault-setup` creates these. Do not add topic trees (frontend, management and so on): subjects

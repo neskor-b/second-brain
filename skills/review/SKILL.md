@@ -27,12 +27,15 @@ folder.
   user picks.
 - **A subject named:** search it by meaning as
   [Related-note search](../zettelkasten/SKILL.md#related-note-search) says for the command, its
-  progress and failure, including asking before word search. Keep the permanent notes among the
-  results. If the user declines word search, there is no review of this subject; they can still name
-  a note.
-- **A note named:** open it.
+  progress and failure, including asking before word search. The search returns the nearest notes
+  even when none fits, so read the results and keep only the permanent notes that are about the
+  subject. If none is, there is no permanent note on the subject. If the user declines word search,
+  there is no review of this subject; they can still name a note.
+- **A note named:** open it. If no note matches the name, say so and offer to treat it as a subject.
+  If several match, tell them apart without titles that state a thought.
 
-Only permanent notes are offered or count as notes on a subject. Choose the note yourself; do not
+A permanent note has `type: permanent` and `status: permanent`; a Draft has `status: draft`. Only
+permanent notes are offered or count as notes on a subject. Choose the note yourself; do not
 list the titles you choose from. If there is no permanent note on the subject, or none at all, say
 so, offer other subjects if there are any, and ask no question from your own knowledge.
 
@@ -47,6 +50,10 @@ the title.
 Until the user has answered, show no title, note text, Navigation note explanation or recorded
 difficulty that states the thought. This covers what you say to the user, so say nothing about the
 contents of what you read while preparing the question.
+
+Do not ask about a thought already stated in this conversation, including through a link in a shown
+note, a Navigation note or a proposal: pick another note or ask for an application beyond what was
+shown.
 
 If the user says they do not remember or ask to see the note, give a hint or show the note, as they
 choose, and do not treat the thought as recalled.
@@ -78,6 +85,8 @@ related-note search.
 When the user asks to review their difficulties, find each note by its `id` in `notes/` and `maps/`
 and ask a Review question about one of them at a time, without showing what did not come out. If the
 note of an entry no longer exists, say so, ask no question about it and propose removing the entry.
+If the record is missing or has no entries, say that nothing is recorded, offer an ordinary review
+and do not create the file.
 
 After any comparison, whether or not the review started from the record, when the user recalled the
 thought, check the record by note `id`. If it has an entry for what they recalled, show the entry

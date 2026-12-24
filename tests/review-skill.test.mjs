@@ -134,15 +134,6 @@ test("AC-11 nothing is recorded without the request and the approval", () => {
   ]);
 });
 
-test("difficulties are recorded only when asked", () => {
-  assert.match(rules("Learning difficulties"), /record a learning difficulty only when the user asks/i);
-});
-
-test("the review asks for recall before showing the explanation", () => {
-  assert.match(flat(review()), /before showing it|before the attempt/i);
-  assert.match(rules("The Review question"), /ask for recall/i);
-});
-
 test("AC-12 a review from the record finds notes by id without showing what did not come out", () => {
   matches(rules("Reviewing recorded difficulties"), [
     /asks to review their difficulties.*find each note by its `id` in `notes\/` and `maps\/`/i,
@@ -198,4 +189,44 @@ test("AC-08 only the review description carries the review triggers, and no revi
       file,
     );
   }
+});
+
+test("the question waits for the Attempt, and the note is shown only after it", () => {
+  assert.match(rules("The Review question"), /ask for recall/i);
+  matches(rules("The Review question"), [/then wait for the attempt.*until the user has answered, show no title/i]);
+  const headings = [...review().matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+  assert.ok(headings.indexOf("The Review question") < headings.indexOf("After the Attempt"));
+  assert.doesNotMatch(rules("The Review question"), /show the note, then/i);
+});
+
+test("AC-01 a permanent note is told by both properties, a Draft by its status", () => {
+  matches(rules("Choosing what to review"), [
+    /permanent note has `type: permanent` and `status: permanent`.*draft has `status: draft`/i,
+  ]);
+});
+
+test("AC-03 search results that are not about the subject do not start a review", () => {
+  matches(rules("Choosing what to review"), [
+    /read the results and keep only the permanent notes that are about the subject.*if none is, there is no permanent note on the subject/i,
+  ]);
+});
+
+test("a named note that is missing or ambiguous gets no list of telling titles", () => {
+  matches(rules("Choosing what to review"), [
+    /no note matches the name.*say so and offer to treat it as a subject/i,
+    /several match.*tell them apart without titles that state a thought/i,
+  ]);
+});
+
+test("AC-05 a thought already stated in the conversation is not asked about", () => {
+  matches(rules("The Review question"), [
+    /do not ask about a thought already stated in this conversation.*link.*navigation note.*proposal/i,
+    /pick another note or ask for an application beyond what was shown/i,
+  ]);
+});
+
+test("AC-12 an empty or missing record leads to an ordinary review and no new file", () => {
+  matches(rules("Reviewing recorded difficulties"), [
+    /record is missing or has no entries.*say that nothing is recorded.*offer an ordinary review.*do not create the file/i,
+  ]);
 });
