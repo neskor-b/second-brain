@@ -21,7 +21,7 @@ function escaped(text, index) {
 const DISPLAY_MATH = /(?<!\\)\$\$[\s\S]*?\$\$/g;
 const INLINE_MATH = /(?<![\\$\d])\$(?![\s$])(?:\\.|[^$\\\n])*?(?<![\s\\])\$(?![\d$])/g;
 const MATH_MARK = /(?<!\\)\$\$/g;
-const LINK_SPAN = /\[\[[^\n]*?\]\]/g;
+const LINK_SPAN = /\[\[[^[\n]*?\]\]/g;
 
 // A `$` inside a complete `[[…]]` is part of a name: it neither opens nor closes math.
 const hideLinkDollars = (text) => text.replace(LINK_SPAN, (span) => span.replaceAll("$", "_"));

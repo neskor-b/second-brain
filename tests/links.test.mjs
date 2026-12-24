@@ -255,6 +255,7 @@ test("a long line or a large embedded image neither stops nor slows the reading"
   assert.deepEqual(found(`${"x".repeat(200_000)}](b)`), []);
   assert.equal(found(`[a](${"p".repeat(12_000_000)}.md)`).length, 1);
   assert.equal(found("[[a]] ".repeat(20_000)).length, 20_000);
+  assert.deepEqual(found("[[".repeat(100_000)), []);
   assert.ok(performance.now() - start < 3000, `${performance.now() - start} ms`);
 });
 
