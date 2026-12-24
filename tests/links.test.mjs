@@ -305,3 +305,18 @@ test("a dollar after a digit or inside a wikilink opens no math", () => {
   assert.deepEqual(found("[[Price $5]] then [[Rate 5$]]"), ["[[Price $5]]", "[[Rate 5$]]"]);
   assert.deepEqual(found("[[A $$]]\n[[B]]\n[[C $$]]"), ["[[A $$]]", "[[B]]", "[[C $$]]"]);
 });
+
+test("two unrelated `$$` marks hide nothing between them", () => {
+  assert.deepEqual(found("Price: $$\n\nSee [[Gone]].\n\nPrice: $$"), ["[[Gone]]"]);
+  assert.deepEqual(found("- [[A]]: $$\n- [[B]]: $$$\n- [[C]]: $$"), ["[[A]]", "[[B]]", "[[C]]"]);
+  assert.deepEqual(found("Hence $$ a = b\n= c $$\n\nSee [[Gone]].\n\n$$ d $$"), ["[[Gone]]"]);
+  assert.deepEqual(found("- $$ a = b\n  = c $$\n- [[Gone]]\n- $$ d $$"), ["[[Gone]]"]);
+  assert.deepEqual(found("- $$ a\n  + [[1,2]]\n  $$\n[[After]]"), ["[[After]]"]);
+});
+
+test("many math marks in one paragraph are read quickly", () => {
+  const start = performance.now();
+  assert.deepEqual(found("$[[x]]$ ".repeat(50_000)), []);
+  found("$$x ".repeat(100_001));
+  assert.ok(performance.now() - start < 3000, `${performance.now() - start} ms`);
+});

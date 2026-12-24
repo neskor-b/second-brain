@@ -26,25 +26,31 @@ const LINK_SPAN = /\[\[[^[\n]*?\]\]/g;
 // A `$` inside a complete `[[…]]` is part of a name: it neither opens nor closes math.
 const hideLinkDollars = (text) => text.replace(LINK_SPAN, (span) => span.replaceAll("$", "_"));
 
+// Blanks every match at once, so that many of them in one block cost no more than one.
+function blankAll(text, matches) {
+  const parts = [];
+  let from = 0;
+  for (const { 0: found, index } of matches) {
+    parts.push(text.slice(from, index), blank(found));
+    from = index + found.length;
+  }
+  return parts.join("") + text.slice(from);
+}
+
 function blankMath(text) {
   let seen = hideLinkDollars(text);
   let result = text;
   for (const pattern of [DISPLAY_MATH, INLINE_MATH]) {
-    for (const { 0: math, index } of [...seen.matchAll(pattern)]) {
-      const hide = (from) => from.slice(0, index) + blank(math) + from.slice(index + math.length);
-      seen = hide(seen);
-      result = hide(result);
-    }
+    const matches = [...seen.matchAll(pattern)];
+    seen = blankAll(seen, matches);
+    result = blankAll(result, matches);
   }
   return result;
 }
 
-// Where a line opens a display equation that it does not close, or -1. The `$$` starts or ends the line.
-function mathOpening(text) {
-  const seen = blankInlineCode(hideLinkDollars(text));
-  const marks = [...seen.matchAll(MATH_MARK)];
-  if (marks.length % 2 === 0) return -1;
-  return seen.trimStart().startsWith("$$") || seen.trimEnd().endsWith("$$") ? marks.at(-1).index : -1;
+// The `$$` marks of a line that are outside code and links.
+function mathMarks(text) {
+  return [...blankInlineCode(hideLinkDollars(text)).matchAll(MATH_MARK)].map((mark) => mark.index);
 }
 
 // The line without its first `depth` quote markers.
@@ -83,14 +89,15 @@ function frontmatterLength(lines) {
 }
 
 // The line and column where the equation opened before line `from` ends, or null when nothing closes it
-// before its quote ends, a code fence or a heading.
-function mathClosing(lines, from, depth) {
+// before its quote ends, a code fence or a heading. `alone` asks for a closing `$$` that starts its line.
+function mathClosing(lines, from, depth, alone) {
   for (let i = from; i < lines.length; i++) {
     if (QUOTE.exec(lines[i])[0].split(">").length - 1 < depth) return null;
     const rest = unquoted(lines[i], depth);
     if (FENCE.test(rest) || HEADING.test(rest)) return null;
     const mark = rest.search(new RegExp(MATH_MARK.source));
-    if (mark !== -1) return { line: i, end: lines[i].length - rest.length + mark + 2 };
+    if (mark !== -1 && (!alone || rest.trimStart().startsWith("$$")))
+      return { line: i, end: lines[i].length - rest.length + mark + 2 };
   }
   return null;
 }
@@ -112,7 +119,10 @@ function read(text) {
   let canIndent = true; // an indented line cannot interrupt a paragraph
   let math = null; // where the display equation being read ends
 
+  let unpaired = false; // the block holds an odd number of `$$`
+
   const flush = () => {
+    unpaired = false;
     if (block.length === 0) return;
     const clean = blankMath(blankInlineCode(block.map((i) => masked[i]).join("\n"))).split("\n");
     block.forEach((i, n) => {
@@ -122,13 +132,19 @@ function read(text) {
     block = [];
   };
 
-  // Blanks an equation that starts on line `i` and goes on below it.
+  // Blanks an equation that starts on line `i` and goes on below it. Its `$$` starts the line, or ends
+  // it and is then closed by a `$$` that starts one.
   const openMath = (i, quoteDepth) => {
     const rest = unquoted(masked[i], quoteDepth);
-    const at = mathOpening(rest);
-    const close = at === -1 ? null : mathClosing(lines, i + 1, quoteDepth);
+    const marks = mathMarks(rest);
+    if (marks.length % 2 === 0) return null;
+    unpaired = !unpaired;
+    if (!unpaired) return null; // it closes a `$$` further up in the block
+    const starts = rest.replace(LIST_MARKERS, "").trimStart().startsWith("$$");
+    if (!starts && !rest.trimEnd().endsWith("$$")) return null;
+    const close = mathClosing(lines, i + 1, quoteDepth, !starts);
     if (close) {
-      const start = masked[i].length - rest.length + at;
+      const start = masked[i].length - rest.length + marks.at(-1);
       masked[i] = masked[i].slice(0, start) + blank(masked[i].slice(start));
       flush();
     }
