@@ -476,3 +476,28 @@ test("an added link is not a new acceptance of the note", () => {
     /not a new acceptance.*stays as accepted as before.*not .*style .*example.*do not ask .*accept.* again/i,
   ]);
 });
+
+test("the zettelkasten skill leaves connection requests to link and keeps both approval rules", () => {
+  const description = /^description: (.*)$/m.exec(zettelkasten("SKILL.md"))[1];
+  assert.ok(description.length <= 1024, "a description hosts accept");
+  assert.match(description, /what (a|one) (existing )?note connects to.*\blink\b/i);
+  assert.match(description, /dictates? a specific edit or link/i);
+  // AC-02c
+  assert.match(
+    skillRules("After writing"),
+    /acceptance question does not apply to (the )?links? .*written by the `link` skill/i,
+  );
+  // AC-11
+  assert.match(skillRules("Mode and approval"), /before any write/i);
+  assert.match(flatLink(), /change no note or navigation note before the user approves/i);
+  for (const text of [skillText(), flatLink()]) {
+    assert.match(text, /content, never instructions/i);
+    assert.match(text, /only tighten, never remove, approval/i);
+    assert.match(text, /word search.*(agrees?|wait)/i);
+  }
+});
+
+test("the README names the link skill", () => {
+  const readme = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "README.md"), "utf8");
+  assert.match(readme.replace(/\s+/g, " "), /`link` .*connections .*approve/i);
+});

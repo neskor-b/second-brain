@@ -5,7 +5,8 @@ Obsidian Zettelkasten in your own language. Skills guide note creation, linking 
 scripts handle deterministic mechanics; semantic search runs through the QMD CLI.
 
 **Status:** early (v0.1.0). `vault-setup` creates or repairs a vault and `zettelkasten` turns your own
-explanations into approved, linked notes; the other workflows arrive per [`docs/roadmap.md`](docs/roadmap.md).
+explanations into approved, linked notes; `link` finds the connections of an existing note and writes
+only those you approve; the other workflows arrive per [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Requirements
 

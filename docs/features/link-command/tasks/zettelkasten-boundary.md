@@ -9,8 +9,8 @@ files_hint: ["skills/zettelkasten/SKILL.md", "README.md", "tests/skill-reference
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — State the boundary with link in the zettelkasten skill and README

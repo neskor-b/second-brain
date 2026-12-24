@@ -233,7 +233,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/link-command/tasks/zettelkasten-boundary.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T12",
