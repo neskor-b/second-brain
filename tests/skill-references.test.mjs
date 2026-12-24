@@ -406,4 +406,5 @@ const vaultHealth = () =>
 test("vault-health refuses without a marker and never reads a linked candidate", () => {
   assert.match(section(vaultHealth(), "Resolve the vault"), /no marker.*offer the `vault-setup` skill.*check nothing/i);
   assert.match(section(vaultHealth(), "Repair"), /`unchecked` as a symbolic link.*do not read it.*name it/i);
+  assert.match(section(vaultHealth(), "Repair"), /never read a path outside the vault.*`outside` finding/is);
 });

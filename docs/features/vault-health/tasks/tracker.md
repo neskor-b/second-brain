@@ -25,6 +25,6 @@
 | T15 | [Close the two gaps in the skill instructions](./review-skill-gaps.md) | app | neskor | S | — | done | COMMIT |
 | T16 | [Stop a parenthesised destination from hanging the check](./review-parenthesised-destination.md) | domain | neskor | S | — | done | COMMIT |
 | T17 | [Fix how math is read](./review-math-reading.md) | domain | neskor | S | T16 | done | COMMIT |
-| T18 | [Forbid reading an outside target during repair](./review-outside-target.md) | app | neskor | S | — | todo | — |
+| T18 | [Forbid reading an outside target during repair](./review-outside-target.md) | app | neskor | S | — | done | COMMIT |
 
 **Total:** 18 tasks (T12–T18 are review follow-ups).

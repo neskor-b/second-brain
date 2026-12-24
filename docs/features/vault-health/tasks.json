@@ -358,7 +358,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/review-outside-target.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

@@ -63,7 +63,8 @@ job, and propose no change.
    change and that it needs no search.
 2. Read the note that holds the link and every possible target. When a possible target is listed in
    `unchecked` as a symbolic link, do not read it, because it may lead outside the vault: name it to
-   the user instead.
+   the user instead. Never read a path outside the vault, including the written target of an
+   `outside` finding.
 3. A target is evident only when you can cite a fact for it: an alias, the text around the link, the
    only note that has the missing heading or block. A similar name is not such a fact. When there is
    no single evident target, say so, show the candidates if any, ask the user, and do not choose.
