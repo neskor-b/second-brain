@@ -132,7 +132,7 @@ test("an accepted note needs the written wording shown and one yes for all the n
     after,
     /names all of them, each with the explanatory form you would record for it, or says that it fits none/i,
   );
-  assert.match(after, /without it (a|the) note does not count as accepted and the profile stays as it is/i);
+  assert.match(after, /without it a newly written note does not count as accepted and the profile stays as it is/i);
 });
 
 test("the skill description covers editing an existing note, however small", () => {
@@ -298,7 +298,7 @@ test("the trial note is shown with its form before one yes accepts and records i
   const after = skillRules("After writing");
   assert.match(
     after,
-    /for the trial note, show its written text or its path, name the explanatory form it covers.*one explicit yes covers both.*without it nothing changes/i,
+    /for the trial note, show its written text or its path, name the explanatory form it covers.*one explicit yes covers both.*without it a first-time trial changes nothing/i,
   );
 });
 
@@ -308,4 +308,20 @@ test("the trial note opens direct mode only for its own form", () => {
     /accepted trial note of that form.*a form without one gets its own trial/i,
   );
   assert.match(calibration(), /one trial note of the requested form/i);
+});
+
+test("AC-17 a change to an Accepted note's claim or explanation drops its record until a new yes", () => {
+  const rule = skillRules("Changing an Accepted note");
+  for (const pattern of [
+    /alters what an accepted note claims or how it explains it/i,
+    /proposal says so and lists removing its row .*lowering `accepted_notes`.*same approved write/i,
+    /after writing, show the new wording.*ask whether they accept it.*record it again only on an explicit yes/i,
+    /without (it|one) .*does not count/i,
+    /trial note.*only its record is removed.*counter is unchanged.*direct mode closes for the forms it covered/i,
+    /leaves the claim and the explanation as they were.*record stays/i,
+  ]) {
+    assert.match(rule, pattern);
+  }
+  assert.match(calibration(), /\[changing an accepted note\]\(\.\.\/SKILL\.md#changing-an-accepted-note\)/i);
+  assert.doesNotMatch(calibration(), /materially changed reference needs reconfirmation/i);
 });

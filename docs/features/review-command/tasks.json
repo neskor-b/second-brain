@@ -150,7 +150,7 @@
         "tests/skill-references.test.mjs"
       ],
       "file": "docs/features/review-command/tasks/re-confirm-a-changed-accepted-note.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",
