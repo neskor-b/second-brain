@@ -120,7 +120,7 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 
 **Given** some notes are already linked with the named note, by any link anywhere in either note, in either direction, with or without an explanation
 **When** the agent looks for new connections
-**Then** neither the named note itself nor any of those notes is proposed as a connection, including the unrecorded side of a pair linked one way, and they do not reduce the number of other candidates the agent judges; this does not stop an addition to a navigation note that does not list the named note
+**Then** neither the named note itself nor any of those notes is proposed as a connection, including the unrecorded side of a pair linked one way, and they do not take the places of other candidates within the search's reach; when fewer than five other notes are within reach although the vault holds more, the agent says so; this does not stop an addition to a navigation note that does not list the named note
 
 ### AC-06 (US-02) — domain invariant: a duplicate is not a connection
 
@@ -224,7 +224,7 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 |---|---|---|
 | Search time for a named note of up to 4,000 characters, refresh with nothing changed included | p95 ≤ 20 s at 200 notes | Timed run on a temporary vault |
 | Sign of life during a long search or refresh | progress at least every 30 s | Timed run with many changed notes |
-| Candidates given to the agent to read | ≥ 5 eligible notes from each search by meaning, one search per part of a long note, when the vault holds that many; navigation notes and already linked notes are not eligible | Automated test on a linked fixture vault |
+| Candidates given to the agent to read | ≥ 5 eligible notes from each search by meaning, one search per part of a long note, when that many are within the search's reach (about its 20 nearest notes); otherwise the shortfall is reported; navigation notes and already linked notes are not eligible | Automated test on a linked fixture vault |
 | Note safety | 0 note files changed without an approved item | Comparison of note files before and after a run |
 | Throughput, availability | N/A: one Owner, local, on demand | — |
 
