@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { indexFiles, parseLinks, resolveTarget } from "../scripts/lib/links.mjs";
+import { hasPlace, indexFiles, parseLinks, readNote, resolveTarget } from "../scripts/lib/links.mjs";
 
 const found = (text) => parseLinks(text).map((link) => link.text);
 const only = (text) => {
@@ -150,4 +150,56 @@ test("a Markdown target is percent-decoded, a wikilink and a malformed sequence 
   assert.deepEqual(resolve("[a](<My note.md>)"), at("notes/My note.md"));
   assert.deepEqual(resolve("[a](50%.md)"), at("notes/50%.md"));
   assert.deepEqual(resolve("[[My%20note]]"), { kind: "missing" });
+});
+
+const has = (note, place, markdown = false) => hasPlace(readNote(note), { place, markdown });
+
+test("a heading matches without formatting and the characters a link cannot hold", () => {
+  const note =
+    "# Plain\n## **Bold** and `code` ##\n### A: B | C\n## See [[Other|this]]\n## [text](url) here\nUnder\n---\n";
+  for (const place of ["plain", "Bold and code", "A B C", "See this", "See Other this", "text here", "Under"]) {
+    assert.equal(has(note, place), true, place);
+  }
+  assert.equal(has(note, "Missing"), false);
+  assert.equal(has("> ## Quoted", "Quoted"), true);
+  assert.equal(has("## C# tips", "C# tips"), true);
+  assert.equal(has("## Two words", "Two%20words", true), true);
+});
+
+test("nested headings must appear in that order", () => {
+  const note = "# A\ntext\n## B\n# C\n";
+  assert.equal(has(note, "A#B"), true);
+  assert.equal(has(note, "B#A"), false);
+});
+
+test("a heading inside code or frontmatter is not a heading", () => {
+  assert.equal(has("```\n# Code\n```\n", "Code"), false);
+  assert.equal(has("---\n# Comment\n---\n", "Comment"), false);
+});
+
+test("a block reference matches a block identifier", () => {
+  const note = "a paragraph ^abc-1\n\n| t |\n\n^table\n\n`^code`\n";
+  assert.equal(has(note, "^ABC-1"), true);
+  assert.equal(has(note, "^table"), true);
+  assert.equal(has(note, "^code"), false);
+  assert.equal(has(note, "^abc"), false);
+});
+
+test("aliases are read from the usual frontmatter forms", () => {
+  const aliases = (front) => readNote(`---\n${front}\n---\nbody`).aliases;
+  assert.deepEqual(aliases("aliases: [One, \"Two, too\", 'Three']"), ["One", "Two, too", "Three"]);
+  assert.deepEqual(aliases('aliases:\n  - One\n  - "Two"\nother: x'), ["One", "Two"]);
+  assert.deepEqual(aliases("aliases:\n- One\n# comment\n- Two"), ["One", "Two"]);
+  assert.deepEqual(aliases("alias: One, Two"), ["One", "Two"]);
+  assert.deepEqual(aliases("aliases: 'It''s'"), ["It's"]);
+  assert.deepEqual(aliases("aliases: []"), []);
+  assert.deepEqual(readNote("aliases: [x]").aliases, []);
+});
+
+test("a note is a draft when its status says so", () => {
+  const draft = (front) => readNote(`---\n${front}\n---\n`).draft;
+  assert.equal(draft("status: draft"), true);
+  assert.equal(draft('status: "Draft" # not yet'), true);
+  assert.equal(draft("status: permanent"), false);
+  assert.equal(readNote("status: draft").draft, false);
 });

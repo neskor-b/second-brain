@@ -264,3 +264,93 @@ export function resolveTarget(index, link, from) {
   if (matches.length === 1) return { kind: "found", path: matches[0] };
   return { kind: "ambiguous", candidates: [...matches].sort() };
 }
+
+// Formatting and the characters a link cannot hold are left out on both sides of a comparison.
+const plain = (text) =>
+  fold(text)
+    .replace(/[*_~`=[\]#|^:%\\]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// A heading as it is read, and as a link to it may be written when it holds a link of its own.
+function headingForms(text) {
+  const inline = text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+  const shown = inline.replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1");
+  return [...new Set([plain(shown), plain(inline)])];
+}
+
+const unquote = (value) => {
+  const quoted = /^"((?:[^"\\]|\\.)*)"|^'((?:[^']|'')*)'/.exec(value);
+  if (!quoted) return value.replace(/\s+#.*$/, "").trim();
+  return quoted[1] !== undefined ? quoted[1].replace(/\\(.)/g, "$1") : quoted[2].replaceAll("''", "'");
+};
+
+const items = (value) =>
+  [...value.matchAll(/\s*("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^,]+)\s*(?:,|$)/g)].map((match) =>
+    unquote(match[1].trim()),
+  );
+
+// Only the usual forms of the two properties the check needs; this is not a YAML parser.
+function readProperties(lines) {
+  const properties = { aliases: [], draft: false };
+  for (let i = 0; i < lines.length; i++) {
+    const [, key, raw] = /^(aliases|alias|status)\s*:(.*)$/i.exec(lines[i]) ?? [];
+    if (!key) continue;
+    const value = raw.trim();
+    if (key.toLowerCase() === "status") {
+      properties.draft = fold(unquote(value)) === "draft";
+    } else if (value.startsWith("[")) {
+      properties.aliases.push(...items(value.slice(1, value.lastIndexOf("]"))));
+    } else if (value && !value.startsWith("#")) {
+      properties.aliases.push(...(/^["']/.test(value) ? [unquote(value)] : items(unquote(value))));
+    } else {
+      for (let j = i + 1; j < lines.length && /^(\s*-(\s|$)|\s*#|\s*$)/.test(lines[j]); j++) {
+        const item = /^\s*-\s+(.*)$/.exec(lines[j])?.[1].trim();
+        if (item) properties.aliases.push(unquote(item));
+      }
+    }
+  }
+  properties.aliases = properties.aliases.filter(Boolean);
+  return properties;
+}
+
+/**
+ * What other links can point at inside a note, and the properties the report uses.
+ * @returns {{headings: string[][], blocks: Set<string>, aliases: string[], draft: boolean}}
+ */
+export function readNote(text) {
+  const { lines, masked, front } = read(text);
+  const headings = [];
+  const blocks = new Set();
+  for (let i = front; i < lines.length; i++) {
+    const block = /(?:^|\s)\^([A-Za-z0-9-]+)\s*$/.exec(masked[i]);
+    if (block) blocks.add(fold(block[1]));
+    const content = (line) => line.slice(QUOTE.exec(line)[0].length);
+    if (/^ {0,3}#{1,6}\s/.test(content(masked[i]))) {
+      const title = content(lines[i]).replace(/^ {0,3}#{1,6}\s+/, "");
+      headings.push(headingForms(title.replace(/\s+#+\s*$/, "")));
+    } else if (/^ {0,3}(=+|-+)\s*$/.test(content(masked[i])) && i > front) {
+      const above = content(masked[i - 1]);
+      if (above.trim() && !LIST_ITEM.test(above) && !HEADING.test(above)) {
+        headings.push(headingForms(content(lines[i - 1]).trim()));
+      }
+    }
+  }
+  return { headings, blocks, ...readProperties(lines.slice(1, Math.max(front - 1, 1))) };
+}
+
+/** Whether the note has the heading or block a link names. */
+export function hasPlace(note, { place, markdown }) {
+  const wanted = markdown ? decode(place) : place;
+  if (wanted.startsWith("^")) return note.blocks.has(fold(wanted.slice(1)));
+  const nested = (parts) => {
+    let next = 0;
+    return parts.every((part) => {
+      const at = note.headings.findIndex((forms, i) => i >= next && forms.includes(part));
+      next = at + 1;
+      return at !== -1;
+    });
+  };
+  // A `#` can also belong to one heading's own text.
+  return nested([plain(wanted)]) || nested(wanted.split("#").map(plain).filter(Boolean));
+}
