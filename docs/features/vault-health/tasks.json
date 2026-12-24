@@ -165,7 +165,7 @@
         "tests/health.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/acceptance-fixtures-and-timing.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T9",

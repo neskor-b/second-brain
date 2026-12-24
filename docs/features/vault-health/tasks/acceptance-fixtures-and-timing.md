@@ -9,8 +9,8 @@ files_hint: ["tests/fixtures/vault-health/", "tests/health.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Prove the quality targets with fixture vaults and a timed run

@@ -15,7 +15,7 @@
 | T5 | [Report broken and ambiguous links](./link-findings.md) | app | neskor | M | T3, T4 | done | COMMIT |
 | T6 | [Report orphan notes and the healthy verdict](./orphans-and-verdict.md) | app | neskor | S | T5 | done | COMMIT |
 | T7 | [Split a long report into pages](./report-pages.md) | ports | neskor | M | T6 | done | COMMIT |
-| T8 | [Prove the quality targets with fixture vaults and a timed run](./acceptance-fixtures-and-timing.md) | tests | neskor | M | T7 | todo | — |
+| T8 | [Prove the quality targets with fixture vaults and a timed run](./acceptance-fixtures-and-timing.md) | tests | neskor | M | T7 | done | COMMIT |
 | T9 | [Add the vault-health skill that runs the check and presents the report](./vault-health-skill-report.md) | app | neskor | M | T4 | todo | — |
 | T10 | [Add the link-repair exception to the zettelkasten rules](./zettelkasten-link-repair-exception.md) | app | neskor | S | — | todo | — |
 | T11 | [Add the repair flow to the vault-health skill](./vault-health-skill-repair.md) | app | neskor | M | T9, T10 | todo | — |

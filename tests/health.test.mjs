@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { put, root, runScript, snapshot, tmp } from "./helpers/vault.mjs";
@@ -328,4 +328,83 @@ test("a short report is one page, and a page past the last is empty", () => {
   assert.equal(past.pages, 1);
   assert.equal(past.counts.broken.note, 1);
   assert.deepEqual([past.unchecked, past.broken, past.ambiguous, past.orphans], [[], [], [], []]);
+});
+
+// A copy of a committed fixture vault, so that tests can add what Git cannot hold.
+function fixture(name) {
+  const dir = tmp();
+  cpSync(join(root, "tests/fixtures/vault-health", name), dir, { recursive: true });
+  return dir;
+}
+
+test("the vault of valid writing raises no finding", () => {
+  const dir = fixture("valid");
+  const composed = "Йод".normalize("NFC");
+  put(dir, `notes/${composed}.md`, "[[Start]]");
+  put(dir, "notes/Forms.md", `[[${composed.normalize("NFD")}]]`);
+  const before = snapshot(dir);
+  const result = report(dir);
+  assert.deepEqual(findings([result]), { broken: [], ambiguous: [], orphans: [] });
+  assert.equal(result.healthy, true);
+  assert.deepEqual(result.counts.notes, { checked: 6, notChecked: 0 });
+  assert.deepEqual(snapshot(dir), before);
+});
+
+test("every seeded problem is found and every note is accounted for", () => {
+  const dir = fixture("seeded");
+  put(dir, "notes/Locked.md", "");
+  symlinkSync(tmp(), join(dir, "notes/linked folder"));
+  const before = snapshot(dir);
+  const result = locked(join(dir, "notes/Locked.md"), () => report(dir));
+  assert.equal(result.pages, 1);
+  assert.equal(result.complete, false);
+  assert.equal(result.healthy, false);
+  assert.deepEqual(result.unchecked, [
+    { path: "notes/Locked.md", type: "file", reason: "unreadable" },
+    { path: "notes/linked folder", type: "folder", reason: "symlink" },
+  ]);
+  assert.deepEqual(result.counts.notes, { checked: 7, notChecked: 1 });
+  assert.deepEqual(
+    result.broken.map((group) => [
+      group.kind,
+      group.target,
+      group.aliasHolders,
+      group.links.map((found) => found.text),
+    ]),
+    [
+      ["outside", "../../outside.md", [], ["[out](../../outside.md)"]],
+      ["note", "Missing note", [], ["[[Missing note]]", "[[missing NOTE|again]]"]],
+      ["note", "Nowhere", [], ["[[Nowhere]]"]],
+      ["note", "Old name", ["notes/Renamed.md"], ["[[Old name]]"]],
+      ["file", "missing.png", [], ["![[missing.png]]"]],
+      ["place", "notes/Target.md#No such heading", [], ["[[Target#No such heading]]"]],
+      ["place", "notes/Target.md#^nothing", [], ["[[Target#^nothing]]"]],
+    ],
+  );
+  const candidates = ["notes/Plan.md", "sources/Plan.md"];
+  assert.deepEqual(result.ambiguous, [
+    { ...link("maps/Lonely draft.md", 5, "[[Plan]]"), candidates },
+    { ...link("notes/Links.md", 5, "[[Plan]]"), candidates },
+  ]);
+  assert.deepEqual(result.orphans, [
+    { note: "maps/Lonely draft.md", draft: true },
+    { note: "notes/Lone.md", draft: false },
+  ]);
+  assert.deepEqual(snapshot(dir), before);
+});
+
+test("a vault of 1,000 notes is checked within 5 seconds", () => {
+  const notes = {};
+  for (let i = 0; i < 1000; i++) {
+    const text = `[[Note ${(i + 1) % 1000}]] [[Note ${(i + 7) % 1000}#Heading]] [[gone ${i % 50}]]`;
+    notes[`notes/Note ${i}.md`] =
+      `---\nid: ${i}\n---\n\n# Heading\n\n${"A sentence of text. ".repeat(100)}\n\n${text}\n`;
+  }
+  const dir = vault(notes);
+  const started = performance.now();
+  const result = report(dir);
+  const seconds = (performance.now() - started) / 1000;
+  assert.equal(result.counts.notes.checked, 1000);
+  assert.equal(result.counts.broken.note, 1000);
+  assert.ok(seconds <= 5, `${seconds.toFixed(2)} s`);
 });
