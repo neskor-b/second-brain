@@ -25,7 +25,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 | 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed before every search | idea-brief.md §2 Problem · [spec](features/semantic-search/spec.md) | S | shipped |
 | 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope | S | idea |
 | 6 | Review command — learning review (recall, prediction, application) over existing notes, in its own `review` skill | idea-brief.md §5 Out of scope · [spec](features/review-command/spec.md) | S | shipped |
-| 7 | Vault-health command — reports orphans and broken links | idea-brief.md §5 Out of scope · [spec](features/vault-health/spec.md) | S | building |
+| 7 | Vault-health command — reports orphans and broken links | idea-brief.md §5 Out of scope · [spec](features/vault-health/spec.md) | S | shipped |
 | 8 | Capture & inbox → see [Not yet specified](#not-yet-specified) | idea-brief.md §5 Out of scope | fog | idea |
 | 9 | Final verification — manual testing of the finished plugin in Claude Code and Codex on a real vault, including every deferred host run and known limit | owner decision, 2026-12-23 | M | idea |
 
@@ -105,3 +105,4 @@ reconnoitred; step 9 waits for it too.
 | 3 · New-vault setup | 2026-12-23 | [changelog](features/vault-setup/changelog.md) |
 | 4 · Semantic search-before-create | 2026-12-23 | [changelog](features/semantic-search/changelog.md) |
 | 6 · Review command | 2026-12-24 | [changelog](features/review-command/changelog.md) · [PR #4](https://github.com/neskor-b/second-brain/pull/4) |
+| 7 · Vault-health command | 2026-12-24 | [changelog](features/vault-health/changelog.md) |
