@@ -9,8 +9,8 @@ files_hint: ["skills/review/SKILL.md", "tests/review-skill.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Add the Review question, Draft and hint rules

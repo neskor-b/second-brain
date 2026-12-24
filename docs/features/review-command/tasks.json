@@ -56,7 +56,7 @@
         "tests/review-skill.test.mjs"
       ],
       "file": "docs/features/review-command/tasks/ask-without-giving-the-thought-away.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T4",

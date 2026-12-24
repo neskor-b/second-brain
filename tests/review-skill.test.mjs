@@ -72,3 +72,32 @@ test("AC-03 with no permanent note there is no question from the agent's own kno
     /no permanent note on the subject, or none at all.*say so.*offer other subjects if there are any.*ask no question from your own knowledge/i,
   ]);
 });
+
+test("AC-02 one question at a time that neither states the thought nor repeats a telling title", () => {
+  matches(rules("The Review question"), [
+    /one question per turn/i,
+    /recall, prediction, application, comparison or a counterexample/i,
+    /never state the thought or repeat a title that states it/i,
+    /named a note whose title states the thought.*why, when or an application beyond the title/i,
+  ]);
+});
+
+test("AC-05 nothing that states the thought is shown before the Attempt", () => {
+  matches(rules("The Review question"), [
+    /until the user has answered.*no title, note text, navigation note explanation or recorded difficulty that states the thought/i,
+    /what you say to the user/i,
+  ]);
+});
+
+test("AC-06 a hint or the note, and the thought is not recalled", () => {
+  matches(rules("The Review question"), [
+    /do not remember or ask to see the note.*give a hint or show the note, as they choose.*do not treat the thought as recalled/i,
+  ]);
+});
+
+test("AC-07 a Draft is named as one, not used as an answer key and never offered", () => {
+  matches(rules("The Review question"), [
+    /asks to review a draft.*say it is a draft.*do not judge the attempt against its unsettled claim/i,
+    /never offer drafts otherwise/i,
+  ]);
+});

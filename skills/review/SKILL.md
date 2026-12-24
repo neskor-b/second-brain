@@ -35,3 +35,21 @@ folder.
 Only permanent notes are offered or count as notes on a subject. Choose the note yourself; do not
 list the titles you choose from. If there is no permanent note on the subject, or none at all, say
 so, offer other subjects if there are any, and ask no question from your own knowledge.
+
+## The Review question
+
+Ask one question per turn, then wait for the Attempt. Ask for recall, prediction, application,
+comparison or a counterexample, whichever suits the subject and the time the user has. No quiz is
+mandatory. Name the subject or a situation; never state the thought or repeat a title that states it.
+When the user named a note whose title states the thought, ask why, when or an application beyond
+the title.
+
+Until the user has answered, show no title, note text, Navigation note explanation or recorded
+difficulty that states the thought. This covers what you say to the user, so say nothing about the
+contents of what you read while preparing the question.
+
+If the user says they do not remember or ask to see the note, give a hint or show the note, as they
+choose, and do not treat the thought as recalled.
+
+When the user asks to review a Draft, say it is a Draft and do not judge the Attempt against its
+unsettled claim. Never offer Drafts otherwise.
