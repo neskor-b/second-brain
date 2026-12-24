@@ -93,7 +93,7 @@
         "tests/review-skill.test.mjs"
       ],
       "file": "docs/features/review-command/tasks/record-learning-difficulties.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",

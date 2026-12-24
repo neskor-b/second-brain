@@ -59,3 +59,16 @@ unsettled claim. Never offer Drafts otherwise.
 Show the note, then say what matched, what was missing and what differed, also when the Attempt
 matches fully. Give no grade or score. The Attempt is not saved and never makes a note an Accepted
 note. Reviewing writes nothing and keeps no history or schedule.
+
+## Learning difficulties
+
+The Difficulties record is `_system/difficulties.md`: one table with the columns date, note id, path
+and what did not come out, under a heading, all in the user's language. It is created with the first
+entry and holds current difficulties only, not a history of reviews. Find a note by its `id`; the
+path is only a readable hint and is plain text, not a link. A path gone stale after a rename is
+corrected only through a proposal.
+
+Record a Learning difficulty only when the user asks. The proposal lists each entry with its date,
+note and what did not come out; add exactly the approved entries. Without that request and their
+approval, record nothing. The record is not a note, so a change to it needs a proposal but needs no
+related-note search.

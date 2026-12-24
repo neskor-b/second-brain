@@ -110,3 +110,30 @@ test("AC-09 after the Attempt the note is shown and compared, and nothing is kep
     /reviewing writes nothing.*no history or schedule/i,
   ]);
 });
+
+test("AC-10 the Difficulties record is one table that finds notes by id", () => {
+  matches(rules("Learning difficulties"), [
+    /`_system\/difficulties\.md`.*table.*date, note id, path.*what did not come out/i,
+    /created with the first entry/i,
+    /current difficulties only/i,
+    /find a note by its `id`/i,
+    /proposal lists each entry.*add exactly the approved entries/i,
+    /needs no related-note search/i,
+  ]);
+});
+
+test("AC-11 nothing is recorded without the request and the approval", () => {
+  matches(rules("Learning difficulties"), [
+    /only when the user asks/i,
+    /without that request and their approval, record nothing/i,
+  ]);
+});
+
+test("AC-15 difficulties are recorded only when asked", () => {
+  assert.match(rules("Learning difficulties"), /record a learning difficulty only when the user asks/i);
+});
+
+test("AC-15 the review asks for recall before showing the explanation", () => {
+  assert.match(flat(review()), /before showing it|before the attempt/i);
+  assert.match(rules("The Review question"), /ask for recall/i);
+});
