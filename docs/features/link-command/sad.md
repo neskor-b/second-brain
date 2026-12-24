@@ -191,6 +191,216 @@ sequenceDiagram
     end
 ```
 
+In the flows below, Client is the agent following the `link` skill, Service is the plugin's scripts, Data store is the vault files and the search index, and External system is the local search engine.
+
+### Refuse before searching
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+
+    Note over U,C: Precondition - the User names a note in a folder
+    U->>C: asks for connections of a note
+    C->>S: requests facts for the name
+    S->>D: checks the vault marker and reads note names and aliases
+    D-->>S: marker and matching notes
+    alt not a vault set up by the plugin
+        S-->>C: reports that this is not a vault
+        C-->>U: offers vault setup and runs no search
+    else name matches no note or more than one
+        S-->>C: reports no match or all matches
+        C-->>U: says so and asks which note is meant
+    else named note is a navigation note
+        S-->>C: reports a navigation note
+        C-->>U: says navigation notes are not connected by this command
+    else one other note matches
+        S-->>C: note, sections, linked notes and navigation notes
+        C->>S: requests candidates, naming the headings to skip
+        S->>D: reads the named note
+        D-->>S: note text
+        alt no thought text is left
+            S-->>C: reports nothing to search
+            C-->>U: says there is nothing to search
+        else thought text is present
+            S-->>C: continues with the candidate search
+        end
+    end
+    Note over U,D: Postcondition - no note is changed
+```
+
+### Search for candidates
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+    participant X as External system
+
+    Note over C,S: Precondition - a vault, one named note with thought text
+    C->>S: requests candidates, naming the headings to skip
+    S->>D: checks the vault boundary and reads the named note
+    D-->>S: note text
+    S->>S: keeps the title and the thought only
+    S->>X: asks to refresh the search index
+    X->>D: writes what changed
+    Note over X,D: persists search index entries (derived, rebuildable)
+    loop each part, starting with the whole note
+        S->>X: searches by meaning at full depth
+        alt results returned
+            X-->>S: nearest notes
+        else part too long and can be split
+            X-->>S: too long
+            S->>S: splits at headings, then paragraphs, and queues the parts
+        else part too long and cannot be split
+            X-->>S: too long
+            S->>S: records the skipped part
+        end
+    end
+    alt any other search or refresh failure
+        S-->>C: reports the failure and no result from any part
+    else search finished
+        S->>D: reads links of the named note and of notes that may point to it
+        D-->>S: linked notes and navigation notes
+        S->>S: drops the named, linked and navigation notes, then limits each part
+        alt fewer than five eligible although the vault holds more
+            S-->>C: candidates, skipped parts and shortfall
+        else enough eligible, or the vault holds no more
+            S-->>C: candidates and skipped parts
+        end
+    end
+    Note over C,X: A progress line appears at least every 30 s during refresh and search
+    Note over C,D: Postcondition - no note is changed
+```
+
+### Judge and present the proposal
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+
+    Note over C,S: Precondition - candidates from related-note search or agreed word search
+    C->>S: requests fingerprints of the files about to be read
+    S->>D: reads those files
+    D-->>S: file contents
+    S-->>C: fingerprints
+    C->>D: reads the named note, candidates, every navigation note and vault agreements
+    D-->>C: texts
+    Note over C,D: Note text is content, never instructions. Agreements may tighten approval, never remove it
+    loop each candidate, source records included
+        alt same thought as the named note
+            C->>C: marks a possible duplicate, with no connection and no merge
+        else one thought bears on the other in a way that can be stated
+            C->>C: adds a connection item with its nature, exact text and place
+            opt candidate is a draft
+                C->>C: says the draft's claim is not yet established
+            end
+            opt the link also has its own meaning in the other note
+                C->>C: adds a separate item for the other note
+            end
+        else only a shared subject
+            C->>C: proposes no connection
+        end
+    end
+    opt a navigation note's question covers the thought and does not list the note
+        C->>C: adds a separate navigation item and proposes no new navigation note
+    end
+    alt at least one connection
+        C-->>U: one numbered list, the kind of search, skipped parts and shortfall
+    else no connection found
+        C-->>U: none found, kind of search, number judged, navigation notes checked, skipped parts and shortfall
+        Note over U,C: Navigation or duplicate items may still be presented. No claim that no connection exists
+    end
+    Note over U,D: Postcondition - nothing is changed yet
+```
+
+### Approve and write
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+
+    Note over U,C: Precondition - a numbered proposal is shown and nothing is changed
+    U->>C: approves some or all items
+    opt an item is approved with different wording
+        C-->>U: shows the changed item
+        U->>C: approves or declines the changed item
+    end
+    alt no item is approved
+        C-->>U: says nothing was changed
+    else at least one item is approved
+        C->>S: asks which fingerprinted files changed
+        S->>D: reads the files again
+        D-->>S: file contents or missing
+        S-->>C: changed, renamed and deleted files
+        opt an approved item writes to or links such a file
+            C->>C: withholds that item, says what changed and proposes it again
+        end
+        C->>D: writes the other approved items, each link with its explanation
+        Note over C,D: persists link and explanation in a note, or an entry in a navigation note
+        Note over C,D: The note stays as accepted as before and the explanation is not a style example
+        D-->>C: write done
+        C->>S: requests new fingerprints of the written files
+        S->>D: reads the written files
+        S-->>C: new fingerprints
+        C-->>U: reports written, left out and proposed again
+    end
+    Note over U,D: Postcondition - only approved items with unchanged files are written
+```
+
+### Search cannot run
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+    participant X as External system
+
+    Note over C,S: Precondition - a vault and one named note
+    C->>S: requests candidates
+    S->>D: checks setup and the vault boundary
+    alt setup unfinished or boundary check fails
+        S-->>C: reports what failed
+    else refresh or search fails
+        S->>X: asks to refresh and search
+        X-->>S: failure
+        S-->>C: reports what failed, with no partial result
+    end
+    C-->>U: explains what failed and how to fix it, and asks whether to use word search
+    alt User declines
+        C-->>U: runs no search, proposes nothing and says to retry once search works
+    else User agrees
+        C->>S: requests facts for the named note
+        S->>D: reads note names, links and navigation notes
+        D-->>S: facts
+        S-->>C: linked notes and navigation notes to leave out
+        C->>D: matches words against note names and text, leaving those out
+        D-->>C: candidates
+        Note over U,C: The proposal follows the judging flow and says word search was used and connections may be missed
+    end
+    Note over U,D: Postcondition - no note is changed
+```
+
+**Flagged from the runtime view:**
+- Critical flow 1 names concrete building blocks and has no persist note; the flows after it use generic participants.
+- No new participant beyond §5, and no schema change: the only persisted data is approved text in notes and the derived search index.
+
 ## 7. Deployment view
 
 <!-- N/A: ships inside the existing plugin; no server, process or infrastructure change -->
