@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/notes.mjs", "tests/notes.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Cut a note to its title and thought and split a long text

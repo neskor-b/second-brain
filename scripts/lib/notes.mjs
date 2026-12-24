@@ -282,3 +282,90 @@ export const notesWith = (vault, fingerprint) =>
       return false;
     }
   });
+
+// A part is what one search by meaning is asked about: `body` under the note's `title`, and the
+// heading it falls under, or null before the first heading.
+
+export const partText = ({ title, body }) => `# ${title}\n\n${body}`;
+
+const trimmed = (lines) =>
+  lines
+    .map(({ line }) => line)
+    .join("\n")
+    .replace(/^(?:[ \t]*\n)+/, "")
+    .trimEnd();
+
+const hasProse = (lines) => lines.some((line) => line.line.trim() && !headingOf(line));
+
+/**
+ * The title and the thought of a note: without properties and the sections under `skipHeadings`.
+ * Null when no thought is left (AC-09b, AC-10c).
+ */
+export const cutNote = (note, skipHeadings) => {
+  let skippedLevel = null;
+  let titled = false;
+  const kept = bodyLines(splitProperties(note.text).body).filter((line) => {
+    const heading = headingOf(line);
+    if (heading && skippedLevel !== null && heading.level <= skippedLevel) skippedLevel = null;
+    if (heading && skippedLevel === null && skipHeadings.includes(heading.text)) skippedLevel = heading.level;
+    if (skippedLevel !== null) return false;
+    // The title goes in front of every part, so it is taken out of the text.
+    const isTitle = !titled && heading?.level === 1 && heading.text === note.title;
+    titled ||= isTitle;
+    return !isTitle;
+  });
+  return hasProse(kept) ? { title: note.title, heading: null, body: trimmed(kept) } : null;
+};
+
+/** Cuts `lines` before each line that `startsChunk` picks. */
+const chunked = (lines, startsChunk) => {
+  const chunks = [[]];
+  lines.forEach((line, index) => {
+    if (chunks.at(-1).length && startsChunk(line, index)) chunks.push([]);
+    chunks.at(-1).push(line);
+  });
+  // A heading with no text of its own belongs to what follows it.
+  return chunks.reduce((merged, chunk) => {
+    const last = merged.at(-1);
+    if (last && !hasProse(last)) merged[merged.length - 1] = [...last, ...chunk];
+    else merged.push(chunk);
+    return merged;
+  }, []);
+};
+
+/** A part cut at its highest headings that cut it, else at paragraphs; [] when it cannot be cut. */
+export const splitPart = ({ title, heading, body }) => {
+  const lines = bodyLines(body);
+  const headings = lines.map(headingOf);
+  const levels = [...new Set(headings.filter(Boolean).map((found) => found.level))].sort();
+  const blank = ({ line, code }) => !code && !line.trim();
+  const cuts = [
+    ...levels.map((level) => (_line, index) => headings[index]?.level === level),
+    (line, index) => !blank(line) && index > 0 && blank(lines[index - 1]),
+  ];
+  for (const startsChunk of cuts) {
+    const chunks = chunked(lines, startsChunk);
+    if (chunks.length < 2) continue;
+    let current = heading;
+    return chunks.map((chunk) => {
+      const own = chunk.map(headingOf).filter(Boolean);
+      const under = headingOf(chunk[0]) ? own[0].text : current;
+      current = own.at(-1)?.text ?? current;
+      return { title, heading: under, body: trimmed(chunk) };
+    });
+  }
+  return [];
+};
+
+const EXCERPT_LENGTH = 80;
+
+/** How the skill names a part to the Owner. */
+export const describePart = ({ heading, body }) => {
+  const words = bodyLines(body)
+    .filter((line) => !headingOf(line))
+    .map(({ line }) => line)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return { heading, excerpt: words.slice(0, EXCERPT_LENGTH).trimEnd() };
+};

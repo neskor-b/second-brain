@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { chmodSync, mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { linkFacts, matchName, parseNote, readVault } from "../scripts/lib/notes.mjs";
+import {
+  cutNote,
+  describePart,
+  linkFacts,
+  matchName,
+  parseNote,
+  partText,
+  readVault,
+  splitPart,
+} from "../scripts/lib/notes.mjs";
 import { put, tmp } from "./helpers/vault.mjs";
 
 const vaultOf = (files) => {
@@ -235,4 +244,113 @@ test("navigation notes are listed apart, each saying whether it lists the named 
       { path: "notes/Typed.md", listsNote: true },
     ],
   });
+});
+
+const whole = (text, skip = []) => cutNote(parseNote("notes/A.md", text), skip);
+const cut = (text, skip) => {
+  const part = whole(text, skip);
+  return part && partText(part);
+};
+const split = (text) => splitPart(whole(text)).map(partText);
+
+test("the properties and the skipped sections are cut, leaving the title and the thought", () => {
+  const text = [
+    "---",
+    "id: 123",
+    "---",
+    "# Title",
+    "",
+    "The thought.",
+    "",
+    "## Detail",
+    "More of it.",
+    "## Connections",
+    "- [[Other]]",
+    "### Under connections",
+    "gone too",
+    "## Kept again",
+    "kept",
+    "## Sources",
+    "a book",
+  ].join("\n");
+  assert.equal(
+    cut(text, ["Connections", "Sources"]),
+    "# Title\n\nThe thought.\n\n## Detail\nMore of it.\n## Kept again\nkept",
+  );
+});
+
+test("a note without a level-1 heading is titled by its file name", () => {
+  assert.equal(cut("Only a thought."), "# A\n\nOnly a thought.");
+  assert.equal(cut("Before.\n# Title\nAfter."), "# Title\n\nBefore.\nAfter.");
+});
+
+test("a heading inside a code block neither cuts nor splits", () => {
+  const text = "# T\n\nStart.\n```\n## Connections\n```\nEnd.";
+  assert.equal(cut(text, ["Connections"]), text);
+  assert.deepEqual(split(text), []);
+});
+
+test("a note with a title and service information only has no thought", () => {
+  for (const text of [
+    "",
+    "---\nid: 1\n---\n",
+    "# Title",
+    "# Title\n\n## Connections\n- [[A]]\n\n## Sources\nbook",
+    "## Empty heading\n\n## Connections\n- [[A]]",
+  ]) {
+    assert.equal(whole(text, ["Connections", "Sources"]), null, JSON.stringify(text));
+  }
+});
+
+test("a long text is split at its highest headings first, each part under the title", () => {
+  assert.deepEqual(split("# Title\nIntro.\n## One\nFirst.\n### Sub\nDeeper.\n## Two\nSecond."), [
+    "# Title\n\nIntro.",
+    "# Title\n\n## One\nFirst.\n### Sub\nDeeper.",
+    "# Title\n\n## Two\nSecond.",
+  ]);
+  assert.deepEqual(split("# Title\n\n## One\nFirst.\n### Sub\nDeeper."), [
+    "# Title\n\n## One\nFirst.",
+    "# Title\n\n### Sub\nDeeper.",
+  ]);
+});
+
+test("a section without headings is split at paragraphs, and code blocks stay whole", () => {
+  assert.deepEqual(split("# Title\n\nFirst.\nSame paragraph.\n\nSecond.\n\n```\na\n\nb\n```"), [
+    "# Title\n\nFirst.\nSame paragraph.",
+    "# Title\n\nSecond.",
+    "# Title\n\n```\na\n\nb\n```",
+  ]);
+});
+
+test("a heading stays with the text it introduces", () => {
+  assert.deepEqual(split("# T\n\n## One\n\nFirst.\n\nMore."), ["# T\n\n## One\n\nFirst.", "# T\n\nMore."]);
+});
+
+test("one paragraph cannot be split further", () => {
+  for (const text of ["One paragraph.", "# Title\n\nOne paragraph.\nStill it.", "## One\n\nA section."]) {
+    assert.deepEqual(split(text), [], JSON.stringify(text));
+  }
+});
+
+test("a part is named by the heading it belongs to and its first words", () => {
+  const long = "word ".repeat(40);
+  const parts = splitPart(whole(`Intro ${long}\n## One\nFirst.\n\nSecond.`));
+  assert.deepEqual(describePart(parts[0]), { heading: null, excerpt: `Intro ${long}`.slice(0, 80).trimEnd() });
+  assert.deepEqual(splitPart(parts[1]).map(describePart), [
+    { heading: "One", excerpt: "First." },
+    { heading: "One", excerpt: "Second." },
+  ]);
+});
+
+test("the parts together hold the whole thought", () => {
+  const text = "# Title\nIntro.\n\nAgain.\n## One\n\nFirst.\n\nMore.\n## Two\nSecond.";
+  const words = (body) => body.replace("# Title", "").match(/\S+/g) ?? [];
+  const leaves = (part) => {
+    const parts = splitPart(part);
+    return parts.length ? parts.flatMap(leaves) : [part];
+  };
+  assert.deepEqual(
+    leaves(whole(text)).flatMap((part) => words(part.body)),
+    words(text),
+  );
 });

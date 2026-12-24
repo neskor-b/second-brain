@@ -96,7 +96,7 @@
         "tests/notes.test.mjs"
       ],
       "file": "docs/features/link-command/tasks/cut-thought-and-split-parts.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
