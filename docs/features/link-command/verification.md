@@ -64,5 +64,7 @@ approved item" is **not verified** for a real run.
 
 - A long note with more lines than fit the keyword line (about eleven long ones) is ranked by evenly
   spaced lines, so a subject named only in the others may be missed.
+- Only the start of each line ranks the results, so a subject that comes late in one long line may
+  be missed (spec §8).
 - Only `#` headings are read. A section under an underlined (`===` / `---`) heading cannot be named
   in `skipHeadings`, so it is searched with the thought.

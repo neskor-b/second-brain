@@ -155,7 +155,7 @@ The first failure ends the run.
    evenly shared, so that a paragraph, a list item and a heading with its first line each count. A
    line is cut at a space only when one is near the limit. When there are too many lines for each to
    keep 40 characters (or the whole of a shorter one), evenly spaced ones from first to last are
-   taken, and a subject that only the others name may not be ranked. A text reported too long is split at
+   taken, and a subject that only the others name, or one late in a long line, may not be ranked. A text reported too long is split at
    headings, then at paragraphs, and each part is searched. A part that is still too long and cannot
    be split is recorded as skipped. A line over 100,000 characters counts as too long without
    starting `qmd`. Every query passes the evidence checks of semantic-search ADR-0002.
