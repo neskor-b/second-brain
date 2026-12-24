@@ -106,7 +106,7 @@ Carried to design as risks: the action must act on the folder the Owner chose an
 ### AC-08 (US-04) — error
 **Given** setup is interrupted or a model download fails
 **When** the Owner looks at the result
-**Then** the vault carries its marker in an unfinished state, written before anything else, running setup again continues from there, the reason is reported whenever setup could catch the failure, and other actions do not accept the vault until it is ready
+**Then** the vault carries its marker in an unfinished state, written before anything else, running setup again continues from there, the reason is reported whenever setup could catch the failure, and search does not accept the vault until it is ready, while notes can still be written after the Owner is warned
 
 ### AC-09 (US-05) — cross-context
 **Given** the search tool or another prerequisite on the machine is missing
@@ -242,5 +242,5 @@ One user and one run at a time, on the Owner's machine.
 
 ### Not testable within this feature
 
-- AC-08 "other actions do not accept the vault until it is ready": no other action exists yet. This plan checks only the unfinished marker; the refusal is tested with search-before-create (roadmap step 4).
+- AC-08 "search does not accept the vault until it is ready": no search command exists yet. This plan checks only the unfinished marker; the refusal is tested with search-before-create (roadmap step 4).
 - AC-10: there is no search command yet, so the test searches the vault with the local search tool directly.

@@ -12,11 +12,11 @@
    analogies, correct false ones. Silence is not agreement with a correction.
 4. Run related-note search as the skill describes. If it cannot run, ask about word search
    before going on.
-5. Present the proposal and wait. No full note texts and no writes yet.
+5. Present the proposal and wait. No full texts of new notes and no writes yet.
 6. Write only the approved changes and verify them.
 
 If the user cannot explain yet, help with a focused question, example or experiment. Offer a draft
-that keeps their current explanation and names the uncertainty. Never present your own explanation
+that keeps their current explanation and names the uncertainty; a topic alone is not saved as a draft. Never present your own explanation
 as theirs.
 
 ## Proposal shape
@@ -27,6 +27,7 @@ as theirs.
 
 Above the table, say whether it rests on related-note search or word search, and name the related
 notes found and how they relate. Include changes to maps, source records and the style profile, and give actual paths for updates.
+For a change to an existing note, show under the table the affected text and its replacement.
 Do not ask again about identical changes already approved.
 
 ## Thought selection
@@ -38,10 +39,11 @@ splitting every supporting fact. Mark cross-domain analogies as analogies. Do no
 
 ## Direct mode
 
-Check readiness from the evidence, not the counter alone. If not ready, say what is missing and stay
-guided. If ready, read 3-5 relevant accepted references, read the source, run related-note search as
-in guided mode, propose and wait. After approval write in the evidenced style, without claiming
-the user explained or mastered it.
+When it applies and what a note must not claim: [Mode and approval](../SKILL.md#mode-and-approval).
+Check readiness from the evidence, not the counter alone. If accepted notes or examples are missing,
+say what is missing and stay guided. If only a trial note is lacking, propose one as
+[Mode and approval](../SKILL.md#mode-and-approval) says. If ready, read 3-5 relevant accepted references, read the source, run related-note search as
+in guided mode, propose and wait. After approval write in the evidenced style.
 
 ## Maintenance
 

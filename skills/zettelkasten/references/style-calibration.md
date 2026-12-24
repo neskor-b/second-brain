@@ -5,19 +5,28 @@
 Direct mode needs all three:
 
 1. At least **10 distinct accepted notes** grounded in the user's own explanations.
-2. Enough evidence of how the user understands explanations of the requested kind.
-3. One trial note explicitly accepted as understandable and representative of the style.
+2. At least **3 accepted examples** of the requested explanatory form.
+3. One trial note of the requested form explicitly accepted as understandable and representative of
+   the style.
 
-Ten is an operating threshold, not a guarantee. When 1 and 2 hold, propose the trial through the
-usual approved list; only its acceptance opens direct authoring for the forms it covers.
+Ten is an operating threshold, not a guarantee. When 1 and 2 hold, propose a trial note through the
+usual approved list. Write the trial note from a source without the user's explanation: it is the
+only such note allowed before direct mode is open. Only its explicit acceptance opens direct mode,
+for the forms it covers. If the user does not
+accept it, propose to revise or remove it, and direct mode stays closed.
 
-Count notes, not revisions or paragraphs. Each needs an attributable user explanation and explicit
+Count notes, not revisions or paragraphs: count the rows of the accepted examples table without the
+trial note, and set `accepted_notes` to that number. Each needs an attributable user explanation and explicit
 acceptance of the resulting wording: approving a candidate list does not accept future wording, so
-ask for that feedback after writing. One answer may accept several named notes. AI-generated notes
+ask for that feedback after writing, as the skill's After writing section says. One answer may accept several named notes. AI-generated notes
 do not count unless the user later supplies their own explanation and accepts the result. Notes of
 uncertain origin cannot count.
 
 ## Coverage and references
+
+Name the explanatory form of each accepted example from this list: mechanism, comparison,
+procedure, decision or claim. Write it in the vault's language and match it by meaning. A thought
+that fits none of them gets no direct mode.
 
 Assess observable preferences: order of explanation, depth, introduction of terms, examples,
 analogies, causal reasoning and treatment of limits. The subject alone does not decide coverage.
