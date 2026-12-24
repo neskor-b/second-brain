@@ -144,3 +144,39 @@ it. Then ask whether to use word search instead, and wait.
   from the candidates. Do not enter a folder that is a symbolic link. Then read, fingerprint first,
   and judge as above. The proposal says that word search was used and that connections may have been
   missed. The agreement covers this proposal only.
+
+## Approval
+
+Wait for the user's answer. The request for connections is not approval, however it was worded. The
+user approves items by number or all of them; only the approved ones are written.
+
+When the user approves an item with a different wording, show the changed item and write it only
+after the user approves it.
+
+When no item is approved, say that nothing was changed.
+
+## Write
+
+After approval and before the first write, check every fingerprinted file that an approved item
+writes to or links, all in one call of `changed`:
+
+```bash
+node "<skill-folder>/../../scripts/notes.mjs" changed "<vault>" <<'SECOND_BRAIN_FILES'
+{ "files": [{ "path": "notes/Example thought.md", "fingerprint": "sha256:<as fingerprint printed it>" }] }
+SECOND_BRAIN_FILES
+```
+
+If an approved item writes to or links a file listed in `changed`, write nothing for it, say what
+changed (modified, renamed to `renamedTo`, or missing) and propose it again as a new item that needs
+its own approval. Write the other approved items. If the check fails, write nothing and report it.
+
+Add only the approved text, each link with its explanation, in the place the item showed, and change
+nothing else. Use a path in a wikilink when two notes share a file name. A later change to a file you
+wrote needs its fingerprint, so take the fingerprints anew with `fingerprint` for the written files.
+
+An added link is not a new acceptance of the note: it stays as accepted as before, the added
+explanation is not recorded as a style example, and you do not ask the user to accept the note
+again. Leave `status`, `id` and the style profile as they are.
+
+Then check that each new link resolves, and report what was written, what was left out and what is
+proposed again.

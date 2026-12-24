@@ -435,3 +435,44 @@ test("the link skill uses word search only with consent", () => {
     /symbolic link/i,
   ]);
 });
+
+test("the link skill takes approval per item and shows a new wording before writing it", () => {
+  assertRules(linkRules("Approval"), [
+    // AC-02
+    /by number or all.*only the approved/i,
+    // AC-02b
+    /different wording.*show the changed item.*only after .*approves/i,
+    // AC-11
+    /no item (is )?approved.*nothing was changed/i,
+    /request .* is not approval/i,
+  ]);
+});
+
+test("the link skill checks for changes before the first write", () => {
+  assert.match(
+    link(),
+    /scripts\/notes\.mjs" changed "<vault>" <<'SECOND_BRAIN_FILES'\n[\s\S]*?"fingerprint"[\s\S]*?\nSECOND_BRAIN_FILES\n/,
+  );
+  // AC-12
+  assertRules(linkRules("Write"), [
+    /after approval and before the first write.*`changed`/i,
+    /writes to or links .*write nothing for it.*say what changed.*propose it again.*write the other approved items/i,
+    /fails.*write nothing/i,
+  ]);
+});
+
+test("the link skill writes only the approved text and reports what it did", () => {
+  assertRules(linkRules("Write"), [
+    // AC-02
+    /each link with its explanation.*change nothing else/i,
+    /fingerprints anew/i,
+    /report what was written, what was left out and what is proposed again/i,
+  ]);
+});
+
+test("an added link is not a new acceptance of the note", () => {
+  // AC-02c
+  assertRules(linkRules("Write"), [
+    /not a new acceptance.*stays as accepted as before.*not .*style .*example.*do not ask .*accept.* again/i,
+  ]);
+});

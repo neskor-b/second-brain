@@ -9,8 +9,8 @@ files_hint: ["skills/link/SKILL.md", "tests/skill-references.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Add approval, change check and writing to the link skill
