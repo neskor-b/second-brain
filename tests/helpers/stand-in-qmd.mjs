@@ -142,8 +142,9 @@ if (command === "vsearch" || command === "query") {
     console.error("model failed to load");
     process.exit(1);
   }
-  const keywords = asked.split("\n")[0];
-  if (keywords.length > (behaviour.tooLongOver ?? Number.POSITIVE_INFINITY)) {
+  // qmd embeds the meaning line, so that one is what can be too long.
+  const meaning = asked.split("\n")[1] ?? asked;
+  if (meaning.length > (behaviour.tooLongOver ?? Number.POSITIVE_INFINITY)) {
     console.error("⚠ Text truncated to fit embedding context (512 tokens)");
   }
   // A query with one of these words ranks its note first.

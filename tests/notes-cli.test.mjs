@@ -184,3 +184,13 @@ test("fingerprint and changed refuse other input, other folders and unreadable f
   t.after(() => chmodSync(join(vault, "notes", "Locked.md"), 0o644));
   refused(call("fingerprint", vault, { paths: ["notes/Locked.md"] }), "notes.unreadable", 1);
 });
+
+test("a name stored decomposed has the fingerprint of its composed path, case kept", () => {
+  const vault = vaultOf({ [`notes/${"Мій їжак".normalize("NFD")}.md`]: "abc" });
+  const path = `notes/${"Мій їжак".normalize("NFC")}.md`;
+  const [exact, lower] = fingerprints(vault, path, path.toLowerCase());
+  assert.match(exact.fingerprint, /^sha256:/);
+  assert.equal(exact.path, path);
+  assert.equal(lower.fingerprint, null);
+  assert.deepEqual(output(call("changed", vault, { files: [exact] })), { changed: [] });
+});

@@ -14,7 +14,7 @@ import {
   modelState,
   vectorCoverage,
 } from "./lib/model-state.mjs";
-import { cutNote, describePart, linkFacts, partText, readVault, splitPart } from "./lib/notes.mjs";
+import { cutNote, describePart, linkFacts, partText, readVault, spelled, splitPart } from "./lib/notes.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
 import {
   eligibleResults,
@@ -216,7 +216,14 @@ const SEARCH_PROGRESS_MS = 15_000;
 const queryArgs = (depth) => ["query", "--json", "--explain", "-n", String(depth), "-c", COLLECTION];
 // Keywords and meaning, reranked. Typed lines keep qmd from expanding the query, a sampled step
 // that took from 2 to 7 s (experiments/semantic-search/LATENCY.md).
-const typedQuery = (line) => `lex: ${line}\nvec: ${line}`;
+const typedQuery = (line, keywords = line) => `lex: ${keywords}\nvec: ${line}`;
+
+// qmd reranks against the keyword line, so a whole note there is read again for every result.
+const KEYWORD_CHARS = 500;
+
+// The words at the start of the line. Neutralised again: the cut can leave a quote unmatched.
+const keywordsOf = (line) =>
+  line.length <= KEYWORD_CHARS ? line : queryLine(line.slice(0, KEYWORD_CHARS + 1).replace(/ [^ ]*$/, ""));
 
 const tooLong = () =>
   new CliError("search.thought_too_long: the text is too long to search whole; shorten it or split it, then search");
@@ -305,10 +312,10 @@ async function prepareSearch(vault) {
  * One full search, the answer shaped by `shape` and proven to be the whole search. Null when qmd
  * says the text is too long to be searched whole.
  */
-async function queryNotes(line, depth, shape, { hasNotes, progress }) {
+async function queryNotes(line, depth, shape, { hasNotes, progress }, keywords = line) {
   let output;
   try {
-    output = await runQmdWithProgress([...queryArgs(depth), "--", typedQuery(line)], {
+    output = await runQmdWithProgress([...queryArgs(depth), "--", typedQuery(line, keywords)], {
       ...progress,
       label: "searching the notes",
       quiet: true,
@@ -364,7 +371,7 @@ async function readRelated() {
 }
 
 const namedNote = (notes, { path, skipHeadings }) => {
-  const note = notes.find((found) => found.path === path);
+  const note = spelled(notes, path, (found) => found.path);
   if (!note) throw new CliError(`notes.not_found: ${path} is not a note of the vault; run facts again`, 2);
   if (note.unreadable) {
     throw new CliError(`notes.unreadable: cannot read ${path}; fix its permissions, then retry`);
@@ -401,7 +408,7 @@ async function searchParts(whole, excluded, prepared) {
     const searched =
       line.length > MAX_THOUGHT_CHARS
         ? null
-        : await queryNotes(line, FULL_DEPTH, (rows) => eligibleResults(rows, excluded), prepared);
+        : await queryNotes(line, FULL_DEPTH, (rows) => eligibleResults(rows, excluded), prepared, keywordsOf(line));
     if (searched) {
       searches.push(searched);
       continue;

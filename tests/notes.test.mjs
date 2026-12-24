@@ -354,3 +354,43 @@ test("the parts together hold the whole thought", () => {
     words(text),
   );
 });
+
+test("a code span ends with its block, so stray backticks hide no link", () => {
+  const stray = {
+    paragraphs: "Зв`язок.\n\n[[linked]]\n\nОб`єкт.",
+    items: "- пам`ять\n- [[linked]]\n- об`єкт",
+    heading: "Зв`язок.\n## [[linked]]\nОб`єкт.",
+    table: "| зв`язок |\n| [[linked]] |\n| об`єкт |",
+  };
+  for (const [where, body] of Object.entries(stray)) {
+    const files = { "notes/Named.md": body, "notes/linked.md": "", "maps/Map.md": "П`ять.\n\n[[Named]]\n\nОб`єкт." };
+    assert.deepEqual(
+      facts(files),
+      { linked: ["notes/linked.md"], navigationNotes: [{ path: "maps/Map.md", listsNote: true }] },
+      where,
+    );
+  }
+  const wrapped = { "notes/Named.md": "Code `starts\n[[linked]] ends` here.", "notes/linked.md": "" };
+  assert.deepEqual(facts(wrapped).linked, []);
+});
+
+test("comments and dividers alone are no thought", () => {
+  for (const text of ["# T\n\n%% service %%", "# T\n\n<!-- a\nb -->", "# T\n\n---\n\n* * *\n___", "%%\n\nx\n%%"]) {
+    assert.equal(whole(text), null, JSON.stringify(text));
+  }
+  assert.equal(cut("# T\n\n%% aside %%\nThought."), "# T\n\n%% aside %%\nThought.");
+});
+
+test("a last heading with no text is no part of its own", () => {
+  assert.deepEqual(split("# T\n\n## A\nOne.\n## B\nTwo.\n## Later"), [
+    "# T\n\n## A\nOne.",
+    "# T\n\n## B\nTwo.\n## Later",
+  ]);
+  assert.deepEqual(split("# T\n\n## A\nOne.\n## Later"), []);
+});
+
+test("a byte-order mark hides no heading", () => {
+  const note = parseNote("notes/x.md", "\uFEFF# T\n\nThought.");
+  assert.deepEqual([note.title, note.headings], ["T", [{ level: 1, text: "T" }]]);
+  assert.equal(cut("\uFEFF## Connections\n- [[A]]", ["Connections"]), null);
+});

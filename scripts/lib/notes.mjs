@@ -119,7 +119,7 @@ const fileName = (path) => basename(path).slice(0, -".md".length);
 
 /** What a note says about itself; `text` may be empty when the note cannot be read. */
 export const parseNote = (path, content) => {
-  const text = content.replace(/\r\n?/g, "\n");
+  const text = content.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const { properties, body } = splitProperties(text);
   const headings = bodyLines(body).map(headingOf).filter(Boolean);
   const types = propertyValues(properties, "type");
@@ -147,6 +147,11 @@ export const readVault = (vault) => {
   return { notes, unread: unread.sort(byPath) };
 };
 
+/** The item spelled exactly `name`, else the one that differs from it in Unicode composition only. */
+export const spelled = (items, name, nameOf) =>
+  items.find((item) => nameOf(item) === name) ??
+  items.find((item) => nameOf(item).normalize("NFC") === name.normalize("NFC"));
+
 // Names are compared ignoring letter case and Unicode composition (SAD §8).
 const nameKey = (name) => name.toLowerCase().normalize("NFC");
 
@@ -168,6 +173,8 @@ const MARKDOWN_LINK = /\]\(\s*(<[^<>\n]*>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^
 const REFERENCE_LINK = /^ {0,3}\[[^\]\n^]+\]:[ \t]*(<[^<>\n]*>|\S+)/gm;
 const CODE_SPAN = /(`+)(?!`)[\s\S]*?[^`]\1(?!`)/g;
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]+:/i;
+// A heading, list item, table row or quote: no code span reaches into one from above.
+const BLOCK_START = /^\s*(?:#{1,6}(?:\s|$)|[-*+]\s|\d+[.)]\s|[|>])/;
 
 const decoded = (target) => {
   try {
@@ -180,10 +187,14 @@ const decoded = (target) => {
 /** What a note points at, without headings, blocks or display text. Code is not a link. */
 const linkTargets = (text) => {
   const { properties, body } = splitProperties(text);
-  const prose = bodyLines(body)
-    .map(({ line, code }) => (code ? "" : line))
-    .join("\n")
-    .replace(CODE_SPAN, "");
+  const blocks = [[]];
+  for (const { line, code } of bodyLines(body)) {
+    const ends = code || !line.trim();
+    if (ends || BLOCK_START.test(line)) blocks.push([]);
+    if (!ends) blocks.at(-1).push(line);
+    if (HEADING.test(line)) blocks.push([]);
+  }
+  const prose = blocks.map((block) => block.join("\n").replace(CODE_SPAN, "")).join("\n");
   const whole = `${properties}\n${prose}`;
   const wiki = [...whole.matchAll(WIKILINK)].map(([, inside]) => inside.split("|")[0].replace(/\\$/, ""));
   const markdown = [...whole.matchAll(MARKDOWN_LINK), ...whole.matchAll(REFERENCE_LINK)]
@@ -259,10 +270,10 @@ export const entryAt = (vault, path) => {
       if (error.code === "ENOENT" || error.code === "ENOTDIR") return null;
       throw error;
     }
-    entry = entries.find((found) => found.name === name);
+    entry = spelled(entries, name, (found) => found.name);
     if (!entry) return null;
     if (entry.isSymbolicLink()) return "link";
-    folder = join(folder, name);
+    folder = join(folder, entry.name);
   }
   return entry.isFile() ? "file" : null;
 };
@@ -295,7 +306,18 @@ const trimmed = (lines) =>
     .replace(/^(?:[ \t]*\n)+/, "")
     .trimEnd();
 
-const hasProse = (lines) => lines.some((line) => line.line.trim() && !headingOf(line));
+const COMMENT = /%%[\s\S]*?%%|<!--[\s\S]*?-->/g;
+const DIVIDER = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/gm;
+
+// Text other than headings, comments and dividers.
+const hasProse = (lines) =>
+  lines
+    .filter((line) => !headingOf(line))
+    .map(({ line }) => line)
+    .join("\n")
+    .replace(COMMENT, "")
+    .replace(DIVIDER, "")
+    .trim() !== "";
 
 /**
  * The title and the thought of a note: without properties and the sections under `skipHeadings`.
@@ -324,13 +346,15 @@ const chunked = (lines, startsChunk) => {
     if (chunks.at(-1).length && startsChunk(line, index)) chunks.push([]);
     chunks.at(-1).push(line);
   });
-  // A heading with no text of its own belongs to what follows it.
-  return chunks.reduce((merged, chunk) => {
+  // A heading with no text of its own belongs to what follows it, the last one to what is before.
+  const merged = [];
+  for (const chunk of chunks) {
     const last = merged.at(-1);
     if (last && !hasProse(last)) merged[merged.length - 1] = [...last, ...chunk];
     else merged.push(chunk);
-    return merged;
-  }, []);
+  }
+  if (merged.length > 1 && !hasProse(merged.at(-1))) merged.splice(-2, 2, [...merged.at(-2), ...merged.at(-1)]);
+  return merged;
 };
 
 /** A part cut at its highest headings that cut it, else at paragraphs; [] when it cannot be cut. */

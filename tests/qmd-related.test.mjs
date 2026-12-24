@@ -261,3 +261,25 @@ test("a later part that fails leaves no candidate from any part", () => {
   refused(result, "search.query_failed");
   assert.equal(queries(result).length, 3);
 });
+
+test("the keyword line holds only the start of a long note and meaning search the whole", () => {
+  const thought = `${"слово ".repeat(78)}"quoted phrase that runs past the cut" ${"кінець ".repeat(40)}`;
+  const vault = vaultOf({ Named: `# Named\n\n${thought}\n`, ...others("a") });
+  const result = related(vault, { input: WHOLE });
+  succeeded(result);
+  const [query, meaning] = result.calls.slice(-2);
+  const keywords = query.slice(query.indexOf("lex: ") + "lex: ".length);
+  assert.equal(meaning, `vec: # Named ${thought.trim()}`);
+  assert.ok(keywords.length <= 500 && keywords.length > 450, String(keywords.length));
+  assert.ok(`# Named ${thought}`.replaceAll('"', "").startsWith(`${keywords} `), keywords);
+  assert.equal(keywords.split('"').length % 2, 1);
+});
+
+test("a name stored decomposed is found by its composed path, and the case stays strict", () => {
+  const name = "Мій їжак".normalize("NFD");
+  const vault = vaultOf({ [name]: "Думка.", ...others("a") });
+  const composed = `notes/${name.normalize("NFC")}.md`;
+  const found = succeeded(related(vault, { input: { path: composed, skipHeadings: [] } }));
+  assert.deepEqual(paths(found), notes("Named", "a"));
+  refused(related(vault, { input: { path: composed.toLowerCase(), skipHeadings: [] } }), "notes.not_found", 2);
+});

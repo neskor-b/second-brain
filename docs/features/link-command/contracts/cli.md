@@ -36,7 +36,8 @@ No command writes a note or a system file, asks a question, downloads a model or
 - Success: one JSON object on stdout, exit `0`. Failure: nothing on stdout, one line
   `second-brain: <code>: <message>` on stderr. Exit `2` means the call was wrong or out of date: the
   skill corrects it. Exit `1` is any other failure.
-- **Paths** are relative to the vault, exactly as the file is named, with `/` separators.
+- **Paths** are relative to the vault, exactly as the file is named, with `/` separators. A path that
+  differs from the file name in Unicode composition only still names that file; letter case counts.
 - **Notes** are the `*.md` files of the vault outside `_system/`, `attachments/` and hidden folders:
   the set the search index covers. A file-system link is never followed, at any depth. A leftover
   trial sample of vault setup is never a note.
@@ -148,7 +149,8 @@ The first failure ends the run.
    succeeds with `nothingToSearch` and starts no `qmd` (AC-10c).
 4. Marker state is `ready`; prerequisites, models and index, as `search` checks them.
 5. One refresh and the vector coverage check, as `search` does them.
-6. Search the whole text, at the full depth of the query. A text reported too long is split at
+6. Search the whole text by meaning, at the full depth of the query; the keyword line, which `qmd`
+   also reranks against, holds only the first 500 characters. A text reported too long is split at
    headings, then at paragraphs, and each part is searched. A part that is still too long and cannot
    be split is recorded as skipped. A line over 100,000 characters counts as too long without
    starting `qmd`. Every query passes the evidence checks of semantic-search ADR-0002.
@@ -288,7 +290,8 @@ SECOND_BRAIN_FILES
 | `changed[].change` | string | `modified` (other content) \| `renamed` (path gone, the same content under one other path) \| `missing` (path gone otherwise) |
 | `changed[].renamedTo` | string | only with `renamed` |
 
-A path is gone when no file has exactly that name, so a change of letter case alone is a rename.
+A path is gone when no file has that name (Unicode composition aside), so a change of letter case
+alone is a rename.
 
 Errors: as `fingerprint`.
 
@@ -313,7 +316,7 @@ accepted debt).
 | exit `2` | corrects the call, or runs `facts` again, and repeats; no word search |
 | Owner declines word search | no search, no proposal; says to retry once search works (AC-13b) |
 | Owner agrees to word search | searches names and text itself, leaving out the named note, `linked` and navigation notes; says connections may have been missed (AC-13c) |
-| `changed` lists a file | writes no item that writes to or links it, says what changed and proposes it again; writes the other approved items (AC-12) |
+| `changed` lists a file | writes no item that writes to or links it, says what changed, fingerprints and reads the files anew and proposes it again (nothing new for a `missing` file); writes the other approved items (AC-12) |
 
 A failure of `facts`, `fingerprint` or `changed` other than the rows above stops the run: the skill
 reports it and writes nothing.
