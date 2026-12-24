@@ -98,7 +98,7 @@
         "tests/health.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/link-findings.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
@@ -119,7 +119,7 @@
         "tests/health.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/orphans-and-verdict.md",
-      "status": "todo"
+      "status": "in_progress"
     },
     {
       "id": "T7",

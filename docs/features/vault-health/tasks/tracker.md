@@ -12,8 +12,8 @@
 | T2 | [Resolve a link target against the vault file list](./name-matching.md) | domain | neskor | M | T1 | done | COMMIT |
 | T3 | [Read headings, blocks, aliases and draft status of a note](./places-and-aliases.md) | domain | neskor | M | T2 | done | COMMIT |
 | T4 | [Add the health command: preconditions, vault walk and unchecked files](./health-command-reading.md) | app | neskor | M | — | done | COMMIT |
-| T5 | [Report broken and ambiguous links](./link-findings.md) | app | neskor | M | T3, T4 | todo | — |
-| T6 | [Report orphan notes and the healthy verdict](./orphans-and-verdict.md) | app | neskor | S | T5 | todo | — |
+| T5 | [Report broken and ambiguous links](./link-findings.md) | app | neskor | M | T3, T4 | done | COMMIT |
+| T6 | [Report orphan notes and the healthy verdict](./orphans-and-verdict.md) | app | neskor | S | T5 | in_progress | RED |
 | T7 | [Split a long report into pages](./report-pages.md) | ports | neskor | M | T6 | todo | — |
 | T8 | [Prove the quality targets with fixture vaults and a timed run](./acceptance-fixtures-and-timing.md) | tests | neskor | M | T7 | todo | — |
 | T9 | [Add the vault-health skill that runs the check and presents the report](./vault-health-skill-report.md) | app | neskor | M | T4 | todo | — |

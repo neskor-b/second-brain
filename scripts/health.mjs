@@ -4,11 +4,15 @@
 import { lstatSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
+import { decode, fold, hasPlace, indexFiles, parseLinks, readNote, resolveTarget } from "./lib/links.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { linkedRefusal, MARKER_PATH, readMarker } from "./lib/vault-state.mjs";
 
 const byCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const isNote = (path) => path.toLowerCase().endsWith(".md");
+// A missing target with one of these endings is a file; with any other, a note whose name has a dot.
+const FILE_TARGET =
+  /\.(png|jpe?g|gif|bmp|svg|webp|avif|heic|pdf|mp3|wav|m4a|ogg|3gp|flac|webm|mp4|mov|mkv|ogv|canvas|base|txt|csv|json|zip|docx|xlsx|pptx)$/i;
 
 function isLink(path) {
   try {
@@ -105,13 +109,71 @@ function walk(vault, top) {
   return { files, notes, unchecked, notChecked };
 }
 
+// The missing target as the report names it, without the place.
+const written = (link) => (link.markdown ? decode(link.target) : link.target) || link.text;
+
+// Two ways of writing one missing target share a group.
+const groupKey = (kind, target) => `${kind}\n${fold(target).replace(/\.md$/, "")}`;
+
+// Which notes carry each name as an alias.
+function aliasIndex(read) {
+  const holders = new Map();
+  for (const [path, note] of read) {
+    for (const alias of new Set(note.aliases.map(fold))) holders.set(alias, [...(holders.get(alias) ?? []), path]);
+  }
+  return holders;
+}
+
+// Resolves every link of every note that was read against the list of files.
+function findLinks(files, notes) {
+  const index = indexFiles(files);
+  const read = new Map([...notes].map(([path, text]) => [path, readNote(text)]));
+  const aliases = aliasIndex(read);
+  const groups = new Map();
+  const ambiguous = [];
+  const counts = { note: 0, file: 0, place: 0, outside: 0 };
+
+  const broken = (kind, target, found) => {
+    const key = groupKey(kind, target);
+    const holders = kind === "note" ? (aliases.get(fold(target).replace(/\.md$/, "")) ?? []) : [];
+    if (!groups.has(key)) groups.set(key, { kind, target, aliasHolders: holders, links: [] });
+    groups.get(key).links.push(found);
+    counts[kind]++;
+  };
+
+  for (const path of [...notes.keys()].sort(byCode)) {
+    for (const link of parseLinks(notes.get(path))) {
+      const found = { note: path, line: link.line, text: link.text };
+      const target = resolveTarget(index, link, path);
+      if (target.kind === "outside") broken("outside", written(link), found);
+      else if (target.kind === "ambiguous") ambiguous.push({ ...found, candidates: target.candidates });
+      else if (target.kind === "missing") {
+        broken(FILE_TARGET.test(written(link)) ? "file" : "note", written(link), found);
+      } else if (link.place !== null && read.has(target.path) && !hasPlace(read.get(target.path), link)) {
+        broken("place", `${target.path}#${link.markdown ? decode(link.place) : link.place}`, found);
+      }
+    }
+  }
+
+  const sorted = [...groups.values()].sort((a, b) => byCode(a.target, b.target) || byCode(a.kind, b.kind));
+  return { broken: sorted, ambiguous, counts };
+}
+
 function check(vault) {
-  const { notes, unchecked, notChecked } = walk(vault, openVault(vault));
+  const { files, notes, unchecked, notChecked } = walk(vault, openVault(vault));
+  const links = findLinks(files, notes);
   return {
     vault,
     complete: unchecked.length === 0,
-    counts: { notes: { checked: notes.size, notChecked }, unchecked: unchecked.length },
+    counts: {
+      notes: { checked: notes.size, notChecked },
+      unchecked: unchecked.length,
+      broken: links.counts,
+      ambiguous: links.ambiguous.length,
+    },
     unchecked,
+    broken: links.broken,
+    ambiguous: links.ambiguous,
   };
 }
 

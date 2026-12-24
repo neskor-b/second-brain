@@ -328,7 +328,7 @@ export function readNote(text) {
     const content = (line) => line.slice(QUOTE.exec(line)[0].length);
     if (/^ {0,3}#{1,6}\s/.test(content(masked[i]))) {
       const title = content(lines[i]).replace(/^ {0,3}#{1,6}\s+/, "");
-      headings.push(headingForms(title.replace(/\s+#+\s*$/, "")));
+      headings.push(headingForms(title.replace(/(\s+\^[A-Za-z0-9-]+)?(\s+#+)?\s*$/, "")));
     } else if (/^ {0,3}(=+|-+)\s*$/.test(content(masked[i])) && i > front) {
       const above = content(masked[i - 1]);
       if (above.trim() && !LIST_ITEM.test(above) && !HEADING.test(above)) {

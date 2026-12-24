@@ -137,3 +137,84 @@ test("what is not read in the system folder or a hidden folder leaves the result
   assert.equal(result.complete, true);
   assert.deepEqual(result.unchecked, []);
 });
+
+const link = (note, line, text) => ({ note, line, text });
+
+test("broken links are grouped by missing target, with every link as written", () => {
+  const result = report(
+    vault({
+      "notes/a.md": "intro\n[[Old name]]\n![[lost.png]] [out](../../secret.md)",
+      "maps/b.md": "[[old NAME|an earlier idea]] [x](Old%20name.md)",
+      "notes/New name.md": "---\naliases: [Old name]\n---\n",
+    }),
+  );
+  assert.deepEqual(result.broken, [
+    {
+      kind: "outside",
+      target: "../../secret.md",
+      aliasHolders: [],
+      links: [link("notes/a.md", 3, "[out](../../secret.md)")],
+    },
+    { kind: "file", target: "lost.png", aliasHolders: [], links: [link("notes/a.md", 3, "![[lost.png]]")] },
+    {
+      kind: "note",
+      target: "old NAME",
+      aliasHolders: ["notes/New name.md"],
+      links: [
+        link("maps/b.md", 1, "[[old NAME|an earlier idea]]"),
+        link("maps/b.md", 1, "[x](Old%20name.md)"),
+        link("notes/a.md", 2, "[[Old name]]"),
+      ],
+    },
+  ]);
+  assert.deepEqual(result.counts.broken, { note: 3, file: 1, place: 0, outside: 1 });
+  assert.equal(result.counts.ambiguous, 0);
+  assert.deepEqual(result.ambiguous, []);
+});
+
+test("a missing heading or block in an existing note is broken as a place", () => {
+  const result = report(
+    vault({
+      "notes/a.md": "# Here ^here\n[[b#Gone]] [[B#gone]] [[b#^nope]] [[#Absent]] [[#Here]] [[#^here]]",
+      "notes/b.md": "# There\n",
+    }),
+  );
+  assert.deepEqual(
+    result.broken.map((group) => [group.kind, group.target, group.links.map((found) => found.text)]),
+    [
+      ["place", "notes/a.md#Absent", ["[[#Absent]]"]],
+      ["place", "notes/b.md#Gone", ["[[b#Gone]]", "[[B#gone]]"]],
+      ["place", "notes/b.md#^nope", ["[[b#^nope]]"]],
+    ],
+  );
+  assert.equal(result.counts.broken.place, 4);
+});
+
+test("a name that fits several files is ambiguous, not broken", () => {
+  const result = report(
+    vault({ "notes/a.md": "[[Plan]]\n[[Plan#Nothing]]", "notes/Plan.md": "", "sources/Plan.md": "" }),
+  );
+  const candidates = ["notes/Plan.md", "sources/Plan.md"];
+  assert.deepEqual(result.ambiguous, [
+    { ...link("notes/a.md", 1, "[[Plan]]"), candidates },
+    { ...link("notes/a.md", 2, "[[Plan#Nothing]]"), candidates },
+  ]);
+  assert.equal(result.counts.ambiguous, 2);
+  assert.deepEqual(result.broken, []);
+});
+
+test("valid links raise no finding, and places are checked only in notes that were read", () => {
+  const dir = vault({
+    "notes/a.md":
+      "[[b|shown]] ![[pic.png|300]] [[doc.pdf#page=2]] [[agreements]] [[agreements#Rule]] [[linked#Any]] [[closed#x]]\n`[[no]]`",
+    "notes/b.md": "",
+    "notes/closed.md": "",
+    "attachments/pic.png": "",
+    "attachments/doc.pdf": "",
+  });
+  put(dir, "_system/agreements.md", "[[never read]]");
+  symlinkSync(join(dir, "notes/b.md"), join(dir, "notes/linked.md"));
+  const result = locked(join(dir, "notes/closed.md"), () => report(dir));
+  assert.deepEqual(result.broken, []);
+  assert.deepEqual(result.ambiguous, []);
+});

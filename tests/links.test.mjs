@@ -203,3 +203,8 @@ test("a note is a draft when its status says so", () => {
   assert.equal(draft("status: permanent"), false);
   assert.equal(readNote("status: draft").draft, false);
 });
+
+test("a block identifier at the end of a heading is not part of its text", () => {
+  assert.equal(has("## Here ^abc", "Here"), true);
+  assert.equal(has("## Here ^abc", "^abc"), true);
+});
