@@ -101,3 +101,12 @@ test("AC-07 a Draft is named as one, not used as an answer key and never offered
     /never offer drafts otherwise/i,
   ]);
 });
+
+test("AC-09 after the Attempt the note is shown and compared, and nothing is kept", () => {
+  matches(rules("After the Attempt"), [
+    /show the note, then say what matched, what was missing and what differed/i,
+    /no grade or score/i,
+    /attempt is not saved and never makes a note an accepted note/i,
+    /reviewing writes nothing.*no history or schedule/i,
+  ]);
+});

@@ -9,8 +9,8 @@ files_hint: ["skills/review/SKILL.md", "tests/review-skill.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Add the rules for comparing the Attempt with the note

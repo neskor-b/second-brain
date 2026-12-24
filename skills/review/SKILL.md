@@ -53,3 +53,9 @@ choose, and do not treat the thought as recalled.
 
 When the user asks to review a Draft, say it is a Draft and do not judge the Attempt against its
 unsettled claim. Never offer Drafts otherwise.
+
+## After the Attempt
+
+Show the note, then say what matched, what was missing and what differed, also when the Attempt
+matches fully. Give no grade or score. The Attempt is not saved and never makes a note an Accepted
+note. Reviewing writes nothing and keeps no history or schedule.

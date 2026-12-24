@@ -74,7 +74,7 @@
         "tests/review-skill.test.mjs"
       ],
       "file": "docs/features/review-command/tasks/compare-the-attempt-with-the-note.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
