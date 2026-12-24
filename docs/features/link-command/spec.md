@@ -249,6 +249,6 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 ## 8. Open questions
 
 - [ ] Is it annoying in practice that a rejected connection is proposed again? Default now: rejections are not remembered. — owner: neskor, due: final real-vault test
-- [ ] When a whole note is searched, do different but related notes reach the candidates, or mostly near-copies of it? Default now: the existing search, with the named and already linked notes left out before the number of results is limited. — owner: neskor, due: before sdd:tasks
-- [ ] Which requests go to this command and which to the existing note workflow? Default now: asking what a note connects to goes to this command, dictating a specific edit stays with the existing workflow. — owner: neskor, due: before sdd:tasks
+- [ ] When a whole note is searched, do different but related notes reach the candidates, or mostly near-copies of it? Default now: the existing search, with the named and already linked notes left out before the number of results is limited. Tried on about 20 notes only, which does not settle it. — owner: neskor, due: final real-vault test
+- [x] Which requests go to this command and which to the existing note workflow? Asking what a note connects to goes to this command, dictating a specific edit stays with the existing workflow. → [ADR-0003](adr/0003-add-a-link-skill-beside-zettelkasten.md)
 - [ ] Are the acceptance and coverage targets in §7 realistic? Default now: the targets as written. — owner: neskor, due: final real-vault test

@@ -6,7 +6,7 @@ updated_at: "2026-12-24"
 
 # Verification — link-command
 
-**One target is missed: search time (see [Timing](#timing)). No host run has been done.**
+**The timing targets are met (see [Timing](#timing)). No host run has been done.**
 
 ## Real-qmd tests
 
@@ -29,16 +29,17 @@ note). The vault is small (about 20 notes), so this does not settle the question
 ## Timing
 
 `node experiments/link-command/latency.mjs <empty-dir>` on an Apple M3 Pro, 36 GB, 200 notes plus 21
-named notes. First index, trial included: 54.0 s.
+named notes. First index, trial included: 37.7 s.
 
 | Measure | Target (spec §6) | Result |
 |---|---|---|
-| `related`, note of 3,846 to 3,994 characters, nothing changed, 20 runs | p95 ≤ 20 s | **missed: p95 37.6 s**; runs from 22.0 to 41.0 s; each searched whole |
-| `related` after all 200 notes changed | progress at least every 30 s | met: 34.6 s in total, longest wait 15.0 s |
-| A note of 15,883 characters (information only) | none | 347 s, 100 parts searched, 0 skipped, longest wait 9.3 s |
+| `related`, note of 3,846 to 3,994 characters, nothing changed, 20 runs | p95 ≤ 20 s | met: p95 15.1 s; runs from 8.9 to 15.5 s; each searched whole |
+| `related` after all 200 notes changed | progress at least every 30 s | met: 22.6 s in total, longest wait 12.7 s |
+| A note of 15,883 characters (information only) | none | 349 s, 100 parts searched, 0 skipped, longest wait 9.2 s |
 
-- Every one of the 20 timed runs was over 20 s, so this is not an outlier. Where the time goes was
-  not measured.
+- The first run missed the target (p95 37.6 s): `qmd` reranks against the keyword line, which held
+  the whole note. The keyword line now holds the first 500 characters; meaning search still gets the
+  whole text. This changes the order of candidates: the review measured 3 to 4 of the top five kept.
 - A too-long text is cut at all its paragraphs at once (contract: headings, then paragraphs), so a
   long note without headings costs one search per paragraph, each adding up to five candidates.
 
