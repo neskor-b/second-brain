@@ -1,7 +1,7 @@
 // What the link command needs to know about the notes of a vault (link-command ADR-0001).
 // Nothing here writes, and no file-system link is followed.
 import { readdirSync, readFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, join, posix } from "node:path";
 import { SAMPLE_NAME } from "./search.mjs";
 
 // The set the search index covers: qmd also passes over these folders, at any depth.
@@ -159,4 +159,85 @@ export const matchName = (notes, line) => {
   if (found.length === 0) return { match: "none", notes: found };
   if (found.length > 1) return { match: "many", notes: found };
   return { match: found[0].navigation ? "navigation" : "one", notes: found };
+};
+
+const WIKILINK = /\[\[([^[\]\n]+)\]\]/g;
+// `](target)`, with `<...>` or one level of parentheses, and an optional title.
+const MARKDOWN_LINK = /\]\(\s*(<[^<>\n]*>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)/g;
+const REFERENCE_LINK = /^ {0,3}\[[^\]\n^]+\]:[ \t]*(<[^<>\n]*>|\S+)/gm;
+const CODE_SPAN = /(`+)(?!`)[\s\S]*?[^`]\1(?!`)/g;
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]+:/i;
+
+const decoded = (target) => {
+  try {
+    return decodeURIComponent(target);
+  } catch {
+    return target;
+  }
+};
+
+/** What a note points at, without headings, blocks or display text. Code is not a link. */
+const linkTargets = (text) => {
+  const { properties, body } = splitProperties(text);
+  const prose = bodyLines(body)
+    .map(({ line, code }) => (code ? "" : line))
+    .join("\n")
+    .replace(CODE_SPAN, "");
+  const whole = `${properties}\n${prose}`;
+  const wiki = [...whole.matchAll(WIKILINK)].map(([, inside]) => inside.split("|")[0].replace(/\\$/, ""));
+  const markdown = [...whole.matchAll(MARKDOWN_LINK), ...whole.matchAll(REFERENCE_LINK)]
+    .map(([, target]) => target.replace(/^<(.*)>$/, "$1"))
+    .filter((target) => !HAS_SCHEME.test(target))
+    .map(decoded);
+  return [...wiki, ...markdown].map((target) => target.split(/[#^]/)[0].trim()).filter(Boolean);
+};
+
+const withoutExtension = (path) => path.replace(/\.md$/i, "");
+
+const grouped = (notes, namesOf) => {
+  const groups = new Map();
+  for (const note of notes) {
+    for (const name of namesOf(note)) {
+      const key = nameKey(name);
+      groups.set(key, [...(groups.get(key) ?? []), note]);
+    }
+  }
+  return groups;
+};
+
+/** A function from a note to the paths it links to; a name that fits several notes means each. */
+const linkResolver = (notes) => {
+  const atPath = grouped(notes, (note) => [withoutExtension(note.path)]);
+  const byName = grouped(notes, (note) => [fileName(note.path)]);
+  const byAlias = grouped(notes, (note) => note.aliases);
+
+  const resolve = (target, from) => {
+    const wanted = withoutExtension(target.replace(/^\//, ""));
+    // Written from the linking note's folder, as Markdown links can be.
+    const relative = atPath.get(nameKey(posix.join(posix.dirname(from), wanted)));
+    if (target.startsWith(".")) return relative ?? [];
+    const suffix = `/${nameKey(wanted)}`;
+    const named = (byName.get(nameKey(posix.basename(wanted))) ?? []).filter((note) =>
+      `/${nameKey(withoutExtension(note.path))}`.endsWith(suffix),
+    );
+    return [...named, ...(byAlias.get(nameKey(target)) ?? [])];
+  };
+
+  return (note) =>
+    new Set(linkTargets(note.text).flatMap((target) => resolve(target, note.path).map((found) => found.path)));
+};
+
+/** The notes linked with `named` in either direction, and what each navigation note lists. */
+export const linkFacts = (notes, named) => {
+  const linksOf = linkResolver(notes);
+  const outward = linksOf(named);
+  const linked = [];
+  const navigationNotes = [];
+  for (const note of notes) {
+    if (note.path === named.path) continue;
+    const pointsBack = linksOf(note).has(named.path);
+    if (note.navigation) navigationNotes.push({ path: note.path, listsNote: pointsBack });
+    else if (pointsBack || outward.has(note.path)) linked.push(note.path);
+  }
+  return { linked, navigationNotes };
 };

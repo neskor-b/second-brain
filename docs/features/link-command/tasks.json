@@ -35,7 +35,7 @@
         "tests/notes.test.mjs"
       ],
       "file": "docs/features/link-command/tasks/links-both-ways-and-navigation-notes.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

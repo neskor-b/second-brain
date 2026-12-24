@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chmodSync, mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { matchName, parseNote, readVault } from "../scripts/lib/notes.mjs";
+import { linkFacts, matchName, parseNote, readVault } from "../scripts/lib/notes.mjs";
 import { put, tmp } from "./helpers/vault.mjs";
 
 const vaultOf = (files) => {
@@ -152,4 +152,87 @@ test("a single match that is a navigation note is reported as one", () => {
   const vault = vaultOf({ "maps/Map.md": "" });
   assert.deepEqual(match(vault, "map"), ["navigation", ["maps/Map.md"]]);
   assert.deepEqual(match(vault, "maps/Map.md"), ["navigation", ["maps/Map.md"]]);
+});
+
+const facts = (files, path = "notes/Named.md") => {
+  const { notes } = readVault(vaultOf(files));
+  return linkFacts(
+    notes,
+    notes.find((note) => note.path === path),
+  );
+};
+
+test("every link form is found, from the named note outwards", () => {
+  const forms = {
+    wiki: "[[wiki]]",
+    heading: "see [[heading#Part|shown text]]",
+    block: "[[block^abc123]]",
+    embed: "![[embed]]",
+    path: "[[sources/path.md]]",
+    table: "| [[table\\|shown]] |",
+    cased: "[[CASED]]",
+    aliased: "[[Another name]]",
+    markdown: "[text](../sources/markdown.md)",
+    encoded: "[text](../sources/With%20space.md#part)",
+    angled: '[text](<../sources/angled one.md> "Title")',
+    rooted: "[text](/sources/rooted.md)",
+    bare: "[text](bare)",
+    bracketed: "[text](paren%20(1).md)",
+    reference: "[text][r]\n\n[r]: ../sources/reference.md",
+  };
+  const files = { "notes/Named.md": `---\nrelated: "[[property]]"\n---\n${Object.values(forms).join("\n\n")}\n` };
+  const names = ["wiki", "heading", "block", "embed", "path", "table", "cased", "markdown", "With space"];
+  names.push("angled one", "rooted", "bare", "paren (1)", "reference", "property");
+  for (const name of names) files[`sources/${name}.md`] = "";
+  files["sources/aliased.md"] = "---\naliases: [Another name]\n---\n";
+  assert.deepEqual(
+    facts(files).linked,
+    Object.keys(files)
+      .filter((path) => path !== "notes/Named.md")
+      .sort(),
+  );
+});
+
+test("a link from another note to the named note counts, in every place", () => {
+  const files = {
+    "notes/Named.md": "---\naliases: [Nickname]\n---\n",
+    "notes/By name.md": "[[named]]",
+    "notes/By alias.md": "---\nup: '[[nickname]]'\n---\n",
+    "sources/By path.md": "[x](../notes/Named.md)",
+    "notes/Not linked.md": "Named, [[Namedly]], [web](https://example.com/Named.md)",
+    "notes/In code.md": "`[[Named]]`\n\n```\n[[Named]]\n```",
+  };
+  assert.deepEqual(facts(files).linked, ["notes/By alias.md", "notes/By name.md", "sources/By path.md"]);
+});
+
+test("an ambiguous name counts for each note it fits, and the named note is never listed", () => {
+  const files = {
+    "notes/Named.md": "[[Twin]] [[Named]] [[#Heading]]",
+    "notes/Twin.md": "",
+    "sources/Twin.md": "",
+    "sources/Named.md": "",
+  };
+  assert.deepEqual(facts(files).linked, ["notes/Twin.md", "sources/Named.md", "sources/Twin.md"]);
+});
+
+test("a folder in a link narrows the notes it can mean", () => {
+  const files = { "notes/Named.md": "[[sources/Twin]]", "notes/Twin.md": "", "a/sources/Twin.md": "" };
+  assert.deepEqual(facts(files).linked, ["a/sources/Twin.md"]);
+});
+
+test("navigation notes are listed apart, each saying whether it lists the named note", () => {
+  const files = {
+    "notes/Named.md": "[[Listing]]",
+    "maps/Listing.md": "[[Named]]",
+    "maps/Other.md": "",
+    "notes/Typed.md": "---\ntype: navigation\n---\n![[Named]]",
+  };
+  assert.deepEqual(facts(files), {
+    linked: [],
+    navigationNotes: [
+      { path: "maps/Listing.md", listsNote: true },
+      { path: "maps/Other.md", listsNote: false },
+      { path: "notes/Typed.md", listsNote: true },
+    ],
+  });
 });

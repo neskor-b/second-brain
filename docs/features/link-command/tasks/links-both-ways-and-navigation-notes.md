@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/notes.mjs", "tests/notes.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Find links in both directions and list navigation notes
