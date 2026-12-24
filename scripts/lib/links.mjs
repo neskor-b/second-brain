@@ -90,15 +90,17 @@ function frontmatterLength(lines) {
 
 // The line and column where the equation opened before line `from` ends, or null when nothing closes it
 // before its quote ends, a code fence, a heading or, when it opened on a list item, the next item that is
-// no deeper. `alone` asks for a closing `$$` that starts its line, with no blank line on the way.
+// no deeper. `alone` asks for a closing `$$` that starts its line. Only a `$$` alone on its opening line
+// lets the equation go over a blank line.
 function mathClosing(lines, from, depth, alone) {
   const opener = unquoted(lines[from - 1], depth);
   const item = LIST_ITEM.test(opener) ? opener.search(/\S/) : -1;
+  const bare = opener.replace(LIST_MARKERS, "").trim() === "$$";
   for (let i = from; i < lines.length; i++) {
     if (QUOTE.exec(lines[i])[0].split(">").length - 1 < depth) return null;
     const rest = unquoted(lines[i], depth);
     if (FENCE.test(rest) || HEADING.test(rest)) return null;
-    if (alone && !rest.trim()) return null;
+    if (!bare && !rest.trim()) return null;
     if (LIST_ITEM.test(rest) && rest.search(/\S/) <= item) return null;
     const mark = rest.search(new RegExp(MATH_MARK.source));
     if (mark !== -1 && (!alone || rest.trimStart().startsWith("$$")))

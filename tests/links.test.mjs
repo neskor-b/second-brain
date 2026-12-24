@@ -326,4 +326,5 @@ test("`$$` used as a price level opens no equation across list items or paragrap
   assert.deepEqual(found("- $$ — [[A]]\n- [[B]]\n- $$ — [[C]]"), ["[[A]]", "[[B]]", "[[C]]"]);
   assert.deepEqual(found("$$ places:\n- [[B]]\n- [[B2]]\n\n$$$ places:\n- [[C]]"), ["[[B]]", "[[B2]]", "[[C]]"]);
   assert.deepEqual(found("Price: $$\n\nSee [[Gone]].\n\n$$\nx = 1\n$$"), ["[[Gone]]"]);
+  assert.deepEqual(found("- $ — [[A]]\n- $$ — [[Gone]]\n\nDinner: $$ per person."), ["[[A]]", "[[Gone]]"]);
 });
