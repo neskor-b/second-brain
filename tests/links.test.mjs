@@ -276,3 +276,12 @@ test("escapes and &amp; in a Markdown destination are read as the characters the
   assert.equal(only("[a](Plan\\(.md)").target, "Plan(.md");
   assert.equal(only("[a](<R&amp;D.md>)").target, "R&D.md");
 });
+
+test("an unbalanced or spaced parenthesis in a destination does not stall the reading", () => {
+  const name = "a".repeat(100_000);
+  const start = performance.now();
+  assert.deepEqual(found(`[Plan](Plan(${name}.md`), []);
+  assert.deepEqual(found(`[Report](Report(${name}) copy.md)`), []);
+  assert.equal(only("[a](Plan(v(2)).md)").target, "Plan(v(2)).md");
+  assert.ok(performance.now() - start < 3000, `${performance.now() - start} ms`);
+});

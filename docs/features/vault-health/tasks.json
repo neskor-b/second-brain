@@ -305,6 +305,60 @@
       ],
       "file": "docs/features/vault-health/tasks/review-skill-gaps.md",
       "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Stop a parenthesised destination from hanging the check",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-06"
+      ],
+      "dod": "Each of findings N1 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-parenthesised-destination.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Fix how math is read",
+      "layer": "domain",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-07",
+        "AC-09"
+      ],
+      "dod": "Each of findings N2, N3, N4 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-math-reading.md",
+      "status": "todo"
+    },
+    {
+      "id": "T18",
+      "title": "Forbid reading an outside target during repair",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "Each of findings N5 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "skills/vault-health/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-outside-target.md",
+      "status": "todo"
     }
   ]
 }

@@ -147,7 +147,7 @@ const WIKILINK = /(!?)\[\[([^[\]\n|]+(?:\|(?:[^[\]\n]|\[[^[\]\n]*\])*)?)\]\]/g;
 // The destination of a Markdown link: in angle brackets, or without spaces and with balanced
 // parentheses. Written so that a long destination does not use up the regex stack.
 const DESTINATION =
-  /\(\s*(<[^<>\n]*>|(?=[^\s)])[^()\s\\]*(?:(?:\\\S|\((?:[^()\s]*(?:\([^()\s]*\))?)*\))[^()\s\\]*)*)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/y;
+  /\(\s*(<[^<>\n]*>|(?=[^\s)])[^()\s\\]*(?:(?:\\\S|\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*\))[^()\s\\]*)*)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/y;
 const SCHEME = /^([a-z][a-z0-9+.-]+):(?!\s)/i;
 // An address with a scheme is ignored before its destination, which may be megabytes, is read.
 const IGNORED = /\(\s*<?(?!file:)[a-z][a-z0-9+.-]+:(?!\s)/iy;
