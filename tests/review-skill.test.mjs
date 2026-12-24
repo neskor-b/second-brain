@@ -46,7 +46,12 @@ test("the base skill and the sections the review relies on exist", () => {
   assert.match(rules("Before a review"), /first read \[the zettelkasten skill\]\(\.\.\/zettelkasten\/SKILL\.md\)/i);
   assert.ok(existsSync(join(skills, "zettelkasten/SKILL.md")));
   const base = read("zettelkasten/SKILL.md");
-  for (const heading of ["Resolve the vault", "Mode and approval", "Related-note search"]) {
+  for (const heading of [
+    "Resolve the vault",
+    "Mode and approval",
+    "Related-note search",
+    "Changing an Accepted note",
+  ]) {
     assert.ok(section(base, heading), heading);
   }
 });
@@ -156,5 +161,21 @@ test("AC-13 a recalled difficulty is offered for removal after any comparison", 
 test("AC-14 an entry whose note is gone gets no question, only a proposed removal", () => {
   matches(rules("Reviewing recorded difficulties"), [
     /no longer exists.*say so, ask no question about it and propose removing the entry/i,
+  ]);
+});
+
+test("AC-15 a wrong or incomplete note gets a proposed correction and stays unless approved", () => {
+  matches(rules("Correcting a note"), [
+    /note is wrong or incomplete.*propose a change showing the current text and its replacement/i,
+    /note stays as it is unless the user approves/i,
+  ]);
+});
+
+test("AC-16 a correction follows the base rules of any change to a note", () => {
+  matches(rules("Correcting a note"), [
+    /\[related-note search\]\(\.\.\/zettelkasten\/SKILL\.md#related-note-search\).*asking before word search/i,
+    /read again before writing/i,
+    /\[changing an accepted note\]\(\.\.\/zettelkasten\/SKILL\.md#changing-an-accepted-note\)/i,
+    /declines word search.*still propose the correction.*no related-note search ran.*no new note/i,
   ]);
 });

@@ -133,7 +133,7 @@
         "tests/review-skill.test.mjs"
       ],
       "file": "docs/features/review-command/tasks/correct-a-note-from-a-review.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

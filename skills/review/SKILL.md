@@ -84,3 +84,15 @@ thought, check the record by note `id`. If it has an entry for what they recalle
 and propose removing it; remove it only after approval. When a hint or the note came first, the
 thought was not recalled: offer no removal. Keep the file and its heading when the last entry is
 removed.
+
+## Correcting a note
+
+When the comparison shows the note is wrong or incomplete, name the difference and propose a change
+showing the current text and its replacement. The note stays as it is unless the user approves.
+
+It is a change like any other, under the zettelkasten skill's rules:
+[Related-note search](../zettelkasten/SKILL.md#related-note-search), including asking before word
+search; [approval](../zettelkasten/SKILL.md#mode-and-approval), with the note read again before
+writing; and [Changing an Accepted note](../zettelkasten/SKILL.md#changing-an-accepted-note). If the
+user declines word search, still propose the correction, say that no related-note search ran and
+propose no new note.
