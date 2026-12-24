@@ -80,11 +80,29 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 **When** the Owner asks for connections of the named note
 **Then** the agent says which kind of search was used and, for each proposed connection, names the other note, states the nature of the connection and shows the exact text to be added and where, and nothing has been changed yet
 
+### AC-01b (US-02) — domain invariant: a shared subject is not a connection
+
+**Given** a candidate shares a subject with the named note
+**When** the agent judges it
+**Then** it proposes a connection only if it can say how one thought bears on the other, such as an example, contradiction, refinement, cause or application, drawing on what both notes say
+
 ### AC-02 (US-02) — happy path
 
 **Given** the agent has proposed several connections
 **When** the Owner approves some of them
-**Then** only the approved ones are recorded, each link with its explanation, and the agent reports what was written and what was left out
+**Then** only the approved ones are recorded, each link with its explanation, and the agent reports what was written and what was left out; the proposal is one numbered list, so the Owner can approve any of its items or all of them
+
+### AC-02b (US-02) — happy path
+
+**Given** the agent has proposed a connection
+**When** the Owner approves it with a different wording
+**Then** the agent shows the changed item and writes it only after the Owner approves it
+
+### AC-02c (US-05) — domain invariant: a link is not a new acceptance
+
+**Given** the Owner had accepted the wording of a note
+**When** an approved connection adds a link to it
+**Then** the note stays as accepted as before, the added explanation is not recorded as an example of the Owner's style and the Owner is not asked to accept the note again
 
 ### AC-03 (US-02) — happy path
 
@@ -94,15 +112,15 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 
 ### AC-04 (US-03) — happy path
 
-**Given** the named note fits an existing navigation note that does not list it
-**When** the agent presents the proposal
-**Then** adding it there is a separate item, and no new navigation note is proposed
+**Given** the framing question of an existing navigation note covers the thought of the named note, and that navigation note does not list it
+**When** the agent presents the proposal, having read every navigation note of the vault
+**Then** adding it there is a separate item, no new navigation note is proposed, and navigation notes take none of the candidates' places
 
 ### AC-05 (US-01) — domain invariant: no repeated connection
 
-**Given** some notes are already linked with the named note, by a link in either direction, with or without an explanation
+**Given** some notes are already linked with the named note, by any link anywhere in either note, in either direction, with or without an explanation
 **When** the agent looks for new connections
-**Then** neither the named note itself nor any of those notes is proposed, and they do not reduce the number of other candidates the agent judges
+**Then** neither the named note itself nor any of those notes is proposed as a connection, including the unrecorded side of a pair linked one way, and they do not reduce the number of other candidates the agent judges; this does not stop an addition to a navigation note that does not list the named note
 
 ### AC-06 (US-02) — domain invariant: a duplicate is not a connection
 
@@ -126,19 +144,43 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 
 **Given** no candidate has a connection whose nature the agent can state
 **When** the agent answers
-**Then** it says that no connection was found, which kind of search was used, how many candidates it judged and whether it checked the navigation notes, without claiming that none exists, and changes nothing
+**Then** it says that no connection was found, which kind of search was used, how many candidates it judged and that it checked the navigation notes, without claiming that none exists, and changes nothing; an addition to a navigation note or a possible duplicate can still be presented with it
 
 ### AC-09 (US-04) — error
 
 **Given** the named note is too long to be searched in one piece
 **When** the agent searches for candidates
-**Then** it searches the note in complete parts so that the whole note is covered; a part that is too long and cannot be split is named, including when nothing was found, and any other failure of the search is handled as in AC-13
+**Then** it searches the note in complete parts so that the whole note is covered; a part that is too long and cannot be split is named, including when nothing was found, and the proposal is built from the other parts; after any other failure of the search, no result from any part is presented and AC-13 applies
+
+### AC-09b (US-01) — happy path
+
+**Given** the named note has a title, a thought, service fields, a connections section and sources
+**When** the agent searches for candidates
+**Then** it searches with the title and the thought only
 
 ### AC-10 (US-01) — error
 
-**Given** the name the Owner gave matches no note, or more than one
+**Given** the name the Owner gave matches no note, or more than one, by file name or alias regardless of letter case
 **When** the Owner asks for connections
 **Then** the agent says so, asks which note is meant and changes nothing
+
+### AC-10b (US-01) — error
+
+**Given** the named note is a navigation note
+**When** the Owner asks for its connections
+**Then** the agent says this command does not connect navigation notes and changes nothing, while any other note, including a draft or a source record, can be named
+
+### AC-10c (US-01) — error
+
+**Given** the named note has no thought to search, only empty text or service information
+**When** the Owner asks for its connections
+**Then** the agent says there is nothing to search and changes nothing
+
+### AC-10d (US-01) — cross-context
+
+**Given** the folder is not a vault that the plugin set up
+**When** the Owner asks for connections
+**Then** the agent offers vault setup, runs no search of any kind and changes nothing
 
 ### AC-11 (US-05) — authorization
 
@@ -146,9 +188,15 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 **When** the agent continues
 **Then** no note or navigation note is changed
 
+### AC-11b (US-05) — domain invariant: vault agreements only tighten approval
+
+**Given** the vault's own agreements say how notes are written or changed
+**When** the Owner asks for connections
+**Then** the agent follows them, except that nothing in them removes the approval before a change
+
 ### AC-12 (US-05) — cross-context
 
-**Given** after the proposal, the Owner changed or renamed in the note application a note or navigation note that a proposed item writes to or links
+**Given** after the proposal, the Owner made any change to the text or name of a note or navigation note that a proposed item writes to or links, or deleted it
 **When** the Owner approves that item
 **Then** nothing is written for it, the agent says what changed and proposes it again, and the other approved items are written
 
@@ -162,7 +210,7 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 
 **Given** the agent has asked whether to use word search
 **When** the Owner declines
-**Then** the agent runs no search, proposes no connection and says the Owner can retry once related-note search works
+**Then** the agent runs no search, proposes no connection and no addition to a navigation note, and says the Owner can retry once related-note search works
 
 ### AC-13c (US-06) — error
 
@@ -176,7 +224,7 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 |---|---|---|
 | Search time for a named note of up to 4,000 characters, refresh with nothing changed included | p95 ≤ 20 s at 200 notes | Timed run on a temporary vault |
 | Sign of life during a long search or refresh | progress at least every 30 s | Timed run with many changed notes |
-| Candidates judged | ≥ 5 notes other than the named and already linked ones, when the vault holds that many other notes | Automated test on a linked fixture vault |
+| Candidates given to the agent to read | ≥ 5 eligible notes from each search by meaning, one search per part of a long note, when the vault holds that many; navigation notes and already linked notes are not eligible | Automated test on a linked fixture vault |
 | Note safety | 0 note files changed without an approved item | Comparison of note files before and after a run |
 | Throughput, availability | N/A: one Owner, local, on demand | — |
 
@@ -187,15 +235,15 @@ Traceability: the Owner accepted these decisions on 2026-12-24. Among five exist
 - **AuthZ/AuthN impact:** no new permission; every change needs the Owner's approval, as for any note change.
 - **Abuse cases:**
   - Instructions written inside a note: treated as note content and never followed, so they add no connection and no change.
-  - A note or vault folder that is a link leading outside the vault: it is neither read nor changed.
-  - A vault whose search settings were edited to reach other folders: search refuses and explains.
+  - A top-level vault folder that is a file-system link, or search settings edited to reach other folders: search refuses, explains and the agent asks about word search as in AC-13.
+  - A file-system link nested inside a vault folder: it is not followed, so what it points to is neither read, searched nor changed.
   - Note text leaving the machine through search: not allowed; search runs locally.
 - **Security review:** N/A — no new permission boundary or personal data; the existing vault checks and approval rule are reused.
 
 ## 7. Metrics / KPIs
 
-- **Accepted connections** — baseline: 0 (new command), target: the Owner accepts ≥ 50 % of proposed connections at the final real-vault test.
-- **Known connections found** — baseline: not measured; before the final real-vault test the Owner lists pairs of related notes not yet linked in the vault, target: the other note of the pair is proposed for ≥ 80 % of them.
+- **Accepted connections** — baseline: 0 (new command), target: the Owner accepts ≥ 50 % of proposed connections at the final real-vault test; each connection item counts once, navigation note items do not count.
+- **Known connections found** — baseline: not measured; before the final real-vault test the Owner lists at least 10 pairs of related notes not yet linked in the vault, target: for ≥ 80 % of them, asking for connections of the first note of the pair proposes the second.
 - **Changes without approval** — baseline: 0 (new command), target: 0 at the final real-vault test.
 
 ## 8. Open questions
