@@ -203,6 +203,98 @@ sequenceDiagram
     end
 ```
 
+### Critical flow 3: classify links and notes
+
+Detail of the "resolve links" step in flow 1. The client is the vault-health skill, the service is the health script, the data store is the vault files.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+
+    Note over C,D: Precondition: the folder is a Second Brain vault
+    C->>S: check the vault
+    S->>D: list files and read notes
+    D-->>S: file list and note contents
+    S->>S: set aside link-like text inside code and web addresses
+    loop every remaining link
+        S->>S: match the name or path, ignoring letter case and Unicode form
+        alt several files match
+            S->>S: record as ambiguous with every candidate
+        else the target is outside the vault
+            S->>S: record as broken, outside, without reading there
+        else nothing matches
+            S->>S: record as broken, grouped by missing target
+            opt the missing name is an alias of a note
+                S->>S: name the notes that carry the alias
+            end
+        else one match but the heading or block is missing
+            S->>S: record as broken, the target exists but the place does not
+        else one match
+            S->>S: accept the link, nothing to report
+        end
+    end
+    loop every note
+        alt no link to another existing note in either direction
+            S->>S: record as orphan and mark whether it is a draft
+        else at least one such link
+            S->>S: count as connected
+        end
+    end
+    S-->>C: broken, ambiguous and orphan findings
+    Note over C,D: Postcondition: valid writing raises no finding
+```
+
+### Critical flow 4: partial reading and a long report
+
+Detail of the reading and reporting steps in flow 1. Participants are as in flow 3. The user is the Owner.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant C as Client
+    participant S as Service
+    participant D as Data store
+
+    Note over C,D: Precondition: the folder is a Second Brain vault
+    U->>C: asks for a health check
+    C->>S: request the first page
+    S->>D: list files and read notes
+    alt the vault folder itself cannot be read
+        D-->>S: read failure
+        S-->>C: refusal with the reason
+        C-->>U: why the check could not run
+    else the vault folder is readable
+        D-->>S: files, contents and what could not be read
+        opt a file is unreadable or a folder is a symbolic link, outside system and hidden folders
+            S->>S: name it as not checked and mark the result incomplete
+        end
+        S-->>C: page with counts, completeness, health and page total
+        loop every further page
+            C->>S: request the next page
+            S->>D: list files and read notes again
+            D-->>S: current files and contents
+            S-->>C: that page with the same summary fields
+            opt counts differ from the earlier pages
+                C->>C: discard the pages and start again from the first
+            end
+        end
+        alt the result is incomplete
+            C-->>U: findings and what was not checked, never called healthy
+        else complete with no findings
+            C-->>U: healthy, number of notes checked
+        else complete with findings
+            C-->>U: broken, ambiguous and orphan notes
+        end
+    end
+    Note over C,D: Postcondition: no file was created, changed or removed
+```
+
+**Runtime notes.** All flows are synchronous. The only write is the approved repair in flow 2: it persists an existing note and changes no schema. No new participant or architecture decision came out of flows 3 and 4.
+
 ## 7. Deployment view
 
 <!-- N/A: ships inside the existing plugin on the Owner's Mac; no new deployment unit, server or background process. -->
