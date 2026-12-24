@@ -9,8 +9,8 @@ files_hint: ["scripts/health.mjs", "tests/health.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Add the health command: preconditions, vault walk and unchecked files

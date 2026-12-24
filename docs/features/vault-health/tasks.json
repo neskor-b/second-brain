@@ -75,7 +75,7 @@
         "tests/health.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/health-command-reading.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",
