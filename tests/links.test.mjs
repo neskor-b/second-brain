@@ -208,3 +208,29 @@ test("a block identifier at the end of a heading is not part of its text", () =>
   assert.equal(has("## Here ^abc", "Here"), true);
   assert.equal(has("## Here ^abc", "^abc"), true);
 });
+
+test("a code fence that starts on a list line hides only its code", () => {
+  for (const [open, indent] of [
+    ["- ", "  "],
+    ["1. ", "   "],
+    ["- [ ] ", "  "],
+    ["> - ", ">   "],
+    ["- - ", "    "],
+  ]) {
+    const quote = open.startsWith(">") ? "> " : "";
+    const text = `${open}\`\`\`js\n${indent}[[Code]]\n${indent}\`\`\`\n${quote}[[After]]\n\n## Real\n`;
+    assert.deepEqual(found(text), ["[[After]]"], open);
+    assert.equal(has(text, "Real"), true, open);
+  }
+});
+
+test("a quoted line inside a fence does not close it", () => {
+  assert.deepEqual(found("```md\n> [!note]\n> ```\n[[Code]]\n```\n[[After]]"), ["[[After]]"]);
+  assert.deepEqual(found("> ```\n> > ```\n> [[Code]]\n> ```\n[[After]]"), ["[[After]]"]);
+});
+
+test("a quote indented under a list item keeps the list", () => {
+  assert.deepEqual(found("- item\n  > quote\n\n    [[One]]"), ["[[One]]"]);
+  assert.deepEqual(found("- item\n  > quote\n    [[Two]]"), ["[[Two]]"]);
+  assert.deepEqual(found("- item\n> quote\n\n    [[Code]]"), []);
+});

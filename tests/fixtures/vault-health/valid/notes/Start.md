@@ -31,3 +31,7 @@ related: "[[Other thought]]"
 - item
 
     [[Other thought]]
+
+- ```js
+  [[Never]]
+  ```

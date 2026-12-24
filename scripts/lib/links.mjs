@@ -3,10 +3,19 @@
 
 const FENCE = /^\s*(`{3,}|~{3,})(.*)$/;
 const LIST_ITEM = /^\s*([-*+]|\d{1,9}[.)])(\s|$)/;
+// The list markers and task boxes a line starts with; a code fence may follow them.
+const LIST_MARKERS = /^(\s*([-*+]|\d{1,9}[.)])\s+(\[.\]\s+)?)+/;
 const HEADING = /^ {0,3}#{1,6}(\s|$)/;
 const QUOTE = /^(?: {0,3}> ?)*/;
 
 const blank = (text) => text.replace(/[^\n]/g, " ");
+
+// The line without its first `depth` quote markers.
+function unquoted(line, depth) {
+  let rest = line;
+  for (let i = 0; i < depth; i++) rest = rest.replace(/^ {0,3}> ?/, "");
+  return rest;
+}
 
 // Blanks inline code spans in one block of text; a run without a partner stays ordinary text.
 function blankInlineCode(text) {
@@ -46,6 +55,7 @@ function read(text) {
   let block = [];
   let depth = 0;
   let inList = false;
+  let listOutside = false; // a list that goes on around the quote being read
   let canIndent = true; // an indented line cannot interrupt a paragraph
 
   const flush = () => {
@@ -63,7 +73,7 @@ function read(text) {
     const quoteDepth = quote.split(">").length - 1;
 
     if (fence && quoteDepth >= fence.depth) {
-      const close = FENCE.exec(content);
+      const close = FENCE.exec(unquoted(lines[i], fence.depth));
       if (close && close[1][0] === fence.mark[0] && close[1].length >= fence.mark.length && !close[2].trim()) {
         fence = null;
         canIndent = true;
@@ -75,8 +85,9 @@ function read(text) {
 
     if (quoteDepth !== depth) {
       flush();
+      if (depth === 0) listOutside = inList && /^\s/.test(lines[i]);
       depth = quoteDepth;
-      inList = false;
+      inList = depth === 0 && listOutside;
       canIndent = true;
     }
     if (!content.trim()) {
@@ -92,9 +103,10 @@ function read(text) {
       continue;
     }
 
-    const open = FENCE.exec(content);
+    const open = FENCE.exec(content.replace(LIST_MARKERS, ""));
     if (open && !(open[1][0] === "`" && open[2].includes("`"))) {
       flush();
+      if (LIST_ITEM.test(content)) inList = true;
       fence = { mark: open[1], depth: quoteDepth };
       masked[i] = blank(lines[i]);
       continue;

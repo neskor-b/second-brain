@@ -230,6 +230,81 @@
       ],
       "file": "docs/features/vault-health/tasks/vault-health-skill-repair.md",
       "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Fix how code blocks and lists are read",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-07",
+        "AC-01",
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "Each of findings F1, F2, F10 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs",
+        "tests/fixtures/vault-health/valid/"
+      ],
+      "file": "docs/features/vault-health/tasks/review-block-reading.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Fix how inline links are read",
+      "layer": "domain",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Each of findings F3, F4, F5, F7, F9, F11 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-inline-links.md",
+      "status": "todo"
+    },
+    {
+      "id": "T14",
+      "title": "Fix how the command treats what it cannot read",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-06",
+        "AC-14"
+      ],
+      "dod": "Each of findings F6, F13 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/health.mjs",
+        "tests/health.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-unreadable-files.md",
+      "status": "todo"
+    },
+    {
+      "id": "T15",
+      "title": "Close the two gaps in the skill instructions",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-10",
+        "AC-14"
+      ],
+      "dod": "Each of findings F12, F14 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "skills/vault-health/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-skill-gaps.md",
+      "status": "todo"
     }
   ]
 }
