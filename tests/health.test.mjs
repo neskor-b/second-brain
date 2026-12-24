@@ -218,3 +218,43 @@ test("valid links raise no finding, and places are checked only in notes that we
   assert.deepEqual(result.broken, []);
   assert.deepEqual(result.ambiguous, []);
 });
+
+test("an orphan is a note with no link to or from another existing note", () => {
+  const result = report(
+    vault({
+      "notes/source.md": "[[target]]",
+      "notes/target.md": "",
+      "notes/alone.md": "[[alone]] [[#x]] [[missing]] [[Twin]] ![[pic.png]] [[agreements]] [[linked-to#nope]]",
+      "notes/linked-to.md": "",
+      "notes/Twin.md": "---\nstatus: draft\n---\n",
+      "maps/Twin.md": "",
+      "attachments/pic.png": "",
+      "_system/agreements.md": "[[linked-to]]",
+    }),
+  );
+  assert.deepEqual(result.orphans, [
+    { note: "maps/Twin.md", draft: false },
+    { note: "notes/Twin.md", draft: true },
+    { note: "notes/alone.md", draft: false },
+    { note: "notes/linked-to.md", draft: false },
+  ]);
+  assert.equal(result.counts.orphans, 4);
+  assert.equal(result.healthy, false);
+});
+
+test("a link to a note that could not be read still connects the note that holds it", () => {
+  const dir = vault({ "notes/a.md": "[[closed]]", "notes/closed.md": "" });
+  const result = locked(join(dir, "notes/closed.md"), () => report(dir));
+  assert.deepEqual(result.orphans, []);
+  assert.equal(result.healthy, false);
+});
+
+test("a vault with nothing to report is healthy and says how many notes were checked", () => {
+  const result = report(vault({ "notes/a.md": "[[b]]", "maps/b.md": "" }));
+  assert.equal(result.healthy, true);
+  assert.equal(result.complete, true);
+  assert.equal(result.counts.notes.checked, 2);
+  assert.equal(result.counts.orphans, 0);
+  assert.deepEqual(result.orphans, []);
+  assert.equal(report(vault()).healthy, true);
+});

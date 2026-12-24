@@ -119,7 +119,7 @@
         "tests/health.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/orphans-and-verdict.md",
-      "status": "in_progress"
+      "status": "done"
     },
     {
       "id": "T7",

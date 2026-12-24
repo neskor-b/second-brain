@@ -132,6 +132,12 @@ function findLinks(files, notes) {
   const groups = new Map();
   const ambiguous = [];
   const counts = { note: 0, file: 0, place: 0, outside: 0 };
+  const connected = new Set();
+  // Only a link from one note to another existing note connects them.
+  const connect = (from, to) => {
+    if (from === to || !isNote(to) || to.startsWith("_system/")) return;
+    connected.add(from).add(to);
+  };
 
   const broken = (kind, target, found) => {
     const key = groupKey(kind, target);
@@ -151,29 +157,37 @@ function findLinks(files, notes) {
         broken(FILE_TARGET.test(written(link)) ? "file" : "note", written(link), found);
       } else if (link.place !== null && read.has(target.path) && !hasPlace(read.get(target.path), link)) {
         broken("place", `${target.path}#${link.markdown ? decode(link.place) : link.place}`, found);
-      }
+      } else connect(path, target.path);
     }
   }
 
   const sorted = [...groups.values()].sort((a, b) => byCode(a.target, b.target) || byCode(a.kind, b.kind));
-  return { broken: sorted, ambiguous, counts };
+  const orphans = [...read]
+    .filter(([path]) => !connected.has(path))
+    .map(([path, note]) => ({ note: path, draft: note.draft }))
+    .sort((a, b) => byCode(a.note, b.note));
+  return { broken: sorted, ambiguous, orphans, counts };
 }
 
 function check(vault) {
   const { files, notes, unchecked, notChecked } = walk(vault, openVault(vault));
   const links = findLinks(files, notes);
+  const complete = unchecked.length === 0;
   return {
     vault,
-    complete: unchecked.length === 0,
+    complete,
+    healthy: complete && links.broken.length + links.ambiguous.length + links.orphans.length === 0,
     counts: {
       notes: { checked: notes.size, notChecked },
       unchecked: unchecked.length,
       broken: links.counts,
       ambiguous: links.ambiguous.length,
+      orphans: links.orphans.length,
     },
     unchecked,
     broken: links.broken,
     ambiguous: links.ambiguous,
+    orphans: links.orphans,
   };
 }
 

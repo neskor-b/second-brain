@@ -9,8 +9,8 @@ files_hint: ["scripts/health.mjs", "tests/health.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Report orphan notes and the healthy verdict
