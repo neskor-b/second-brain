@@ -188,9 +188,11 @@ sequenceDiagram
                 Scripts-->>Review: candidates, permanent notes kept
             else search cannot run
                 Review-->>Owner: says why and asks before word search
-                opt declined
+                break Owner declines word search
                     Review-->>Owner: no review of this subject, a note can still be named
                 end
+                Owner->>Review: agrees
+                Review->>Vault: searches by words, permanent notes kept
             end
         else note named
             Review->>Vault: opens it
