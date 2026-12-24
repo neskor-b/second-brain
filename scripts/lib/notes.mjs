@@ -1,5 +1,6 @@
 // What the link command needs to know about the notes of a vault (link-command ADR-0001).
 // Nothing here writes, and no file-system link is followed.
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join, posix } from "node:path";
 import { SAMPLE_NAME } from "./search.mjs";
@@ -241,3 +242,43 @@ export const linkFacts = (notes, named) => {
   }
   return { linked, navigationNotes };
 };
+
+/**
+ * What lies at a vault-relative path spelled exactly so: "file", "link" when the path goes through
+ * a file-system link, or null. The file system itself would ignore letter case.
+ */
+export const entryAt = (vault, path) => {
+  let folder = vault;
+  let entry;
+  for (const name of path.split("/")) {
+    if (entry && !entry.isDirectory()) return null;
+    let entries;
+    try {
+      entries = readdirSync(folder, { withFileTypes: true });
+    } catch (error) {
+      if (error.code === "ENOENT" || error.code === "ENOTDIR") return null;
+      throw error;
+    }
+    entry = entries.find((found) => found.name === name);
+    if (!entry) return null;
+    if (entry.isSymbolicLink()) return "link";
+    folder = join(folder, name);
+  }
+  return entry.isFile() ? "file" : null;
+};
+
+/** The digest of a file's bytes. */
+export const fingerprintOf = (vault, path) =>
+  `sha256:${createHash("sha256")
+    .update(readFileSync(join(vault, path)))
+    .digest("hex")}`;
+
+/** The notes that hold exactly these bytes; a note that cannot be read holds nothing. */
+export const notesWith = (vault, fingerprint) =>
+  listNotes(vault).paths.filter((path) => {
+    try {
+      return fingerprintOf(vault, path) === fingerprint;
+    } catch {
+      return false;
+    }
+  });

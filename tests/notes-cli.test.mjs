@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, symlinkSync } from "node:fs";
+import { chmodSync, mkdirSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { writeMarker } from "../scripts/lib/vault-state.mjs";
@@ -99,4 +99,88 @@ test("facts takes exactly one non-blank line and one vault", () => {
   for (const input of ["", "  \n", "Named\nOther\n"]) refused(run("facts", vault, input), "notes.bad_input", 2);
   refused(runScript("notes.mjs", ["facts"]), "cli.usage", 2);
   refused(runScript("notes.mjs", ["erase", vault]), "cli.usage", 2);
+});
+
+const call = (command, vault, value) => run(command, vault, JSON.stringify(value));
+const fingerprints = (vault, ...paths) => output(call("fingerprint", vault, { paths })).files;
+const changed = (vault, files) => output(call("changed", vault, { files })).changed;
+
+test("fingerprint digests each file's bytes in order, null without that exact path", () => {
+  const vault = vaultOf({ "notes/Example.md": "abc", "maps/Map.md": "" });
+  const before = snapshot(vault);
+  assert.deepEqual(fingerprints(vault, "notes/Example.md", "notes/example.md", "notes/Gone.md", "maps/Map.md"), [
+    {
+      path: "notes/Example.md",
+      fingerprint: "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    },
+    { path: "notes/example.md", fingerprint: null },
+    { path: "notes/Gone.md", fingerprint: null },
+    { path: "maps/Map.md", fingerprint: "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" },
+  ]);
+  assert.deepEqual(snapshot(vault), before);
+});
+
+test("changed reports modified, renamed and missing files, and nothing else", () => {
+  const vault = vaultOf({
+    "notes/Same.md": "same",
+    "notes/Edited.md": "before",
+    "notes/Moved.md": "moved text",
+    "notes/Case.md": "case text",
+    "notes/Deleted.md": "deleted text",
+    "notes/Copied.md": "copied text",
+  });
+  const paths = ["Same", "Edited", "Moved", "Case", "Deleted", "Copied"].map((name) => `notes/${name}.md`);
+  const taken = fingerprints(vault, ...paths);
+  assert.deepEqual(changed(vault, taken), []);
+
+  put(vault, "notes/Edited.md", "after");
+  renameSync(join(vault, "notes/Moved.md"), join(vault, "sources.md"));
+  renameSync(join(vault, "notes/Case.md"), join(vault, "notes/case.md"));
+  rmSync(join(vault, "notes/Deleted.md"));
+  rmSync(join(vault, "notes/Copied.md"));
+  put(vault, "notes/Copy 1.md", "copied text");
+  put(vault, "notes/Copy 2.md", "copied text");
+
+  const before = snapshot(vault);
+  assert.deepEqual(changed(vault, taken), [
+    { path: "notes/Edited.md", change: "modified" },
+    { path: "notes/Moved.md", change: "renamed", renamedTo: "sources.md" },
+    { path: "notes/Case.md", change: "renamed", renamedTo: "notes/case.md" },
+    { path: "notes/Deleted.md", change: "missing" },
+    { path: "notes/Copied.md", change: "missing" },
+  ]);
+  assert.deepEqual(snapshot(vault), before);
+});
+
+test("a path that is absolute, leaves the vault or goes through a link is refused", () => {
+  const outside = vaultOf({ "Secret.md": "secret" });
+  const vault = vaultOf({ "notes/One.md": "" });
+  symlinkSync(outside, join(vault, "sources"));
+  symlinkSync(join(outside, "Secret.md"), join(vault, "notes", "Alias.md"));
+  const fingerprint = `sha256:${"0".repeat(64)}`;
+  for (const path of [
+    join(outside, "Secret.md"),
+    "../x.md",
+    "notes/../../x.md",
+    "sources/Secret.md",
+    "notes/Alias.md",
+    "",
+  ]) {
+    refused(call("fingerprint", vault, { paths: [path] }), "notes.bad_input", 2);
+    refused(call("changed", vault, { files: [{ path, fingerprint }] }), "notes.bad_input", 2);
+  }
+});
+
+test("fingerprint and changed refuse other input, other folders and unreadable files", (t) => {
+  const vault = vaultOf({ "notes/Locked.md": "" });
+  for (const input of ["", "not json", "[]", "{}", '{"paths":"a.md"}', '{"paths":[1]}']) {
+    refused(run("fingerprint", vault, input), "notes.bad_input", 2);
+  }
+  for (const input of ["{}", '{"files":[{"path":"a.md"}]}', '{"files":[{"path":"a.md","fingerprint":null}]}']) {
+    refused(run("changed", vault, input), "notes.bad_input", 2);
+  }
+  refused(call("fingerprint", tmp(), { paths: [] }), "vault.not_vault", 1);
+  chmodSync(join(vault, "notes", "Locked.md"), 0o000);
+  t.after(() => chmodSync(join(vault, "notes", "Locked.md"), 0o644));
+  refused(call("fingerprint", vault, { paths: ["notes/Locked.md"] }), "notes.unreadable", 1);
 });

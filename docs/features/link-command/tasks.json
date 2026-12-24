@@ -76,7 +76,7 @@
         "tests/notes-cli.test.mjs"
       ],
       "file": "docs/features/link-command/tasks/fingerprint-and-changed-commands.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

@@ -2,7 +2,7 @@
 // Facts about the notes for the link command (link-command ADR-0001). Skills call
 // `node <plugin-root>/scripts/notes.mjs <command> <vault>` with the input on stdin. Writes nothing.
 import { CliError, printJson, runMain } from "./lib/cli.mjs";
-import { linkFacts, matchName, readVault } from "./lib/notes.mjs";
+import { entryAt, fingerprintOf, linkFacts, matchName, notesWith, readVault } from "./lib/notes.mjs";
 import { vaultPath } from "./lib/vault-path.mjs";
 import { readMarker } from "./lib/vault-state.mjs";
 
@@ -38,7 +38,61 @@ async function facts(vault) {
   return { match, note: { path, title, headings }, ...linkFacts(notes, note), unread };
 }
 
-const commands = { facts };
+const FILES_SHAPE = 'send {"paths":["..."]} on stdin';
+const CHANGED_SHAPE = 'send {"files":[{"path":"...","fingerprint":"sha256:..."}]} on stdin';
+const FINGERPRINT = /^sha256:[0-9a-f]{64}$/;
+
+const readList = async (key, shape) => {
+  let list;
+  try {
+    list = JSON.parse(await readInput())?.[key];
+  } catch {
+    list = undefined;
+  }
+  if (!Array.isArray(list)) throw badInput(shape);
+  return list;
+};
+
+const isVaultPath = (path) =>
+  typeof path === "string" && path.split("/").every((name) => name !== "" && name !== "." && name !== "..");
+
+// The fingerprint of the file at exactly this path, or null when there is none.
+const currentFingerprint = (vault, path) => {
+  try {
+    const kind = entryAt(vault, path);
+    if (kind === "link") throw badInput(`${path} goes through a link`);
+    return kind === "file" ? fingerprintOf(vault, path) : null;
+  } catch (error) {
+    if (error instanceof CliError) throw error;
+    throw unreadable(path);
+  }
+};
+
+async function fingerprint(vault) {
+  const paths = await readList("paths", FILES_SHAPE);
+  if (!paths.every(isVaultPath)) throw badInput(`${FILES_SHAPE}, each path relative to the vault`);
+  requireVault(vault);
+  return { files: paths.map((path) => ({ path, fingerprint: currentFingerprint(vault, path) })) };
+}
+
+async function changed(vault) {
+  const files = await readList("files", CHANGED_SHAPE);
+  if (!files.every((file) => isVaultPath(file?.path) && FINGERPRINT.test(file.fingerprint))) {
+    throw badInput(CHANGED_SHAPE);
+  }
+  requireVault(vault);
+  return {
+    changed: files.flatMap(({ path, fingerprint: taken }) => {
+      const now = currentFingerprint(vault, path);
+      if (now === taken) return [];
+      if (now !== null) return [{ path, change: "modified" }];
+      const found = notesWith(vault, taken);
+      return found.length === 1 ? [{ path, change: "renamed", renamedTo: found[0] }] : [{ path, change: "missing" }];
+    }),
+  };
+}
+
+const commands = { facts, fingerprint, changed };
 
 await runMain(async ([name, ...args]) => {
   const command = Object.hasOwn(commands, name ?? "") ? commands[name] : undefined;

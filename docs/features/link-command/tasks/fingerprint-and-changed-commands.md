@@ -9,8 +9,8 @@ files_hint: ["scripts/notes.mjs", "scripts/lib/notes.mjs", "tests/notes-cli.test
 owner: "neskor"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Add the fingerprint and changed commands
