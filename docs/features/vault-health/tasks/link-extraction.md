@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/links.mjs", "tests/links.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Extract links from one note and skip code

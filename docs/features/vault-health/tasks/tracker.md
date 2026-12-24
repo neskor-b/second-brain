@@ -8,7 +8,7 @@
 
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
-| T1 | [Extract links from one note and skip code](./link-extraction.md) | domain | neskor | M | — | todo | — |
+| T1 | [Extract links from one note and skip code](./link-extraction.md) | domain | neskor | M | — | done | COMMIT |
 | T2 | [Resolve a link target against the vault file list](./name-matching.md) | domain | neskor | M | T1 | todo | — |
 | T3 | [Read headings, blocks, aliases and draft status of a note](./places-and-aliases.md) | domain | neskor | M | T2 | todo | — |
 | T4 | [Add the health command: preconditions, vault walk and unchecked files](./health-command-reading.md) | app | neskor | M | — | todo | — |
