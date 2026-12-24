@@ -9,8 +9,8 @@ files_hint: ["scripts/lib/search.mjs", "tests/search.test.mjs"]
 owner: "neskor"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T6 — Apply the result limit after exclusions

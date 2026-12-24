@@ -13,7 +13,7 @@
 | T3 | [Add the notes.mjs facts command](./notes-facts-command.md) | ports | neskor | M | T2 | done | COMMIT |
 | T4 | [Add the fingerprint and changed commands](./fingerprint-and-changed-commands.md) | ports | neskor | S | T3 | done | COMMIT |
 | T5 | [Cut a note to its title and thought and split a long text](./cut-thought-and-split-parts.md) | domain | neskor | S | T2 | done | COMMIT |
-| T6 | [Apply the result limit after exclusions](./result-limit-after-exclusions.md) | domain | neskor | S | — | todo | — |
+| T6 | [Apply the result limit after exclusions](./result-limit-after-exclusions.md) | domain | neskor | S | — | done | COMMIT |
 | T7 | [Add qmd.mjs related for a note searched whole](./related-command-whole-note.md) | ports | neskor | M | T3, T5, T6 | todo | — |
 | T8 | [Search a too-long note in parts and name what is skipped](./related-long-note-parts.md) | ports | neskor | S | T7 | todo | — |
 | T9 | [Write the link skill up to the numbered proposal](./link-skill-find-and-propose.md) | app | neskor | M | T4, T7 | todo | — |

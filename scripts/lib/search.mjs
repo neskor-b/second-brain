@@ -38,17 +38,23 @@ const relativePath = (file) => {
   return file.slice(ROOT.length);
 };
 
-/** qmd's JSON rows, best first, as the contract's results; a leftover trial sample is left out. */
-export const shapeResults = (rows) =>
-  rows
+/**
+ * qmd's JSON rows, best first, as the contract's results, without the `excluded` paths and leftover
+ * trial samples. `eligible` counts the rows that could have been results, before the limit.
+ */
+export const eligibleResults = (rows, excluded = new Set()) => {
+  const eligible = rows
     .map((row) => ({
       path: relativePath(row.file),
       title: row.title,
       score: row.score,
       snippet: (row.snippet ?? "").replace(SNIPPET_HEADER, "").trimEnd(),
     }))
-    .filter((result) => !isSample(result.path))
-    .slice(0, RESULT_LIMIT);
+    .filter((result) => !isSample(result.path) && !excluded.has(result.path));
+  return { results: eligible.slice(0, RESULT_LIMIT), eligible: eligible.length };
+};
+
+export const shapeResults = (rows) => eligibleResults(rows).results;
 
 // qmd echoes the start of each typed line in a tree. Those are the user's words, not qmd's, and
 // may quote any message below.

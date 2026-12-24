@@ -112,7 +112,7 @@
         "tests/search.test.mjs"
       ],
       "file": "docs/features/link-command/tasks/result-limit-after-exclusions.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",

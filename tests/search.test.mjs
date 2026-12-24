@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { missingEvidence, queryLine, shapeResults } from "../scripts/lib/search.mjs";
+import { eligibleResults, missingEvidence, queryLine, shapeResults } from "../scripts/lib/search.mjs";
 
 const row = (path, { score = 0.5, title = "Title", snippet = "@@ -1,1 @@ (0 before, 0 after)\nText" } = {}) => ({
   docid: "#abc",
@@ -132,4 +132,22 @@ test("a text that failed to embed makes the search partial", () => {
   // qmd echoes the thought in its query tree; that is not a failure.
   const echoed = "├─ Embedding error handling in my service\n└─ wait...Embedding error again";
   assert.equal(missingEvidence({ rows, stderr: echoed, hasNotes: true }), null);
+});
+
+const paths = (names) => names.map((name) => `notes/${name}.md`);
+
+test("excluded paths are dropped before the five-result limit, and the eligible are counted", () => {
+  const rows = paths([..."abcdefgh"]).map((path) => row(path));
+  const { results, eligible } = eligibleResults(rows, new Set(paths(["a", "c"])));
+  assert.deepEqual(
+    results.map((result) => result.path),
+    paths(["b", "d", "e", "f", "g"]),
+  );
+  assert.equal(eligible, 6);
+});
+
+test("with every row excluded nothing is eligible, and a trial sample never is", () => {
+  const rows = [row(`notes/${SAMPLE}`), row("notes/a.md")];
+  assert.deepEqual(eligibleResults(rows, new Set(["notes/a.md"])), { results: [], eligible: 0 });
+  assert.equal(eligibleResults(rows).eligible, 1);
 });
