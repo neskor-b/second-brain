@@ -10,7 +10,8 @@ attachments/    Images and other attachments
 _system/        Vault marker, agreements, style profile and Difficulties record
 ```
 
-`vault-setup` creates these. Do not add topic trees (frontend, management and so on): subjects
+`vault-setup` creates these, except the Difficulties record, which a review creates with its first
+entry. Do not add topic trees (frontend, management and so on): subjects
 overlap through links and maps.
 
 Use readable thought titles as file names, without numeric prefixes. Avoid characters the file

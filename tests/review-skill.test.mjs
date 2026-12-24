@@ -230,3 +230,22 @@ test("AC-12 an empty or missing record leads to an ordinary review and no new fi
     /record is missing or has no entries.*say that nothing is recorded.*offer an ordinary review.*do not create the file/i,
   ]);
 });
+
+test("AC-01 Navigation notes can still be offered as a starting point", () => {
+  matches(rules("Choosing what to review"), [
+    /navigation notes can be offered as a starting point; apart from them, only permanent notes are offered or count/i,
+  ]);
+});
+
+test("AC-02 a named or recorded note is never swapped for another", () => {
+  matches(rules("The Review question"), [
+    /a note the user named, or one from the difficulties record, is never swapped: stay on it and ask for the application/i,
+  ]);
+});
+
+test("the vault layout does not credit vault-setup with the Difficulties record", () => {
+  assert.match(
+    flat(read("zettelkasten/references/notes.md")),
+    /`vault-setup` creates these, except the difficulties record, which a review creates with its first entry/i,
+  );
+});

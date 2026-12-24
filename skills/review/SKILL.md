@@ -34,8 +34,9 @@ folder.
 - **A note named:** open it. If no note matches the name, say so and offer to treat it as a subject.
   If several match, tell them apart without titles that state a thought.
 
-A permanent note has `type: permanent` and `status: permanent`; a Draft has `status: draft`. Only
-permanent notes are offered or count as notes on a subject. Choose the note yourself; do not
+A permanent note has `type: permanent` and `status: permanent`; a Draft has `status: draft`.
+Navigation notes can be offered as a starting point; apart from them, only permanent notes are
+offered or count as notes on a subject. Choose the note yourself; do not
 list the titles you choose from. If there is no permanent note on the subject, or none at all, say
 so, offer other subjects if there are any, and ask no question from your own knowledge.
 
@@ -53,7 +54,8 @@ contents of what you read while preparing the question.
 
 Do not ask about a thought already stated in this conversation, including through a link in a shown
 note, a Navigation note or a proposal: pick another note or ask for an application beyond what was
-shown.
+shown. A note the user named, or one from the Difficulties record, is never swapped: stay on it and
+ask for the application.
 
 If the user says they do not remember or ask to see the note, give a hint or show the note, as they
 choose, and do not treat the thought as recalled.
