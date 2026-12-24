@@ -1,0 +1,63 @@
+---
+status: Pending
+feature: link-command
+updated_at: "2026-12-24"
+---
+
+# Verification — link-command
+
+**One target is missed: search time (see [Timing](#timing)). No host run has been done.**
+
+## Real-qmd tests
+
+`node --test tests/qmd-related.integration.test.mjs`, with the real `qmd` and the three models, on an
+invented Ukrainian vault (`tests/fixtures/link-command`). Three of three passed.
+
+| What | Observed |
+|---|---|
+| Linked notes (wikilink, encoded Markdown link, embed, backlink, property link) | none proposed; five candidates; the navigation note took no place |
+| 45 linked near-copies and 6 unrelated notes | 0 eligible within reach; shortfall `{ fewestEligible: 0, eligibleNotes: 6 }` |
+| A note too long to search whole, with one unsplittable 400-sentence paragraph | 6 parts searched, that paragraph named as skipped |
+
+With the exclusion of linked notes deliberately removed, the first two tests failed; the script was
+then restored.
+
+**Different but related notes (spec §8).** For the fixture's named note, four of the five unlinked,
+differently worded related notes were among the five candidates (the fifth place went to an unrelated
+note). The vault is small (about 20 notes), so this does not settle the question for a real vault.
+
+## Timing
+
+`node experiments/link-command/latency.mjs <empty-dir>` on an Apple M3 Pro, 36 GB, 200 notes plus 21
+named notes. First index, trial included: 54.0 s.
+
+| Measure | Target (spec §6) | Result |
+|---|---|---|
+| `related`, note of 3,846 to 3,994 characters, nothing changed, 20 runs | p95 ≤ 20 s | **missed: p95 37.6 s**; runs from 22.0 to 41.0 s; each searched whole |
+| `related` after all 200 notes changed | progress at least every 30 s | met: 34.6 s in total, longest wait 15.0 s |
+| A note of 15,883 characters (information only) | none | 347 s, 100 parts searched, 0 skipped, longest wait 9.3 s |
+
+- Every one of the 20 timed runs was over 20 s, so this is not an outlier. Where the time goes was
+  not measured.
+- A too-long text is cut at all its paragraphs at once (contract: headings, then paragraphs), so a
+  long note without headings costs one search per paragraph, each adding up to five candidates.
+
+## Note files before and after
+
+The integration test compares every file of the fixture vault outside `.qmd/` before and after
+`facts` and `related`: unchanged. The script tests do the same for `facts`, `fingerprint`, `changed`
+and `related`. Writing is done by the agent following the skill, so "0 note files changed without an
+approved item" is **not verified** for a real run.
+
+## Not verified
+
+- Any run of the `link` skill in Claude Code or Codex: skill choice between `link` and
+  `zettelkasten`, judgement of connections, the proposal, approval, writing, the word-search consent
+  and relaying progress. The skill-text tests only pin what the skill says. Deferred to
+  [roadmap](../../roadmap.md) step 9.
+- The metrics of spec §7, which need a real vault.
+
+## Known limits
+
+- Only `#` headings are read. A section under an underlined (`===` / `---`) heading cannot be named
+  in `skipHeadings`, so it is searched with the thought.

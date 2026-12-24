@@ -9,8 +9,8 @@ files_hint: ["tests/fixtures/link-command", "tests/qmd-related.integration.test.
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T12 — Test candidates on a linked fixture vault and time the search

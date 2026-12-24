@@ -19,6 +19,6 @@
 | T9 | [Write the link skill up to the numbered proposal](./link-skill-find-and-propose.md) | app | neskor | M | T4, T7 | done | COMMIT |
 | T10 | [Add approval, change check and writing to the link skill](./link-skill-approve-and-write.md) | app | neskor | S | T4, T9 | done | COMMIT |
 | T11 | [State the boundary with link in the zettelkasten skill and README](./zettelkasten-boundary.md) | app | neskor | S | T10 | done | COMMIT |
-| T12 | [Test candidates on a linked fixture vault and time the search](./linked-fixture-and-timing.md) | tests | neskor | M | T8 | todo | — |
+| T12 | [Test candidates on a linked fixture vault and time the search](./linked-fixture-and-timing.md) | tests | neskor | M | T8 | done | COMMIT |
 
 **Total:** 12 tasks, ~9 person-days.
