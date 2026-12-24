@@ -54,5 +54,6 @@ notes. Change it only when actual feedback changes the evidence, and list that c
 proposal.
 
 Reconcile stale paths by `id`. Drop deleted or disqualified notes and lower the counter; below 10,
-return to guided mode. A materially changed reference needs reconfirmation. A high counter never
+return to guided mode. A changed claim or explanation follows
+[Changing an Accepted note](../SKILL.md#changing-an-accepted-note). A high counter never
 replaces missing evidence. In a shared vault, ask whose profile applies.
