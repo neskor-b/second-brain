@@ -8,6 +8,11 @@ import { decode, fold, hasPlace, indexFiles, parseLinks, readNote, resolveTarget
 import { vaultPath } from "./lib/vault-path.mjs";
 import { linkedRefusal, MARKER_PATH, readMarker } from "./lib/vault-state.mjs";
 
+// The most bytes one page prints, chosen to stay under what Claude Code and Codex show whole of a
+// command's output. Not yet measured on either host (vault-health api-sync-report OQ-1).
+const PAGE_BYTES = 8000;
+const FINDINGS = ["unchecked", "broken", "ambiguous", "orphans"];
+
 const byCode = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const isNote = (path) => path.toLowerCase().endsWith(".md");
 // A missing target with one of these endings is a file; with any other, a note whose name has a dot.
@@ -191,6 +196,55 @@ function check(vault) {
   };
 }
 
+const size = (value) => Buffer.byteLength(JSON.stringify(value));
+
+// Fills pages in the report's order. A broken group goes link by link and repeats its fields on the
+// next page. An entry too large for any page gets one of its own rather than being cut.
+function paginate(report, envelope) {
+  const empty = () => ({ unchecked: [], broken: [], ambiguous: [], orphans: [] });
+  const pages = [empty()];
+  let used = envelope;
+
+  const place = (cost) => {
+    if (used + cost() > PAGE_BYTES && used > envelope) {
+      pages.push(empty());
+      used = envelope;
+    }
+    used += cost();
+    return pages.at(-1);
+  };
+
+  for (const kind of FINDINGS) {
+    if (kind !== "broken") {
+      for (const item of report[kind]) place(() => size(item) + 1)[kind].push(item);
+      continue;
+    }
+    for (const { links, ...group } of report.broken) {
+      let part;
+      for (const link of links) {
+        const open = () => part !== undefined && pages.at(-1).broken.includes(part);
+        const page = place(() => size(link) + 1 + (open() ? 0 : size({ ...group, links: [] }) + 1));
+        if (!page.broken.includes(part)) {
+          part = { ...group, links: [] };
+          page.broken.push(part);
+        }
+        part.links.push(link);
+      }
+    }
+  }
+  return pages;
+}
+
+function pageOf(report, number) {
+  const { vault, complete, healthy, counts } = report;
+  const summary = (page, pages) => ({ vault, page, pages, complete, healthy, counts });
+  const nothing = Object.fromEntries(FINDINGS.map((kind) => [kind, []]));
+  // Measured with the widest page numbers, and the newline that ends the output.
+  const envelope = size({ ...summary(999_999, 999_999), ...nothing }) + 1;
+  const pages = paginate(report, envelope);
+  return { ...summary(number, pages.length), ...(pages[number - 1] ?? nothing) };
+}
+
 const usage = () => new CliError("cli.usage: health.mjs <vault> [--page N]", 2);
 
 function parse([path, ...flags]) {
@@ -201,6 +255,6 @@ function parse([path, ...flags]) {
 }
 
 await runMain(async (args) => {
-  const { path } = parse(args);
-  printJson(check(vaultPath(path)));
+  const { path, page } = parse(args);
+  printJson(pageOf(check(vaultPath(path)), page));
 });

@@ -138,7 +138,7 @@
         "tests/health.test.mjs"
       ],
       "file": "docs/features/vault-health/tasks/report-pages.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T8",

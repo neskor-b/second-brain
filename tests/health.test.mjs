@@ -258,3 +258,74 @@ test("a vault with nothing to report is healthy and says how many notes were che
   assert.deepEqual(result.orphans, []);
   assert.equal(report(vault()).healthy, true);
 });
+
+const pages = (dir) => {
+  const first = report(dir);
+  return [first, ...Array.from({ length: first.pages - 1 }, (_, i) => report(dir, "--page", String(i + 2)))];
+};
+
+// A vault whose report cannot fit on one page: one very large broken group, and many of everything else.
+function large() {
+  const notes = { "notes/many.md": "[[Gone]]\n".repeat(300), "notes/x/Twin.md": "", "notes/y/Twin.md": "" };
+  for (let i = 0; i < 150; i++) {
+    notes[`notes/lone ${String(i).padStart(3, "0")} Ї.md`] = `[[Missing ${i}]] [[Twin]]`;
+  }
+  return vault(notes);
+}
+
+const findings = (all) => ({
+  broken: all.flatMap((page) => page.broken.flatMap(({ links, ...group }) => links.map((found) => ({ group, found })))),
+  ambiguous: all.flatMap((page) => page.ambiguous),
+  orphans: all.flatMap((page) => page.orphans),
+});
+
+test("a long report comes in pages that each fit and together hold every finding once", () => {
+  const dir = large();
+  const all = pages(dir);
+  assert.ok(all.length > 3, `${all.length} pages`);
+  for (const [i, page] of all.entries()) {
+    assert.equal(page.page, i + 1);
+    assert.equal(page.pages, all.length);
+    assert.deepEqual(page.counts, all[0].counts);
+    assert.equal(page.complete, true);
+    assert.equal(page.healthy, false);
+    const bytes = Buffer.byteLength(health(dir, "--page", String(i + 1)).stdout);
+    assert.ok(bytes <= 8000, `page ${i + 1} has ${bytes} bytes`);
+  }
+  const { counts } = all[0];
+  const { broken, ambiguous, orphans } = findings(all);
+  assert.equal(broken.length, counts.broken.note);
+  assert.equal(counts.broken.note, 450);
+  assert.equal(ambiguous.length, 150);
+  assert.equal(orphans.length, counts.orphans);
+  for (const list of [broken, ambiguous, orphans]) {
+    assert.equal(new Set(list.map((item) => JSON.stringify(item))).size, list.length);
+  }
+  assert.equal(broken.filter((item) => item.group.target === "Gone").length, 300);
+  assert.ok(all.filter((page) => page.broken.some((group) => group.target === "Gone")).length > 1);
+});
+
+test("an unchanged vault gives the same pages", () => {
+  const dir = large();
+  assert.equal(health(dir, "--page", "2").stdout, health(dir, "--page", "2").stdout);
+});
+
+test("unchecked entries are paged too", () => {
+  const dir = vault();
+  mkdirSync(join(dir, "notes"));
+  for (let i = 0; i < 200; i++) symlinkSync(join(dir, "nowhere"), join(dir, `notes/broken link ${i}.md`));
+  const all = pages(dir);
+  assert.ok(all.length > 1);
+  assert.equal(all.flatMap((page) => page.unchecked).length, 200);
+});
+
+test("a short report is one page, and a page past the last is empty", () => {
+  const dir = vault({ "notes/a.md": "[[gone]]" });
+  assert.equal(report(dir).pages, 1);
+  assert.equal(report(vault()).pages, 1);
+  const past = report(dir, "--page", "3");
+  assert.equal(past.page, 3);
+  assert.equal(past.pages, 1);
+  assert.equal(past.counts.broken.note, 1);
+  assert.deepEqual([past.unchecked, past.broken, past.ambiguous, past.orphans], [[], [], [], []]);
+});

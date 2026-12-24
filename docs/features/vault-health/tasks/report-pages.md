@@ -9,8 +9,8 @@ files_hint: ["scripts/health.mjs", "tests/health.test.mjs"]
 owner: "neskor"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Split a long report into pages
