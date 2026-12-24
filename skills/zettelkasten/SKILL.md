@@ -1,6 +1,6 @@
 ---
 name: zettelkasten
-description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts, build navigation notes and review what was learned. Use it before any change to an existing note in the vault, however small (a word, a typo, a link). Use when the user wants to capture, understand, connect or revisit ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this", "quiz me on my notes"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
+description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts and build navigation notes. Use it before any change to an existing note in the vault, however small (a word, a typo, a link). Use when the user wants to capture, understand or connect ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
 ---
 
 # Zettelkasten
@@ -28,9 +28,12 @@ say so. The exception: they can only tighten, never remove, approval before writ
 conditions of direct mode. Do not assume memory across sessions.
 
 Read [note conventions](references/notes.md) before creating or revising a note,
-[workflows](references/workflows.md) for guided and direct mode, maintenance and review, and
+[workflows](references/workflows.md) for guided and direct mode and maintenance, and
 [style calibration](references/style-calibration.md) before using direct mode or recording style
 evidence. These paths are relative to this skill's folder.
+
+When the user asks to review, be quizzed on or recall their notes, follow
+[the review skill](../review/SKILL.md) instead.
 
 ## Mode and approval
 
@@ -148,11 +151,27 @@ For notes built on the user's own explanation, then show each such note's writte
 and ask in one question that names all of them, each with the explanatory form you would record for
 it, or says that it fits none, whether they accept the resulting wording and whether to record that
 in the style profile. The question names the profile change, so it is the proposal
-for that record: an explicit yes covers both. Without it a note does not count as accepted and the
-profile stays as it is.
+for that record: an explicit yes covers both. Without it a newly written note does not count as
+accepted and the profile stays as it is.
 
 For the trial note, show its written text or its path, name the explanatory form it covers, and ask
 whether they accept it as understandable and in their style and whether to record it as the trial in
-the style profile. One explicit yes covers both; without it nothing changes. It never counts towards
-the 10. See
+the style profile. One explicit yes covers both; without it a first-time trial changes nothing. It
+never counts towards the 10. See
 [style calibration](references/style-calibration.md) for what to record.
+
+## Changing an Accepted note
+
+An Accepted note is one listed in the style profile's accepted examples. When a change alters what an
+Accepted note claims or how it explains it, the proposal says so and lists removing its row and
+lowering `accepted_notes`, in the same approved write as the change. The two cannot be split: if the
+removal is not approved, do not write the change to the claim or explanation, and say why.
+
+After writing, show the new wording or its path and ask whether they accept it. As in
+[After writing](#after-writing), the question names the record, its explanatory form and the counter
+change, so one yes covers both; record it again only on an explicit yes. Without one it does not
+count.
+
+For the trial note only its record is removed: the counter is unchanged, and direct mode closes for
+the forms it covered until an explicit yes. A change that leaves the claim and the explanation as
+they were, such as a typo or a link, means the record stays.

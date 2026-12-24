@@ -1,0 +1,179 @@
+{
+  "slug": "review-command",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Create the review skill with its triggers and vault check",
+      "layer": "ports",
+      "deps": [],
+      "acs": [
+        "AC-04",
+        "AC-08"
+      ],
+      "dod": "`tests/review-skill.test.mjs` checks the description triggers, the vault rule, the untrusted-content rule and that the referenced base file and sections exist, and passes; `tests/skeleton.test.mjs` passes for the new skill folder; `npm run check` passes.",
+      "files_hint": [
+        "skills/review/",
+        "tests/review-skill.test.mjs"
+      ],
+      "file": "docs/features/review-command/tasks/create-review-skill.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Add the rules for choosing what to review",
+      "layer": "app",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03"
+      ],
+      "dod": "the new checks for AC-01 and AC-03 in `tests/review-skill.test.mjs` pass; `npm run check` passes.",
+      "files_hint": [
+        "skills/review/SKILL.md",
+        "tests/review-skill.test.mjs"
+      ],
+      "file": "docs/features/review-command/tasks/choose-what-to-review.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Add the Review question, Draft and hint rules",
+      "layer": "app",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "the new checks for AC-02, AC-05, AC-06 and AC-07 in `tests/review-skill.test.mjs` pass; `npm run check` passes.",
+      "files_hint": [
+        "skills/review/SKILL.md",
+        "tests/review-skill.test.mjs"
+      ],
+      "file": "docs/features/review-command/tasks/ask-without-giving-the-thought-away.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Add the rules for comparing the Attempt with the note",
+      "layer": "app",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-09"
+      ],
+      "dod": "the new checks for AC-09 in `tests/review-skill.test.mjs` pass; `npm run check` passes.",
+      "files_hint": [
+        "skills/review/SKILL.md",
+        "tests/review-skill.test.mjs"
+      ],
+      "file": "docs/features/review-command/tasks/compare-the-attempt-with-the-note.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Add recording of Learning difficulties",
+      "layer": "app",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-11"
+      ],
+      "dod": "the new checks for AC-10 and AC-11 in `tests/review-skill.test.mjs` pass; `npm run check` passes.",
+      "files_hint": [
+        "skills/review/SKILL.md",
+        "tests/review-skill.test.mjs"
+      ],
+      "file": "docs/features/review-command/tasks/record-learning-difficulties.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Add reviewing from the Difficulties record and removing entries",
+      "layer": "app",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "the new checks for AC-12, AC-13 and AC-14 in `tests/review-skill.test.mjs` pass; `npm run check` passes.",
+      "files_hint": [
+        "skills/review/SKILL.md",
+        "tests/review-skill.test.mjs"
+      ],
+      "file": "docs/features/review-command/tasks/review-and-close-difficulties.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Add proposing a correction to a note from a review",
+      "layer": "app",
+      "deps": [
+        "T4",
+        "T8"
+      ],
+      "acs": [
+        "AC-15",
+        "AC-16"
+      ],
+      "dod": "the new checks for AC-15 and AC-16 in `tests/review-skill.test.mjs` pass; `npm run check` passes.",
+      "files_hint": [
+        "skills/review/SKILL.md",
+        "tests/review-skill.test.mjs"
+      ],
+      "file": "docs/features/review-command/tasks/correct-a-note-from-a-review.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Require re-confirmation when an Accepted note changes its claim or explanation",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-17"
+      ],
+      "dod": "the new and updated checks in `tests/skill-references.test.mjs` pass; `npm run check` passes.",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "skills/zettelkasten/references/style-calibration.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/review-command/tasks/re-confirm-a-changed-accepted-note.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Hand review requests from the base skill to the review skill",
+      "layer": "wiring",
+      "deps": [
+        "T3",
+        "T5",
+        "T8"
+      ],
+      "acs": [
+        "AC-08"
+      ],
+      "dod": "the handoff and description checks in `tests/review-skill.test.mjs` and the remaining `tests/skill-references.test.mjs` checks pass, and no review rule remains in `skills/zettelkasten/`; `npm run check` passes.",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "skills/zettelkasten/references/workflows.md",
+        "tests/skill-references.test.mjs",
+        "tests/review-skill.test.mjs",
+        "README.md"
+      ],
+      "file": "docs/features/review-command/tasks/hand-review-requests-to-the-review-skill.md",
+      "status": "done"
+    }
+  ]
+}

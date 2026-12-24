@@ -195,4 +195,4 @@ Verification scenarios run on a separate test vault and do not count towards the
 - [x] AC-10b and AC-11: the skill does not say that the trial note is written without an explanation, or that Direct mode applies only when explicitly asked for. Closed 2026-12-23: T7.
 - [x] AC-02b, AC-04 and AC-12: the skill does not state the disagreement outcome, the dropped-link rule or the single yes for acceptance and recording. Closed 2026-12-23: T2, T4, T5.
 - [x] AC-10: the skill asks for an adequate set of references but sets no minimum per explanatory form. Closed 2026-12-23: T6.
-- [ ] Where are learning difficulties recorded, and what shows that a style reference changed materially? Default now: undefined, settle with the review command. — owner: neskor, due: before the review command's spec
+- [x] Where are learning difficulties recorded, and what shows that a style reference changed materially? Default now: undefined, settle with the review command. — owner: neskor, due: before the review command's spec. Closed 2026-12-24 by the [review-command spec](../review-command/spec.md): AC-10 to AC-14 and AC-17.
