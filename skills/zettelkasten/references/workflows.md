@@ -52,6 +52,4 @@ independently useful ideas. An isolated note may stay isolated. A useful cluster
 
 ## Learning review
 
-When asked to review, ask for recall before showing the explanation, or offer prediction,
-comparison, application or a counterexample. Adapt to time and subject. No mandatory quiz or spaced
-repetition. Record learning difficulties only when asked.
+For any request to review notes, follow [the review skill](../../review/SKILL.md).

@@ -132,7 +132,7 @@ test("an accepted note needs the written wording shown and one yes for all the n
     after,
     /names all of them, each with the explanatory form you would record for it, or says that it fits none/i,
   );
-  assert.match(after, /without it (a|the) note does not count as accepted and the profile stays as it is/i);
+  assert.match(after, /without it a newly written note does not count as accepted and the profile stays as it is/i);
 });
 
 test("the skill description covers editing an existing note, however small", () => {
@@ -191,8 +191,6 @@ const kept = [
   ["AC-13 map", "references/notes.md", /framing question, selected real links and explained reading routes/],
   ["AC-13 source", "references/notes.md", /title, locator, version or context.*Do not copy full texts/],
   ["AC-14 unread source", "references/workflows.md", /say so and use the supplied text without claiming verification/],
-  ["AC-15 recall first", "references/workflows.md", /ask for recall before showing the explanation/],
-  ["AC-15 difficulties", "references/workflows.md", /Record learning difficulties only when asked/],
   ["AC-01 approval", "SKILL.md", /Wait for approval of that concrete list, then write only what was approved/],
   ["AC-01 proposal", "SKILL.md", /Both modes need a short proposal before any write/],
   ["AC-01 properties", "SKILL.md", /Check the changed files: properties, a unique new `id`, link targets/],
@@ -298,7 +296,7 @@ test("the trial note is shown with its form before one yes accepts and records i
   const after = skillRules("After writing");
   assert.match(
     after,
-    /for the trial note, show its written text or its path, name the explanatory form it covers.*one explicit yes covers both.*without it nothing changes/i,
+    /for the trial note, show its written text or its path, name the explanatory form it covers.*one explicit yes covers both.*without it a first-time trial changes nothing/i,
   );
 });
 
@@ -530,4 +528,22 @@ test("the zettelkasten skill leaves connection requests to link and keeps both a
 test("the README names the link skill", () => {
   const readme = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "README.md"), "utf8");
   assert.match(readme.replace(/\s+/g, " "), /`link` .*connections .*approve/i);
+});
+
+test("AC-17 a change to an Accepted note's claim or explanation drops its record until a new yes", () => {
+  const rule = skillRules("Changing an Accepted note");
+  for (const pattern of [
+    /alters what an accepted note claims or how it explains it/i,
+    /proposal says so and lists removing its row .*lowering `accepted_notes`.*same approved write/i,
+    /after writing, show the new wording.*ask whether they accept it.*record it again only on an explicit yes/i,
+    /cannot be split.*not approved.*do not write the change to the claim or explanation.*say why/i,
+    /question names the record, its explanatory form and the counter change.*one yes covers both/i,
+    /without (it|one) .*does not count/i,
+    /trial note.*only its record is removed.*counter is unchanged.*direct mode closes for the forms it covered/i,
+    /leaves the claim and the explanation as they were.*record stays/i,
+  ]) {
+    assert.match(rule, pattern);
+  }
+  assert.match(calibration(), /\[changing an accepted note\]\(\.\.\/SKILL\.md#changing-an-accepted-note\)/i);
+  assert.doesNotMatch(calibration(), /materially changed reference needs reconfirmation/i);
 });
