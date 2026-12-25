@@ -67,7 +67,13 @@ again.
 ## Related-note search
 
 Before every proposal that creates or updates a note, search the vault for related notes by meaning,
-one run per candidate thought, one after another, never two at once:
+one run per candidate thought, one after another, never two at once.
+
+There is one exception: a change that only repairs a broken or ambiguous link needs no related-note
+search. That covers pointing the link at another target and turning it into plain text with the same
+words. Creating a missing note, or changing any other text, follows every usual rule, search included.
+
+The search command:
 
 ```bash
 node "<skill-folder>/../../scripts/qmd.mjs" search "<vault>" <<'SECOND_BRAIN_THOUGHT'

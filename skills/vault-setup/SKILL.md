@@ -1,6 +1,6 @@
 ---
 name: vault-setup
-description: Create a new Second Brain vault or repair an existing one - layout, vault agreements, style profile and proven semantic search. Use when the user asks to set up, create, initialise, check or repair their Zettelkasten vault (for example "налаштуй сховище", "set up my vault", "fix vault search").
+description: Create a new Second Brain vault or repair an existing one - layout, vault agreements, style profile and proven semantic search. Use when the user asks to set up, create, initialise, check or repair their Zettelkasten vault (for example "налаштуй сховище", "set up my vault", "fix vault search"). Not for broken links or orphan notes in the notes (use vault-health).
 ---
 
 # Vault setup
