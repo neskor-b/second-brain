@@ -1,0 +1,364 @@
+{
+  "slug": "vault-health",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Extract links from one note and skip code",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-07"
+      ],
+      "dod": "`tests/links.test.mjs` passes with a case for every rule of the «What is a link» convention, code cases included.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/link-extraction.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Resolve a link target against the vault file list",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-07"
+      ],
+      "dod": "`tests/links.test.mjs` passes for name, path, ambiguous, outside, case, Unicode-form and encoded-target cases.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/name-matching.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Read headings, blocks, aliases and draft status of a note",
+      "layer": "domain",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-08",
+        "AC-04"
+      ],
+      "dod": "`tests/links.test.mjs` passes for headings, nested headings, block ids, alias forms and draft status.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/places-and-aliases.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Add the health command: preconditions, vault walk and unchecked files",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-06",
+        "AC-13",
+        "AC-14",
+        "AC-15"
+      ],
+      "dod": "`tests/health.test.mjs` passes for every error code, the unchecked cases and an unchanged vault snapshot after success and refusal.",
+      "files_hint": [
+        "scripts/health.mjs",
+        "tests/health.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/health-command-reading.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Report broken and ambiguous links",
+      "layer": "app",
+      "deps": [
+        "T3",
+        "T4"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-08",
+        "AC-07"
+      ],
+      "dod": "`tests/health.test.mjs` passes for every broken kind, grouping, ambiguity, alias holders and no finding on valid links.",
+      "files_hint": [
+        "scripts/health.mjs",
+        "tests/health.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/link-findings.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Report orphan notes and the healthy verdict",
+      "layer": "app",
+      "deps": [
+        "T5"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-09",
+        "AC-06"
+      ],
+      "dod": "`tests/health.test.mjs` passes for orphan, draft, connection and healthy or incomplete cases.",
+      "files_hint": [
+        "scripts/health.mjs",
+        "tests/health.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/orphans-and-verdict.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Split a long report into pages",
+      "layer": "ports",
+      "deps": [
+        "T6"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-09"
+      ],
+      "dod": "`tests/health.test.mjs` passes proving each finding is on exactly one page and no page exceeds the limit.",
+      "files_hint": [
+        "scripts/health.mjs",
+        "tests/health.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/report-pages.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Prove the quality targets with fixture vaults and a timed run",
+      "layer": "tests",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-08",
+        "AC-09",
+        "AC-13"
+      ],
+      "dod": "`npm test` passes with both fixture vaults (0 false findings, 100% seeded found) and the 1,000-note run within 5 s.",
+      "files_hint": [
+        "tests/fixtures/vault-health/",
+        "tests/health.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/acceptance-fixtures-and-timing.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Add the vault-health skill that runs the check and presents the report",
+      "layer": "app",
+      "deps": [
+        "T4"
+      ],
+      "acs": [
+        "AC-06",
+        "AC-09",
+        "AC-13",
+        "AC-14",
+        "AC-15"
+      ],
+      "dod": "Text tests in `tests/skill-references.test.mjs` for the report rules pass and `npm run validate` accepts the new skill.",
+      "files_hint": [
+        "skills/vault-health/",
+        "skills/vault-setup/SKILL.md",
+        "tests/skill-references.test.mjs",
+        "README.md"
+      ],
+      "file": "docs/features/vault-health/tasks/vault-health-skill-report.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Add the link-repair exception to the zettelkasten rules",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-10",
+        "AC-12"
+      ],
+      "dod": "New and existing tests in `tests/skill-references.test.mjs` pass, including one for the exception and its limits.",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "skills/zettelkasten/references/workflows.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/zettelkasten-link-repair-exception.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "Add the repair flow to the vault-health skill",
+      "layer": "app",
+      "deps": [
+        "T9",
+        "T10"
+      ],
+      "acs": [
+        "AC-10",
+        "AC-11",
+        "AC-12",
+        "AC-16"
+      ],
+      "dod": "Text tests in `tests/skill-references.test.mjs` for proposal, asking, re-read and the orphan answer pass.",
+      "files_hint": [
+        "skills/vault-health/",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/vault-health-skill-repair.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Fix how code blocks and lists are read",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-07",
+        "AC-01",
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "Each of findings F1, F2, F10 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs",
+        "tests/fixtures/vault-health/valid/"
+      ],
+      "file": "docs/features/vault-health/tasks/review-block-reading.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Fix how inline links are read",
+      "layer": "domain",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Each of findings F3, F4, F5, F7, F9, F11 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-inline-links.md",
+      "status": "done"
+    },
+    {
+      "id": "T14",
+      "title": "Fix how the command treats what it cannot read",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-06",
+        "AC-14"
+      ],
+      "dod": "Each of findings F6, F13 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/health.mjs",
+        "tests/health.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-unreadable-files.md",
+      "status": "done"
+    },
+    {
+      "id": "T15",
+      "title": "Close the two gaps in the skill instructions",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-10",
+        "AC-14"
+      ],
+      "dod": "Each of findings F12, F14 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "skills/vault-health/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-skill-gaps.md",
+      "status": "done"
+    },
+    {
+      "id": "T16",
+      "title": "Stop a parenthesised destination from hanging the check",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-06"
+      ],
+      "dod": "Each of findings N1 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-parenthesised-destination.md",
+      "status": "done"
+    },
+    {
+      "id": "T17",
+      "title": "Fix how math is read",
+      "layer": "domain",
+      "deps": [
+        "T16"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-05",
+        "AC-07",
+        "AC-09"
+      ],
+      "dod": "Each of findings N2, N3, N4 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "scripts/lib/links.mjs",
+        "tests/links.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-math-reading.md",
+      "status": "done"
+    },
+    {
+      "id": "T18",
+      "title": "Forbid reading an outside target during repair",
+      "layer": "app",
+      "deps": [],
+      "acs": [
+        "AC-10"
+      ],
+      "dod": "Each of findings N5 has a test that failed before the fix; `npm run check` passes.",
+      "files_hint": [
+        "skills/vault-health/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/vault-health/tasks/review-outside-target.md",
+      "status": "done"
+    }
+  ]
+}

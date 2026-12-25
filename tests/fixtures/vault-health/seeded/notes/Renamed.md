@@ -1,0 +1,6 @@
+---
+aliases:
+  - Old name
+---
+
+[[Target]]

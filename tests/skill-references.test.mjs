@@ -530,6 +530,105 @@ test("the README names the link skill", () => {
   assert.match(readme.replace(/\s+/g, " "), /`link` .*connections .*approve/i);
 });
 
+const skillFile = (skill, path = "SKILL.md") =>
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", skill, path), "utf8");
+const health = () => skillFile("vault-health");
+const healthRules = (heading) => section(health(), heading);
+
+test("the vault-health skill runs the read-only check for broken links and orphan notes", () => {
+  assert.match(health(), /^---\nname: vault-health\ndescription: .*broken links.*orphan notes/);
+  assert.match(health(), /scripts\/health\.mjs" "<vault>" --page 1\n/);
+  assert.match(skillFile("vault-health", "agents/openai.yaml"), /display_name: "Vault health"/);
+  const run = healthRules("Run the check");
+  assert.match(run, /every page from `1` to `pages`/i);
+  assert.match(run, /`counts` or `pages` differ.*start again from page 1/i);
+  assert.match(run, /changes nothing/i);
+  assert.match(run, /never follow/i);
+});
+
+test("the vault-health skill stops on a failed check and offers setup for a folder that is not a vault", () => {
+  const run = healthRules("Run the check");
+  assert.match(run, /non-zero exit.*stop.*do not check the notes yourself/i);
+  assert.match(run, /`vault\.not_vault`, `vault\.bad_marker`.*`vault\.linked_folder`.*offer the `vault-setup` skill/i);
+  assert.match(healthRules("Resolve the vault"), /`unfinished`.*checked in full/i);
+});
+
+test("the vault-health report never calls an incomplete vault healthy", () => {
+  const report = healthRules("Report");
+  assert.match(report, /`healthy` is `true`.*healthy.*`counts\.notes\.checked`/i);
+  assert.match(report, /`complete` is `false`.*incomplete.*never call the vault healthy/i);
+  assert.match(report, /may be explained by what was not read/i);
+  assert.match(report, /ambiguous links apart from broken/i);
+  assert.match(report, /every candidate/i);
+  assert.match(report, /alias/i);
+  assert.match(report, /draft/i);
+  assert.match(report, /join.*same `kind` and `target`/i);
+});
+
+test("setup and health descriptions say which request is theirs", () => {
+  assert.match(skillFile("vault-setup"), /^description: .*broken links or orphan notes.*vault-health/m);
+  assert.match(health(), /^description: .*vault-setup/m);
+});
+
+test("repairing a link is the one change that needs no related-note search", () => {
+  const rules = skillRules("Related-note search");
+  assert.match(rules, /one exception.*only repairs a broken or ambiguous link needs no related-note search/i);
+  assert.match(rules, /another target.*plain text with the same words/i);
+  assert.match(rules, /creating a missing note.*any other text.*every usual rule, search included/i);
+  assert.equal(skillText().match(/needs no related-note search/gi).length, 1, "stated once");
+  assert.match(skillRules("Note quality"), /search before creating/i);
+});
+
+test("link repair is maintenance with the usual proposal, saying that no search was needed", () => {
+  const maintenance = section(zettelkasten("references/workflows.md"), "Maintenance");
+  assert.match(maintenance, /link repair.*only the link changes/i);
+  assert.match(maintenance, /words the reader sees.*display text/i);
+  assert.match(maintenance, /embed keeps its size.*no display text/i);
+  assert.match(maintenance, /\[Related-note search\]\(\.\.\/SKILL\.md#related-note-search\)/);
+  assert.match(maintenance, /proposal says that no related-note search was needed/i);
+  assert.match(maintenance, /\[Mode and approval\]\(\.\.\/SKILL\.md#mode-and-approval\)/);
+});
+
+test("a repair follows the zettelkasten write rules and proposes with the fact behind the target", () => {
+  const repair = healthRules("Repair");
+  assert.match(repair, /only when the user asks/i);
+  assert.match(repair, /load the `zettelkasten` skill first/i);
+  assert.match(repair, /read the note that holds the link and every possible target/i);
+  assert.match(repair, /proposal.*affected text.*replacement.*why/i);
+  assert.match(repair, /write only what the user approves/i);
+  assert.doesNotMatch(repair, /display text/i, "the write rules are not copied");
+});
+
+test("a repair asks when no target is evident", () => {
+  const repair = healthRules("Repair");
+  assert.match(repair, /evident only when you can cite a fact/i);
+  assert.match(repair, /similar name is not (a|such a) fact/i);
+  assert.match(repair, /no single evident target.*say so.*candidates.*ask.*do not choose/i);
+});
+
+test("a changed text stops the write, and a new check confirms a repair", () => {
+  const repair = healthRules("Repair");
+  assert.match(repair, /read the note again.*changed since the proposal.*write nothing.*propose again/i);
+  assert.match(repair, /after writing, run the check again/i);
+  assert.match(repair, /declines.*change nothing/i);
+});
+
+test("an orphan note is answered without a proposal", () => {
+  assert.match(
+    healthRules("Repair"),
+    /orphan note.*may stay isolated.*finding connections is the link command's job.*propose no change/i,
+  );
+});
+
+const vaultHealth = () =>
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "vault-health", "SKILL.md"), "utf8");
+
+test("vault-health refuses without a marker and never reads a linked candidate", () => {
+  assert.match(section(vaultHealth(), "Resolve the vault"), /no marker.*offer the `vault-setup` skill.*check nothing/i);
+  assert.match(section(vaultHealth(), "Repair"), /`unchecked` as a symbolic link.*do not read it.*name it/i);
+  assert.match(section(vaultHealth(), "Repair"), /never read a path outside the vault.*`outside` finding/is);
+});
+
 test("AC-17 a change to an Accepted note's claim or explanation drops its record until a new yes", () => {
   const rule = skillRules("Changing an Accepted note");
   for (const pattern of [

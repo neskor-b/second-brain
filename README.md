@@ -6,8 +6,8 @@ scripts handle deterministic mechanics; semantic search runs through the QMD CLI
 
 **Status:** early (v0.1.0). `vault-setup` creates or repairs a vault, `zettelkasten` turns your own
 explanations into approved, linked notes, `link` finds the connections of an existing note and writes
-only those you approve, and `review` asks you to recall notes before showing them; the other workflows
-arrive per [`docs/roadmap.md`](docs/roadmap.md).
+only those you approve, `review` asks you to recall notes before showing them and `vault-health` reports
+broken links and orphan notes; the other workflows arrive per [`docs/roadmap.md`](docs/roadmap.md).
 
 ## Requirements
 
