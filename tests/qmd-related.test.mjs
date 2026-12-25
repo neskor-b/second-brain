@@ -373,6 +373,26 @@ test("a block that opens with a short line still gives its text to the keyword l
   }
 });
 
+test("a block with short first and last lines still gives its text to the keyword line", () => {
+  const text = "filler ".repeat(20);
+  const callout = (i) => `> [!quote]\n> body${i}x ${text}\n> — Author`;
+  const label = (i) => `**Claim:**\nbody${i}x ${text}\nYes.`;
+  for (const block of [callout, label]) {
+    for (const count of [8, 12]) {
+      const keywords = keywordsSent(Array.from({ length: count }, (_, i) => block(i)).join("\n\n"));
+      assert.ok(keywords.length <= 500, String(keywords.length));
+      const named = keywords.match(/body\d+x/g) ?? [];
+      assert.ok(named.length >= 8, keywords);
+      assert.ok(named.includes("body0x") && named.includes(`body${count - 1}x`), keywords);
+    }
+  }
+  const paragraphs = Array.from({ length: 12 }, (_, i) => `p${i} ${text}`);
+  for (const block of [callout(99), label(99), `- Short\n- body99x ${text}\n- End`]) {
+    const keywords = keywordsSent([block, ...paragraphs].join("\n\n"));
+    assert.ok(keywords.includes("body99x"), keywords);
+  }
+});
+
 test("very many short lines do not make the keyword line slow", () => {
   const started = performance.now();
   const keywords = keywordsSent("a\n".repeat(40_000));

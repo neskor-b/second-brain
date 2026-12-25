@@ -572,6 +572,23 @@ test("a fence on an indented line of a list item ends with the item", () => {
   }
 });
 
+test("a tab-indented fence shown inside a code block does not close it", () => {
+  for (const info of ["", "js"]) {
+    const body = `# T\n\n\`\`\`\n- step\n\n\t\`\`\`${info}\n\tcode\n\t\`\`\`\n\`\`\`\n\n## Connections\n\n- [[linked]]`;
+    const files = { "notes/Named.md": body, "notes/linked.md": "", "maps/Map.md": `${body}\n- [[Named]]` };
+    assert.deepEqual(
+      facts(files),
+      { linked: ["notes/linked.md"], navigationNotes: [{ path: "maps/Map.md", listsNote: true }] },
+      info,
+    );
+    assert.deepEqual(
+      parseNote("notes/x.md", body).headings.map((heading) => heading.text),
+      ["T", "Connections"],
+      info,
+    );
+  }
+});
+
 test("a tab-indented fence that outlived its list item opens no new block", () => {
   for (const open of ["- item\n\n\t```", "1. item\n\t~~~"]) {
     const mark = open.slice(open.indexOf("\t"));

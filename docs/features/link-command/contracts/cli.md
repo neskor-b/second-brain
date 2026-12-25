@@ -152,12 +152,13 @@ The first failure ends the run.
 4. Marker state is `ready`; prerequisites, models and index, as `search` checks them.
 5. One refresh and the vector coverage check, as `search` does them.
 6. Search the whole text by meaning, at the full depth of the query; the keyword line, which `qmd`
-   also reranks against, holds at most 500 characters: the title and the starts of lines. The room is
-   shared evenly between blocks (a paragraph, a list, a table, a quote, a code block; a heading goes
-   with its first line). When every line can keep 40 characters (or the whole of a shorter one), all
-   lines are kept and share the room by line. Otherwise the room is shared between blocks and then
-   between each block’s lines, so a long list takes no paragraph’s place; a block with room for only
-   one line gives the start of its whole text. A line is cut at a space only when one is near the
+   also reranks against, holds at most 500 characters: the title and the starts of lines. When every
+   line can keep 40 characters (or the whole of a shorter one), all lines are kept and share the room
+   by line. Otherwise the room is shared evenly between blocks (a paragraph, a list, a table, a quote,
+   a code block; a heading goes with its first line) and then between each block’s lines, so a long
+   list takes no paragraph’s place. A block gives the start of its whole text instead when it has room
+   for only one line, or when lines were left out and the chosen ones would leave over a fifth of its
+   room empty. A line is cut at a space only when one is near the
    limit. When there are too many blocks, or lines of one block, for each to keep 40 characters, evenly
    spaced ones are taken, and a subject that only the others name, or one late in a long line, may not be ranked. A text reported too long is split at
    headings, then at paragraphs, and each part is searched. A part that is still too long and cannot

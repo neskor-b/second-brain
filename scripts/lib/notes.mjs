@@ -149,7 +149,9 @@ export const bodyLines = (body) => {
     if (fence && !outside(line)) {
       // Behind a list marker, or a quote marker the fence did not open behind, it is code shown in the block.
       const nested = LIST_MARKER.test(prefix) || (!fence.quoted && prefix.includes(">"));
-      if (mark?.startsWith(fence.mark) && !nested && !info.trim()) fence = null;
+      // Indented past the block's own text it is shown code too, as it would be when opening.
+      const deeper = !fence.quoted && columns(prefix) - fence.indent > 3;
+      if (mark?.startsWith(fence.mark) && !nested && !deeper && !info.trim()) fence = null;
       return { line, code: true };
     }
     fence = null;
