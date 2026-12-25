@@ -237,7 +237,8 @@ export const matchName = (notes, line) => {
   return { match: found[0].navigation ? "navigation" : "one", notes: found };
 };
 
-const WIKILINK = /\[\[([^[\]\n]+)\]\]/g;
+// The text may hold square brackets; the link starts at the innermost "[[" and ends at the first "]]".
+const WIKILINK = /\[\[(?!\[)((?:(?!\[\[|\]\])[^\n])+)\]\]/g;
 // `](target)`, with `<...>` or one level of parentheses, and an optional title.
 const MARKDOWN_LINK = /\]\(\s*(<[^<>\n]*>|(?:[^()\s]|\([^()\s]*\))+)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\s*\)/g;
 const REFERENCE_LINK = /^ {0,3}\[[^\]\n^]+\]:[ \t]*(<[^<>\n]*>|\S+)/gm;

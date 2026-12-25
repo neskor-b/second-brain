@@ -334,6 +334,13 @@ const fitting = (items, lengthOf, room, fewest) => {
 
 const joinedLength = (pieces) => pieces.reduce((sum, piece) => sum + piece.length + 1, -1);
 
+// Each chosen line carries on with the lines left out after it.
+const carriedOn = (lines, group) => {
+  let at = -1;
+  const starts = lines.map((line) => (at = group.indexOf(line, at + 1)));
+  return starts.map((start, i) => group.slice(start, starts[i + 1]).join(" "));
+};
+
 /**
  * The keyword line of a long note: its title and the starts of its lines, so that a later subject is
  * ranked too. The room is shared evenly between the blocks and then between each block's lines, so a
@@ -359,14 +366,14 @@ const sampled = (heading, blocks) => {
   const rooms = shares(groups.map(joinedLength), KEYWORD_CHARS);
   return groups.flatMap((group, i) => {
     const lines = fitting(group, (piece) => piece.length, rooms[i] + 1, 1);
-    // One line alone may be a label, and so may two or three of a block with longer lines: the text is
-    // then in a line left out, so the start of the whole block is taken instead.
-    const labels =
-      lines.length <= 3 &&
-      lines.length < group.length &&
-      group.some((piece) => piece.length > SHORTEST_PIECE) &&
-      joinedLength(lines) <= rooms[i];
-    return lines.length === 1 || labels ? [startOf(group.join(" "), rooms[i])] : cutToShares(lines, rooms[i]);
+    if (lines.length === 1) return [startOf(group.join(" "), rooms[i])];
+    // Lines left out while the chosen ones fit uncut: the chosen may be labels only, above the text.
+    const spare = lines.length < group.length && joinedLength(lines) <= rooms[i];
+    if (!spare) return cutToShares(lines, rooms[i]);
+    if (lines.length > 3) return cutToShares(carriedOn(lines, group), rooms[i]);
+    // With two or three, the start of the whole block is taken when a long line was left out.
+    const missed = group.some((piece) => piece.length > SHORTEST_PIECE && !lines.includes(piece));
+    return missed ? [startOf(group.join(" "), rooms[i])] : cutToShares(lines, rooms[i]);
   });
 };
 

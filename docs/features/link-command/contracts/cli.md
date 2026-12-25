@@ -157,8 +157,9 @@ The first failure ends the run.
    by line. Otherwise the room is shared evenly between blocks (a paragraph, a list, a table, a quote,
    a code block; a heading goes with its first line) and then between each block’s lines, so a long
    list takes no paragraph’s place. A block gives the start of its whole text instead when it has room
-   for only one line, or when it has lines longer than 40 characters and only two or three of its lines,
-   not all, were chosen and fit its room uncut. A line is cut at a space only when one is near the
+   for only one line, or when only two or three of its lines were chosen, fit its room uncut and left
+   out a line longer than 40 characters. When more than three were chosen, fit uncut and left others
+   out, each chosen line carries on with the lines after it. A line is cut at a space only when one is near the
    limit. When there are too many blocks, or lines of one block, for each to keep 40 characters, evenly
    spaced ones are taken, and a subject that only the others name, or one late in a long line, may not be ranked. A text reported too long is split at
    headings, then at paragraphs, and each part is searched. A part that is still too long and cannot

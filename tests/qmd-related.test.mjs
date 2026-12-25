@@ -444,3 +444,42 @@ test("an echoed input with a line break stays on one error line", () => {
     assert.match(result.stderr, /^second-brain: notes\.[a-z_]+: [^\r\n]+\n$/);
   }
 });
+
+test("blocks of label lines above their text give the text to the keyword line too", () => {
+  const labels = (count) => Array.from({ length: count }, (_, j) => `F${j}: value`);
+  const section = (i) => [...labels(8), `body${i}x ${"filler ".repeat(16)}`, ...labels(4)].join("\n");
+  const keywords = keywordsSent(Array.from({ length: 4 }, (_, i) => `## S${i}\n\n${section(i)}`).join("\n\n"));
+  assert.ok(keywords.length <= 500, String(keywords.length));
+  for (let i = 0; i < 4; i++) assert.ok(keywords.includes(`body${i}x`), `body${i}x: ${keywords}`);
+});
+
+test("a long line already chosen is not traded for a block's short first lines", () => {
+  const long = "- chosen words that fill forty four chars end";
+  const list = [...Array.from({ length: 4 }, (_, i) => `- s${i}`.padEnd(12, "x")), long].join("\n");
+  const paragraph = (i) => `p${i} ${"filler ".repeat(10)}\nq${i} ${"filler ".repeat(10)}`;
+  const keywords = keywordsSent([list, ...Array.from({ length: 7 }, (_, i) => paragraph(i))].join("\n\n"));
+  assert.ok(keywords.length <= 500, String(keywords.length));
+  assert.ok(keywords.includes("forty four chars end"), keywords);
+});
+
+test("which lines of a block reach the keyword line depends on what was left out", () => {
+  const labels = (count) => Array.from({ length: count }, (_, j) => `F${j}: value`);
+  const sent = (count, before, after) => {
+    const section = (i) => [...labels(before), `body${i}x ${"filler ".repeat(8)}`, ...labels(after)].join("\n");
+    const keywords = keywordsSent(Array.from({ length: count }, (_, i) => `## S${i}\n\n${section(i)}`).join("\n\n"));
+    assert.ok(keywords.length <= 500, String(keywords.length));
+    return { keywords, named: keywords.match(/body\d+x/g)?.length, text: keywords.match(/filler/g)?.length ?? 0 };
+  };
+  // Three lines chosen and a long one left out: the start of the block, which holds most of its text.
+  const three = sent(8, 1, 2);
+  assert.ok(three.named === 8 && three.text >= 30, three.keywords);
+  // More than three: each carries on with the lines after it, so the text is reached further down.
+  const more = sent(6, 8, 2);
+  assert.equal(more.named, 6, more.keywords);
+  // A line a little over the shortest piece counts as long.
+  const short = sent(8, 1, 1);
+  assert.equal(short.named, 8, short.keywords);
+  // Chosen lines that do not fit uncut are shared as they are.
+  const full = sent(3, 8, 6);
+  assert.ok(full.named === 3 && full.text >= 10, full.keywords);
+});

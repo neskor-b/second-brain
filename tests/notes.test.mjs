@@ -650,3 +650,20 @@ test("a closing fence may be indented a little past its item's text, and any way
     assert.deepEqual(facts({ "notes/Named.md": body, "notes/linked.md": "" }).linked, ["notes/linked.md"], body);
   }
 });
+
+test("a wikilink whose display text has a square bracket is still a link", () => {
+  for (const body of ["[[linked|Kahneman [2011]]]", "[[linked|the [main] thought]]", "[[[linked]]]"]) {
+    const files = { "notes/Named.md": body, "notes/linked.md": "", "maps/Map.md": body.replace("linked", "Named") };
+    assert.deepEqual(
+      facts(files),
+      { linked: ["notes/linked.md"], navigationNotes: [{ path: "maps/Map.md", listsNote: true }] },
+      body,
+    );
+  }
+});
+
+test("a fence indented past its item's text is closed no further in than that text allows", () => {
+  const body = "- item\n\n    ```\n      ```\n    [[hidden]]\n    ```\n\n  [[linked]]";
+  const files = { "notes/Named.md": body, "notes/linked.md": "", "notes/hidden.md": "" };
+  assert.deepEqual(facts(files).linked, ["notes/linked.md"]);
+});
