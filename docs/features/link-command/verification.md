@@ -35,13 +35,13 @@ note). The vault is small (about 20 notes), so this does not settle the question
 ## Timing
 
 `node experiments/link-command/latency.mjs <empty-dir>` on an Apple M3 Pro, 36 GB, 200 notes plus 21
-named notes. First index, trial included: 34.9 s.
-Re-timed after the fifth review's fixes.
+named notes. First index, trial included: 35.5 s.
+Re-timed after the sixth review's fixes.
 
 | Measure | Target (spec §6) | Result |
 |---|---|---|
 | `related`, note of 3,846 to 3,994 characters, nothing changed, 20 runs | p95 ≤ 20 s | met: p95 12.3 s; runs from 8.9 to 12.6 s; each searched whole |
-| `related` after all 200 notes changed | progress at least every 30 s | met: 22.6 s in total, longest wait 12.7 s |
+| `related` after all 200 notes changed | progress at least every 30 s | met: 22.5 s in total, longest wait 12.7 s |
 | A note of 15,883 characters (information only) | none | 348 s, 100 parts searched, 0 skipped, longest wait 9.2 s |
 
 - The first run missed the target (p95 37.6 s): `qmd` reranks against the keyword line, which held
