@@ -105,4 +105,4 @@ reconnoitred; step 9 waits for it too.
 | 3 · New-vault setup | 2026-12-23 | [changelog](features/vault-setup/changelog.md) |
 | 4 · Semantic search-before-create | 2026-12-23 | [changelog](features/semantic-search/changelog.md) |
 | 6 · Review command | 2026-12-24 | [changelog](features/review-command/changelog.md) · [PR #4](https://github.com/neskor-b/second-brain/pull/4) |
-| 5 · Link command | 2026-12-25 | [changelog](features/link-command/changelog.md) |
+| 5 · Link command | 2026-12-25 | [changelog](features/link-command/changelog.md) · [PR #6](https://github.com/neskor-b/second-brain/pull/6) |
