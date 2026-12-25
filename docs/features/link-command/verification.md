@@ -1,7 +1,7 @@
 ---
 status: Pending
 feature: link-command
-updated_at: "2026-12-24"
+updated_at: "2026-12-25"
 ---
 
 # Verification — link-command
@@ -20,6 +20,11 @@ invented Ukrainian vault (`tests/fixtures/link-command`). Seven of seven passed.
 | A note too long to search whole, with one unsplittable 400-sentence paragraph | 6 parts searched, that paragraph named as skipped |
 | A note with a second subject after about 800 characters, among close matches of the first; the two separated by a blank line, a single line break, headings or list items | a note on the second subject is among the five in all four shapes; it was not while the line held the first 500 characters, or was split only at blank lines |
 
+**Long lists, tables and code blocks.** That they leave the surrounding paragraphs in the keyword line
+is tested on the line itself, with the `qmd` stand-in. A real-`qmd` case is **not** included: with
+unrelated filler in the blocks, the candidates were the same kind with and without the fix, because
+meaning search reads the whole note.
+
 With the exclusion of linked notes deliberately removed, the first two tests failed; the script was
 then restored.
 
@@ -30,17 +35,17 @@ note). The vault is small (about 20 notes), so this does not settle the question
 ## Timing
 
 `node experiments/link-command/latency.mjs <empty-dir>` on an Apple M3 Pro, 36 GB, 200 notes plus 21
-named notes. First index, trial included: 34.0 s.
+named notes. First index, trial included: 32.3 s.
 
 | Measure | Target (spec §6) | Result |
 |---|---|---|
-| `related`, note of 3,846 to 3,994 characters, nothing changed, 20 runs | p95 ≤ 20 s | met: p95 12.4 s; runs from 9.3 to 12.6 s; each searched whole |
-| `related` after all 200 notes changed | progress at least every 30 s | met: 22.6 s in total, longest wait 12.6 s |
-| A note of 15,883 characters (information only) | none | 348 s, 100 parts searched, 0 skipped, longest wait 9.2 s |
+| `related`, note of 3,846 to 3,994 characters, nothing changed, 20 runs | p95 ≤ 20 s | met: p95 12.3 s; runs from 8.9 to 12.6 s; each searched whole |
+| `related` after all 200 notes changed | progress at least every 30 s | met: 22.6 s in total, longest wait 12.7 s |
+| A note of 15,883 characters (information only) | none | 349 s, 100 parts searched, 0 skipped, longest wait 9.2 s |
 
 - The first run missed the target (p95 37.6 s): `qmd` reranks against the keyword line, which held
-  the whole note. The keyword line now holds at most 500 characters: the title and the start of each
-  line. Meaning search still gets the whole text. Shortening changes the order of candidates:
+  the whole note. The keyword line now holds at most 500 characters: the title and the starts of lines,
+  shared between blocks and then between each block’s lines. Meaning search still gets the whole text. Shortening changes the order of candidates:
   the first review measured 3 to 4 of the top five kept, with the line cut from the start only.
 - A too-long text is cut at all its paragraphs at once (contract: headings, then paragraphs), so a
   long note without headings costs one search per paragraph, each adding up to five candidates.
@@ -62,8 +67,8 @@ approved item" is **not verified** for a real run.
 
 ## Known limits
 
-- A long note with more lines than fit the keyword line (about eleven long ones) is ranked by evenly
-  spaced lines, so a subject named only in the others may be missed.
+- A long note with more blocks, or a block with more lines, than fit the keyword line is ranked by
+  evenly spaced ones, so a subject named only in the others may be missed.
 - Only the start of each line ranks the results, so a subject that comes late in one long line may
   be missed (spec §8).
 - Only `#` headings are read. A section under an underlined (`===` / `---`) heading cannot be named

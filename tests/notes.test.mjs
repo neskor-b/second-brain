@@ -520,3 +520,54 @@ test("a skipped heading inside a comment is left out up to the end of the commen
     assert.ok(kept.includes("Thought.") && kept.includes("After."), kept);
   }
 });
+
+test("a backtick inside a comment hides no closing mark", () => {
+  for (const [open, close] of [
+    ["%%", "%%"],
+    ["<!--", "-->"],
+  ]) {
+    const body = `# T\n\n${open} a \` tick ${close} Real thought with \`code\`.`;
+    assert.equal(cut(body), body, open);
+    assert.equal(whole(`# T\n\n${open} a \` tick ${close} and \`${close}`)?.body.includes("and"), true, open);
+    assert.equal(whole(`# T\n\n${open} \` ${close}\n\n${open} \` ${close}`), null, open);
+  }
+});
+
+test("the closing mark of a comment and what follows it survive a skipped heading inside", () => {
+  for (const [open, close] of [
+    ["%%", "%%"],
+    ["<!--", "-->"],
+  ]) {
+    const body = [
+      "# T",
+      "Thought.",
+      `${open}\n## Connections\n- [[A]] - why\n${close} After the mark.`,
+      "## Kept\nKept text.",
+      `${open} aside ${close}`,
+      "Last.",
+    ].join("\n\n");
+    const note = whole(body, ["Connections"]);
+    for (const words of [`${close} After the mark.`, "Kept text.", "Last."]) {
+      assert.ok(note.body.includes(words), `${open}: ${words}: ${note.body}`);
+    }
+    assert.ok(!note.body.includes("[[A]]"), note.body);
+    const parts = splitPart(note).map(partText).join("\n");
+    assert.ok(parts.includes("After the mark.") && parts.includes("Kept text."), parts);
+  }
+});
+
+test("a fence on an indented line of a list item ends with the item", () => {
+  for (const body of [
+    "- item\n\n  ```\n  code\n\n[[linked]]",
+    "1. item\n   ```\n   code\n## Connections\n- [[linked]]",
+    "- [ ] task\n\n  ~~~sh\n  code\n- next [[linked]]",
+    "- a\n  - b\n\n    ```\n    code\n  [[linked]]",
+    "- a\nlazy line\n\n  ```\n  code\n[[linked]]",
+  ]) {
+    assert.deepEqual(facts({ "notes/Named.md": body, "notes/linked.md": "" }).linked, ["notes/linked.md"], body);
+  }
+  // Inside the item, and outside any list, the block runs on.
+  for (const body of ["- item\n\n  ```\n\n  [[linked]]", "- item\n\ntext\n\n  ```\ncode\n[[linked]]\n```"]) {
+    assert.deepEqual(facts({ "notes/Named.md": body, "notes/linked.md": "" }).linked, [], body);
+  }
+});

@@ -329,3 +329,26 @@ test("all short list items are in the keyword line when they fit", () => {
   assert.ok(keywords.length <= 500, String(keywords.length));
   for (let i = 0; i < 24; i++) assert.ok(keywords.includes(`item${i}x`), `item${i}x: ${keywords}`);
 });
+
+test("a long list, table or code block leaves the paragraphs around it in the keyword line", () => {
+  const paragraphs = ["opening", "closing"].map((word) => `${word}text ${"filler ".repeat(20)}`);
+  const rows = Array.from({ length: 60 }, (_, i) => `row${i} ${"cell ".repeat(10)}`);
+  for (const block of [
+    rows.map((row) => `- ${row}`).join("\n"),
+    rows.map((row) => `- ${row}`).join("\n\n"),
+    ["| a |", "|---|", ...rows.map((row) => `| ${row} |`)].join("\n"),
+    ["a | b", "---|---", ...rows.map((row) => `${row} | x`)].join("\n"),
+    ["```", ...rows, "", ...rows, "```"].join("\n"),
+    rows.map((row) => `> ${row}`).join("\n"),
+  ]) {
+    for (const gap of ["\n\n", "\n"]) {
+      // Without a blank line a plain line after a list or quote belongs to it.
+      const body = `${paragraphs[0]}${gap}${block}\n\n${paragraphs[1]}`;
+      const keywords = keywordsSent(body);
+      assert.ok(keywords.length <= 500, String(keywords.length));
+      for (const word of ["openingtext filler", "closingtext filler", "row59 "]) {
+        assert.ok(keywords.includes(word), `${word}: ${keywords}`);
+      }
+    }
+  }
+});

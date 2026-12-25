@@ -137,8 +137,9 @@ SECOND_BRAIN_RELATED
 
 The agent picks the connections and sources headings from `facts`, because they are in the Owner's
 language. Properties are always cut. A skipped heading cuts its section up to the next heading of the
-same or a higher level; one inside a comment cuts only up to the end of that comment. What is left is
-the title and the thought (AC-09b).
+same or a higher level; one inside a comment cuts only up to the closing mark of that comment, which
+stays with the text after it. Comments and inline code are read left to right, so whichever opens
+first hides the marks of the other. What is left is the title and the thought (AC-09b).
 
 ### Order of work
 
@@ -151,11 +152,12 @@ The first failure ends the run.
 4. Marker state is `ready`; prerequisites, models and index, as `search` checks them.
 5. One refresh and the vector coverage check, as `search` does them.
 6. Search the whole text by meaning, at the full depth of the query; the keyword line, which `qmd`
-   also reranks against, holds at most 500 characters: the title and the start of each line,
-   evenly shared, so that a paragraph, a list item and a heading with its first line each count. A
-   line is cut at a space only when one is near the limit. When there are too many lines for each to
-   keep 40 characters (or the whole of a shorter one), evenly spaced ones from first to last are
-   taken, and a subject that only the others name, or one late in a long line, may not be ranked. A text reported too long is split at
+   also reranks against, holds at most 500 characters: the title and the starts of lines. The room is
+   shared evenly between blocks (a paragraph, a list, a table, a quote, a code block; a heading goes
+   with its first line) and then between each block’s lines, so a long list takes no paragraph’s
+   place. A line is cut at a space only when one is near the limit. When there are too many blocks, or
+   lines of one block, for each to keep 40 characters (or the whole of a shorter one), evenly spaced
+   ones are taken, and a subject that only the others name, or one late in a long line, may not be ranked. A text reported too long is split at
    headings, then at paragraphs, and each part is searched. A part that is still too long and cannot
    be split is recorded as skipped. A line over 100,000 characters counts as too long without
    starting `qmd`. Every query passes the evidence checks of semantic-search ADR-0002.

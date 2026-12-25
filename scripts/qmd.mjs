@@ -14,7 +14,17 @@ import {
   modelState,
   vectorCoverage,
 } from "./lib/model-state.mjs";
-import { cutNote, describePart, linkFacts, partText, readVault, spelled, splitPart } from "./lib/notes.mjs";
+import {
+  bodyLines,
+  cutNote,
+  describePart,
+  linkFacts,
+  partText,
+  readVault,
+  spelled,
+  splitPart,
+  TABLE_DELIMITER,
+} from "./lib/notes.mjs";
 import { assertAcceptedVault, parseVersion, pullModel, runQmd, runQmdWithProgress } from "./lib/qmd-process.mjs";
 import {
   eligibleResults,
@@ -232,44 +242,106 @@ const startOf = (text, limit) => {
   return text.slice(0, limit).replace(/[\uD800-\uDBFF]$/, "");
 };
 
-// A heading belongs to the line it introduces.
-const HEADING_BREAK = /^( {0,3}#{1,6} .*)\n+/gm;
+const HEADING_LINE = /^ {0,3}#{1,6} /;
+const LIST_LINE = /^\s*(?:[-*+]|\d{1,9}[.)])\s/;
 const HAS_WORDS = /[\p{L}\p{N}]/u;
 
 // `count` items spread from the first to the last.
 const spread = (items, count) => {
   if (items.length <= count) return items;
+  if (count === 1) return items.slice(0, 1);
   const step = (items.length - 1) / (count - 1);
   return Array.from({ length: count }, (_, i) => items[Math.round(i * step)]);
 };
 
 /**
- * The keyword line of a long note: its title and the start of its lines, evenly shared, so that a
- * later subject is ranked too. A paragraph, a list item and a heading with its text each start a
- * line. With too many lines, evenly spaced ones are taken.
+ * The lines of a body in blocks: a paragraph, a list, a table, a quote or a code block. A heading
+ * belongs to the line it introduces.
+ */
+const blocksOf = (body) => {
+  const blocks = [];
+  let heading = "";
+  let kind = null;
+  let gap = false;
+  let piped = false;
+  const lines = bodyLines(body);
+  lines.forEach(({ line, code }, index) => {
+    if (!code && !line.trim()) {
+      gap = true;
+      piped = false;
+      return;
+    }
+    if (!HAS_WORDS.test(line)) {
+      piped ||= TABLE_DELIMITER.test(line);
+      return;
+    }
+    if (!code && HEADING_LINE.test(line)) {
+      heading += `${line} `;
+      return;
+    }
+    piped ||= TABLE_DELIMITER.test(lines[index + 1]?.line ?? "");
+    let next = "text";
+    if (code) next = "code";
+    else if (piped || line.trimStart().startsWith("|")) next = "table";
+    else if (LIST_LINE.test(line) || (kind === "list" && /^\s/.test(line))) next = "list";
+    else if (/^\s*>/.test(line)) next = "quote";
+    // A list and a code block run on over blank lines.
+    const runsOn = next === kind && (!gap || next === "list" || next === "code") && !heading;
+    if (!runsOn) blocks.push([]);
+    blocks.at(-1).push(heading + line);
+    heading = "";
+    kind = next;
+    gap = false;
+  });
+  if (heading) blocks.push([heading]);
+  return blocks;
+};
+
+// The room of each piece: shortest first, so what a short one leaves goes to the longer ones.
+const shares = (lengths, room) => {
+  const given = [...lengths];
+  let left = lengths.length;
+  let free = room - (lengths.length - 1);
+  for (const index of lengths.map((_, i) => i).sort((a, b) => lengths[a] - lengths[b])) {
+    given[index] = Math.min(lengths[index], Math.floor(free / left));
+    free -= given[index];
+    left -= 1;
+  }
+  return given;
+};
+
+// As many items, evenly spread, as can each say something: a short one needs less than SHORTEST_PIECE.
+const fitting = (items, lengthOf, room, fewest) => {
+  const needed = (chosen) => chosen.reduce((sum, item) => sum + Math.min(lengthOf(item), SHORTEST_PIECE) + 1, 0);
+  let count = items.length;
+  while (count > fewest && needed(spread(items, count)) > room) count -= 1;
+  return spread(items, count);
+};
+
+const joinedLength = (pieces) => pieces.reduce((sum, piece) => sum + piece.length + 1, -1);
+
+/**
+ * The keyword line of a long note: its title and the starts of its lines, so that a later subject is
+ * ranked too. The room is shared evenly between the blocks and then between each block's lines, so a
+ * long list takes no paragraph's place. With too many, evenly spaced ones are taken.
  */
 const keywordsOf = (line, { title, body }) => {
   if (line.length <= KEYWORD_CHARS) return line;
   const heading = queryLine(`# ${title}`);
-  const lines = body
-    .replace(HEADING_BREAK, "$1 ")
-    .split("\n")
-    .filter((text) => HAS_WORDS.test(text))
-    .map(queryLine);
-  // As many as can each say something: a short one needs less than SHORTEST_PIECE.
-  const needed = (pieces) => pieces.reduce((sum, piece) => sum + Math.min(piece.length, SHORTEST_PIECE) + 1, 0);
-  let count = lines.length;
-  while (count > 2 && needed(spread(lines, count)) > KEYWORD_CHARS - heading.length) count -= 1;
-  const pieces = [heading, ...spread(lines, count).filter(Boolean)];
-  // Shortest first, so what a short piece leaves goes to the longer ones.
-  let room = KEYWORD_CHARS - (pieces.length - 1);
-  let left = pieces.length;
-  const taken = [...pieces];
-  for (const index of pieces.map((_, i) => i).sort((a, b) => pieces[a].length - pieces[b].length)) {
-    taken[index] = startOf(pieces[index], Math.floor(room / left));
-    room -= taken[index].length;
-    left -= 1;
-  }
+  const blocks = blocksOf(body)
+    .map((block) => block.map(queryLine).filter(Boolean))
+    .filter((block) => block.length);
+  const chosen = fitting(blocks, joinedLength, KEYWORD_CHARS - heading.length, 2);
+  const groups = [[heading], ...chosen];
+  const rooms = shares(groups.map(joinedLength), KEYWORD_CHARS);
+  const taken = groups.flatMap((group, i) => {
+    const lines = fitting(group, (piece) => piece.length, rooms[i] + 1, 1);
+    const given = shares(
+      lines.map((piece) => piece.length),
+      rooms[i],
+    );
+    return lines.map((piece, j) => startOf(piece, given[j]));
+  });
   // Neutralised again: a cut can leave a quote unmatched.
   return queryLine(taken.join(" "));
 };

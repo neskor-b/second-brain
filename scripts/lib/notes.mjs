@@ -119,12 +119,31 @@ const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*))?$/;
 /** The column a text ends at, with tab stops every four. */
 const columns = (text) => [...text].reduce((at, char) => at + (char === "\t" ? 4 - (at % 4) : 1), 0);
 
+// A list marker and the space after it: what follows is the item's own text.
+const ITEM_START = /^\s*(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)/;
+
 /** Each line of a body, marked when it belongs to a code block. */
-const bodyLines = (body) => {
+export const bodyLines = (body) => {
   let fence = null;
   // A fence left open ends with the quote or the list item that holds it.
   const outside = (line) =>
     fence.quoted ? !/^\s*>/.test(line) : line.trim() !== "" && columns(/^\s*/.exec(line)[0]) < fence.indent;
+  // The text columns of the list items that are open, outermost first.
+  const items = [];
+  // Whether a less indented line would only carry on the text above it.
+  let lazy = false;
+  const follow = (line) => {
+    const indent = columns(/^\s*/.exec(line)[0]);
+    const start = ITEM_START.exec(line)?.[0];
+    if (!line.trim()) {
+      lazy = false;
+      return;
+    }
+    const block = start || HEADING.test(line) || FENCE.test(line) || /^\s*>/.test(line);
+    if (block || !lazy) while (items.length && items.at(-1) > indent) items.pop();
+    if (start) items.push(/\s$/.test(start) ? columns(start) : columns(start) + 1);
+    lazy = !HEADING.test(line);
+  };
   return body.split("\n").map((line) => {
     const [, prefix = "", mark, info] = FENCE.exec(line) ?? [];
     if (fence && !outside(line)) {
@@ -134,9 +153,14 @@ const bodyLines = (body) => {
       return { line, code: true };
     }
     fence = null;
+    follow(line);
     if (mark && !(mark.startsWith("`") && info.includes("`"))) {
+      lazy = false;
       // An item's own lines start under its text, which for a task is its checkbox.
-      const indent = LIST_MARKER.test(prefix) ? columns(prefix.replace(TASK_BOX, "")) : 0;
+      // Without a marker of its own, the fence belongs to the item it is indented under, if any.
+      const indent = LIST_MARKER.test(prefix)
+        ? columns(prefix.replace(TASK_BOX, ""))
+        : (items.findLast((column) => column <= columns(prefix)) ?? 0);
       fence = { mark, indent, quoted: prefix.includes(">") };
       return { line, code: true };
     }
@@ -216,11 +240,13 @@ const HAS_SCHEME = /^[a-z][a-z0-9+.-]+:/i;
 const BLOCK_START = /^\s*(?:#{1,6}(?:\s|$)|[-*+]\s|\d+[.)]\s|\|)/;
 const QUOTE_MARKERS = /^(?:\s{0,3}>[ \t]?)+/;
 // The line under a table's header.
-const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$/;
+export const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$/;
+
+const isTable = (block) => block[0]?.trimStart().startsWith("|") || TABLE_DELIMITER.test(block[1] ?? "");
 
 /** A block with its code spans replaced. In a table each cell is read by itself. */
 const replaceCode = (block, replacement) => {
-  if (!block[0]?.trimStart().startsWith("|") && !TABLE_DELIMITER.test(block[1] ?? "")) {
+  if (!isTable(block)) {
     return block.join("\n").replace(CODE_SPAN, replacement);
   }
   const cells = (row) => row.split(/(?<!\\)\|/).map((cell) => cell.replace(CODE_SPAN, replacement));
@@ -383,42 +409,81 @@ const trimmed = (lines) =>
     .replace(/^(?:[ \t]*\n)+/, "")
     .trimEnd();
 
-const COMMENT = /%%[\s\S]*?%%|<!--[\s\S]*?-->/g;
 const DIVIDER = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/gm;
 
 // A list item or quote with nothing in it.
 const EMPTY_ITEM = /^[ \t]*(?:(?:[-*+]|\d+[.)])(?:[ \t]+\[[ xX]?\])?|>)[ \t]*$/gm;
 
+const COMMENT_END = { "%%": "%%", "<!--": "-->" };
+const COMMENT_OR_BACKTICKS = /%%|<!--|`+/g;
+const SPAN_HERE = new RegExp(CODE_SPAN.source, "y");
+
+/** The stretches of the text that a code span cannot leave: a prose block, or one table cell. */
+const spanLimits = (lines, starts) =>
+  proseBlocks(lines).flatMap((block) => {
+    const range = ({ index }) => [starts[index], starts[index] + lines[index].line.length];
+    if (!isTable(block.map(({ inner }) => inner))) return [[range(block[0])[0], range(block.at(-1))[1]]];
+    return block.flatMap((row) => {
+      const [from, to] = range(row);
+      const pipes = [...lines[row.index].line.matchAll(/(?<!\\)\|/g)].map((found) => from + found.index);
+      const edges = [from - 1, ...pipes, to];
+      return edges.slice(1).map((edge, i) => [edges[i] + 1, edge]);
+    });
+  });
+
+/**
+ * The comments of a text as [from, to, closing mark's length], read left to right with its code
+ * spans: whichever opens first hides the marks of the other.
+ */
+const commentsIn = (text, limits) => {
+  const found = [];
+  const marks = new RegExp(COMMENT_OR_BACKTICKS);
+  let limit = 0;
+  for (let mark = marks.exec(text); mark; mark = marks.exec(text)) {
+    const [opener] = mark;
+    if (opener.startsWith("`")) {
+      while (limit < limits.length && limits[limit][1] <= mark.index) limit += 1;
+      if (limit === limits.length || limits[limit][0] > mark.index) continue;
+      SPAN_HERE.lastIndex = mark.index;
+      if (SPAN_HERE.test(text.slice(0, limits[limit][1]))) marks.lastIndex = SPAN_HERE.lastIndex;
+      continue;
+    }
+    const closer = COMMENT_END[opener];
+    const close = text.indexOf(closer, mark.index + opener.length);
+    if (close === -1) continue;
+    marks.lastIndex = close + closer.length;
+    found.push([mark.index, marks.lastIndex, closer.length]);
+  }
+  return found;
+};
+
 /**
  * The body's lines with comments blanked in `shown`, found over the whole body so that one may span
- * paragraphs. `inComment` marks a line that starts inside one.
+ * paragraphs. `inComment` marks a line that starts inside one, and `closesAt` is the column of the
+ * mark that ends it there.
  */
 const readLines = (body) => {
   const lines = bodyLines(body);
-  // A comment mark inside code is not one, so code is filled over, keeping every position.
-  const masked = lines.map(({ line, code }) => (code ? "x".repeat(line.length) : line));
-  for (const block of proseBlocks(lines)) {
-    const filled = replaceCode(
-      block.map(({ inner }) => inner),
-      (span) => span.replace(/[^\n]/g, "x"),
-    ).split("\n");
-    block.forEach(({ index, inner }, i) => {
-      masked[index] = lines[index].line.slice(0, -inner.length) + filled[i];
-    });
-  }
-  const searched = masked.join("\n");
-  const spans = [...searched.matchAll(COMMENT)].map((found) => [found.index, found.index + found[0].length]);
+  // A comment mark inside a code block is not one, so it is filled over, keeping every position.
+  const searched = lines.map(({ line, code }) => (code ? "x".repeat(line.length) : line)).join("\n");
+  const starts = [];
   let start = 0;
-  return lines.map(({ line, code }) => {
+  for (const { line } of lines) {
+    starts.push(start);
+    start += line.length + 1;
+  }
+  const spans = commentsIn(searched, spanLimits(lines, starts));
+  return lines.map(({ line, code }, index) => {
+    const start = starts[index];
     let shown = line;
     for (const [from, to] of spans) {
       const first = Math.max(from - start, 0);
       const last = Math.min(to - start, line.length);
       if (first < last) shown = shown.slice(0, first) + " ".repeat(last - first) + shown.slice(last);
     }
-    const inComment = spans.some(([from, to]) => from < start && start < to);
-    start += line.length + 1;
-    return { line, code, shown, inComment };
+    const around = spans.find(([from, to]) => from < start && start < to);
+    const closesAt = around && around[1] <= start + line.length ? around[1] - around[2] - start : null;
+    return { line, code, shown, inComment: Boolean(around), closesAt };
   });
 };
 
@@ -455,10 +520,18 @@ export const cutNote = (note, skipHeadings) => {
   let titled = false;
   // Under a skipped heading that a comment holds, only the comment's own lines are left out.
   let hidden = false;
-  const kept = readLines(splitProperties(note.text).body).filter((line) => {
+  const kept = [];
+  const keep = (line) => {
     if (!line.inComment) hidden = false;
     else if (skipHeadings.includes(headingOf(line)?.text)) hidden = true;
-    if (hidden) return false;
+    if (hidden) {
+      if (line.closesAt === null) return false;
+      // The mark stays, so the comment stays closed, and so does what follows it.
+      hidden = false;
+      if (skippedLevel !== null) return false;
+      kept.push({ ...line, line: line.line.slice(line.closesAt), shown: line.shown.slice(line.closesAt) });
+      return false;
+    }
     const heading = headingIn(line);
     if (heading && skippedLevel !== null && heading.level <= skippedLevel) skippedLevel = null;
     if (heading && skippedLevel === null && skipHeadings.includes(heading.text)) skippedLevel = heading.level;
@@ -467,7 +540,8 @@ export const cutNote = (note, skipHeadings) => {
     const isTitle = !titled && heading?.level === 1 && heading.text === note.title;
     titled ||= isTitle;
     return !isTitle;
-  });
+  };
+  for (const line of readLines(splitProperties(note.text).body)) if (keep(line)) kept.push(line);
   return hasProse(kept) ? { title: note.title, heading: null, body: trimmed(kept) } : null;
 };
 
