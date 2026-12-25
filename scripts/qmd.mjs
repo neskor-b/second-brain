@@ -359,10 +359,14 @@ const sampled = (heading, blocks) => {
   const rooms = shares(groups.map(joinedLength), KEYWORD_CHARS);
   return groups.flatMap((group, i) => {
     const lines = fitting(group, (piece) => piece.length, rooms[i] + 1, 1);
-    // One line alone may be a label, and so may the few chosen when they leave much of the room empty:
-    // the text is then in a line left out, so the start of the whole block is taken instead.
-    const wasted = lines.length < group.length && joinedLength(lines) < 0.8 * Math.min(rooms[i], joinedLength(group));
-    return lines.length === 1 || wasted ? [startOf(group.join(" "), rooms[i])] : cutToShares(lines, rooms[i]);
+    // One line alone may be a label, and so may two or three of a block with longer lines: the text is
+    // then in a line left out, so the start of the whole block is taken instead.
+    const labels =
+      lines.length <= 3 &&
+      lines.length < group.length &&
+      group.some((piece) => piece.length > SHORTEST_PIECE) &&
+      joinedLength(lines) <= rooms[i];
+    return lines.length === 1 || labels ? [startOf(group.join(" "), rooms[i])] : cutToShares(lines, rooms[i]);
   });
 };
 

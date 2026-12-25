@@ -15,7 +15,8 @@ const EXCLUSIONS = /(?<=^| |")-+(?=[^ -])/g;
 
 /** The thought as one line that qmd searches as plain text; "" when nothing is left to search. */
 export const queryLine = (thought) => {
-  let line = thought.replace(/\s+/g, " ").trim();
+  // A NUL cannot be passed to qmd.
+  let line = thought.replaceAll("\0", " ").replace(/\s+/g, " ").trim();
   // qmd rejects a keyword query with an unmatched quote.
   if (line.split('"').length % 2 === 0) line = line.replaceAll('"', "");
   let previous;

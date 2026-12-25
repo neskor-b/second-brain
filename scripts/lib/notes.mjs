@@ -150,7 +150,7 @@ export const bodyLines = (body) => {
       // Behind a list marker, or a quote marker the fence did not open behind, it is code shown in the block.
       const nested = LIST_MARKER.test(prefix) || (!fence.quoted && prefix.includes(">"));
       // Indented past the block's own text it is shown code too, as it would be when opening.
-      const deeper = !fence.quoted && columns(prefix) - fence.indent > 3;
+      const deeper = !fence.quoted && columns(prefix) - fence.column > 3;
       if (mark?.startsWith(fence.mark) && !nested && !deeper && !info.trim()) fence = null;
       return { line, code: true };
     }
@@ -167,7 +167,8 @@ export const bodyLines = (body) => {
         lazy = false;
         // An item's own lines start under its text, which for a task is its checkbox.
         const indent = listed ? columns(prefix.replace(TASK_BOX, "")) : under;
-        fence = { mark, indent, quoted };
+        // Its closing mark is measured from where the fence itself opened, past a task's checkbox.
+        fence = { mark, indent, column: listed ? columns(prefix) : under, quoted };
         return { line, code: true };
       }
     }
@@ -621,5 +622,7 @@ export const describePart = ({ heading, body }) => {
     .join(" ")
     .replace(/\s+/g, " ")
     .trim();
-  return { heading: headingAbove(lines, heading), excerpt: words.slice(0, EXCERPT_LENGTH).trimEnd() };
+  // A cut can leave half of a character behind.
+  const excerpt = words.slice(0, EXCERPT_LENGTH).replace(/[\uD800-\uDBFF]$/, "");
+  return { heading: headingAbove(lines, heading), excerpt: excerpt.trimEnd() };
 };

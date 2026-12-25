@@ -70,6 +70,8 @@ approved item" is **not verified** for a real run.
 
 - A long note with more blocks, or a block with more lines, than fit the keyword line is ranked by
   evenly spaced ones, so a subject named only in the others may be missed.
+- A callout or block whose opening line alone fills its share of the keyword line (about 45
+  characters with 9 or more such blocks) gives only that line, not its text.
 - Only the start of each line ranks the results, so a subject that comes late in one long line may
   be missed (spec §8).
 - A list or code block of about 9 lines leaves each paragraph beside it about 40 characters of the

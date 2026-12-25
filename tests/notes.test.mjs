@@ -629,3 +629,24 @@ test("a comment that closes inside a skipped section keeps the rest of it out", 
   const body = "## Connections\n- a\n%%\n## Sources\nb\n%% tail\n\n## Kept\nk";
   assert.equal(whole(body, ["Connections", "Sources"]).body, "## Kept\nk");
 });
+
+test("a part's excerpt never ends in half a character", () => {
+  const { excerpt } = describePart({ heading: null, body: `${"a".repeat(79)}😀 tail` });
+  assert.equal(excerpt, "a".repeat(79));
+});
+
+test("a fence on a task line closes under the task's text", () => {
+  const body = "- [ ] ```sh\n      code [[hidden]]\n      ```\n\n  [[linked]]";
+  const files = { "notes/Named.md": body, "notes/linked.md": "", "notes/hidden.md": "" };
+  assert.deepEqual(facts(files).linked, ["notes/linked.md"]);
+});
+
+test("a closing fence may be indented a little past its item's text, and any way inside a quote", () => {
+  for (const body of [
+    "- ```\n  code\n    ```\n\n  [[linked]]",
+    "- ```\n  code\n     ```\n\n  [[linked]]",
+    "> ```\n> code\n>      ```\n> [[linked]]",
+  ]) {
+    assert.deepEqual(facts({ "notes/Named.md": body, "notes/linked.md": "" }).linked, ["notes/linked.md"], body);
+  }
+});

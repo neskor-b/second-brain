@@ -399,3 +399,48 @@ test("very many short lines do not make the keyword line slow", () => {
   assert.ok(keywords.length <= 500, String(keywords.length));
   assert.ok(performance.now() - started < 10_000, `${performance.now() - started} ms`);
 });
+
+test("evenly spaced lines that leave room in a block are kept, not replaced by its start", () => {
+  for (const count of [23, 30]) {
+    const items = Array.from({ length: count }, (_, i) => `- term${i}x\n  ${"described ".repeat(10)}`);
+    const keywords = keywordsSent([...items, "- End."].join("\n"));
+    assert.ok(keywords.length <= 500, String(keywords.length));
+    assert.equal(keywords.match(/term\d+x/g)?.length, count, keywords);
+  }
+});
+
+test("a short list with little room keeps its first and last items", () => {
+  const list = Array.from({ length: 8 }, (_, i) => `- item${i}x here`).join("\n");
+  const paragraphs = Array.from({ length: 11 }, (_, i) => `p${i} ${"filler ".repeat(20)}`);
+  const keywords = keywordsSent([list, ...paragraphs].join("\n\n"));
+  assert.ok(keywords.length <= 500, String(keywords.length));
+  assert.ok(keywords.includes("item0x") && keywords.includes("item7x"), keywords);
+});
+
+test("titled callouts give their text to the keyword line", () => {
+  const callout = (i) => `> [!quote] On how memory works\n> body${i}x ${"filler ".repeat(20)}\n> — Author`;
+  for (const count of [9, 10, 11]) {
+    const keywords = keywordsSent(Array.from({ length: count }, (_, i) => callout(i)).join("\n\n"));
+    assert.ok(keywords.length <= 500, String(keywords.length));
+    assert.equal(keywords.match(/body\d+x/g)?.length, count, keywords);
+  }
+});
+
+test("a NUL character in the note does not break the search", () => {
+  const vault = vaultOf({ Named: "# Named\n\nA\0thought.\n", ...others("a") });
+  const result = related(vault, { input: WHOLE });
+  succeeded(result);
+  assert.equal(result.calls.at(-1), "vec: # Named A thought.");
+});
+
+test("an echoed input with a line break stays on one error line", () => {
+  const vault = vaultOf();
+  for (const input of [
+    { path: "notes/a\nb.md", skipHeadings: [] },
+    { path: "notes/Named.md", skipHeadings: ["a\r\nb"] },
+  ]) {
+    const result = related(vault, { input });
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /^second-brain: notes\.[a-z_]+: [^\r\n]+\n$/);
+  }
+});
