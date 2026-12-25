@@ -352,3 +352,30 @@ test("a long list, table or code block leaves the paragraphs around it in the ke
     }
   }
 });
+
+test("a short list keeps every item in the keyword line when all lines fit", () => {
+  const paragraphs = ["first", "second", "third"].map((word) => `${word} ${"filler ".repeat(30)}`);
+  const items = Array.from({ length: 8 }, (_, i) => `- item${i}x ${"cell ".repeat(12)}`);
+  const keywords = keywordsSent([...paragraphs, items.join("\n")].join("\n\n"));
+  assert.ok(keywords.length <= 500, String(keywords.length));
+  for (const word of ["first", "second", "third"]) assert.ok(keywords.includes(word), `${word}: ${keywords}`);
+  for (let i = 0; i < 8; i++) assert.ok(keywords.includes(`item${i}x`), `item${i}x: ${keywords}`);
+});
+
+test("a block that opens with a short line still gives its text to the keyword line", () => {
+  const text = "filler ".repeat(20);
+  for (const block of [(i) => `**Label:**\nbody${i}x ${text}`, (i) => `> [!note]\n> body${i}x ${text}`]) {
+    const keywords = keywordsSent(Array.from({ length: 12 }, (_, i) => block(i)).join("\n\n"));
+    assert.ok(keywords.length <= 500, String(keywords.length));
+    const named = keywords.match(/body\d+x/g) ?? [];
+    assert.ok(named.length >= 8, keywords);
+    assert.ok(named.includes("body0x") && named.includes("body11x"), keywords);
+  }
+});
+
+test("very many short lines do not make the keyword line slow", () => {
+  const started = performance.now();
+  const keywords = keywordsSent("a\n".repeat(40_000));
+  assert.ok(keywords.length <= 500, String(keywords.length));
+  assert.ok(performance.now() - started < 10_000, `${performance.now() - started} ms`);
+});

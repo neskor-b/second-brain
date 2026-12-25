@@ -310,11 +310,25 @@ const shares = (lengths, room) => {
   return given;
 };
 
-// As many items, evenly spread, as can each say something: a short one needs less than SHORTEST_PIECE.
+// The room the items take when each only says something: a short one needs less than SHORTEST_PIECE.
+const neededBy = (items, lengthOf) =>
+  items.reduce((sum, item) => sum + Math.min(lengthOf(item), SHORTEST_PIECE) + 1, 0);
+
+const allFit = (lines, room) => neededBy(lines, (line) => line.length) <= room + 1;
+
+const cutToShares = (lines, room) => {
+  const given = shares(
+    lines.map((line) => line.length),
+    room,
+  );
+  return lines.map((line, i) => startOf(line, given[i]));
+};
+
+// As many items, evenly spread, as can each say something.
 const fitting = (items, lengthOf, room, fewest) => {
-  const needed = (chosen) => chosen.reduce((sum, item) => sum + Math.min(lengthOf(item), SHORTEST_PIECE) + 1, 0);
-  let count = items.length;
-  while (count > fewest && needed(spread(items, count)) > room) count -= 1;
+  // Every item needs some room, so more than `room` of them never fit.
+  let count = Math.min(items.length, Math.max(fewest, room));
+  while (count > fewest && neededBy(spread(items, count), lengthOf) > room) count -= 1;
   return spread(items, count);
 };
 
@@ -331,19 +345,23 @@ const keywordsOf = (line, { title, body }) => {
   const blocks = blocksOf(body)
     .map((block) => block.map(queryLine).filter(Boolean))
     .filter((block) => block.length);
+  const all = [heading, ...blocks.flat()];
+  // With room for every line to say something, the room is shared by line, so none is left out.
+  const taken = allFit(all, KEYWORD_CHARS) ? cutToShares(all, KEYWORD_CHARS) : sampled(heading, blocks);
+  // Neutralised again: a cut can leave a quote unmatched.
+  return queryLine(taken.join(" "));
+};
+
+// The room is shared between evenly spaced blocks, and then between the lines of each.
+const sampled = (heading, blocks) => {
   const chosen = fitting(blocks, joinedLength, KEYWORD_CHARS - heading.length, 2);
   const groups = [[heading], ...chosen];
   const rooms = shares(groups.map(joinedLength), KEYWORD_CHARS);
-  const taken = groups.flatMap((group, i) => {
+  return groups.flatMap((group, i) => {
     const lines = fitting(group, (piece) => piece.length, rooms[i] + 1, 1);
-    const given = shares(
-      lines.map((piece) => piece.length),
-      rooms[i],
-    );
-    return lines.map((piece, j) => startOf(piece, given[j]));
+    // One line alone may be a label, so the start of the whole block is taken instead.
+    return lines.length === 1 ? [startOf(group.join(" "), rooms[i])] : cutToShares(lines, rooms[i]);
   });
-  // Neutralised again: a cut can leave a quote unmatched.
-  return queryLine(taken.join(" "));
 };
 
 const tooLong = () =>

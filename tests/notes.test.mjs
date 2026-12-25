@@ -571,3 +571,44 @@ test("a fence on an indented line of a list item ends with the item", () => {
     assert.deepEqual(facts({ "notes/Named.md": body, "notes/linked.md": "" }).linked, [], body);
   }
 });
+
+test("a tab-indented fence that outlived its list item opens no new block", () => {
+  for (const open of ["- item\n\n\t```", "1. item\n\t~~~"]) {
+    const mark = open.slice(open.indexOf("\t"));
+    // Unindented code pasted into the block ends it with the item, so the closing mark is left alone.
+    const body = `# T\n\n${open}\nconst a = 1;\n${mark}\n\n## Connections\n\n- [[linked]]`;
+    const files = {
+      "notes/Named.md": body,
+      "notes/linked.md": "",
+      "maps/Map.md": `${open}\ncode\n${mark}\n\n- [[Named]]`,
+    };
+    assert.deepEqual(
+      facts(files),
+      { linked: ["notes/linked.md"], navigationNotes: [{ path: "maps/Map.md", listsNote: true }] },
+      open,
+    );
+    assert.deepEqual(
+      parseNote("notes/x.md", body).headings.map((heading) => heading.text),
+      ["T", "Connections"],
+      open,
+    );
+  }
+});
+
+test("a backtick inside a comment hides no link after it", () => {
+  const linked = (body) => facts({ "notes/Named.md": body, "notes/linked.md": "" }).linked;
+  for (const [open, close] of [
+    ["%%", "%%"],
+    ["<!--", "-->"],
+  ]) {
+    for (const body of [`${open} a \` tick ${close} [[linked]] \`code\``, `${open} [[linked]] ${close}`]) {
+      assert.deepEqual(linked(body), ["notes/linked.md"], body);
+    }
+    assert.deepEqual(linked(`${open} \`[[linked]]\` ${close}`), [], open);
+  }
+});
+
+test("a comment that closes inside a skipped section keeps the rest of it out", () => {
+  const body = "## Connections\n- a\n%%\n## Sources\nb\n%% tail\n\n## Kept\nk";
+  assert.equal(whole(body, ["Connections", "Sources"]).body, "## Kept\nk");
+});
