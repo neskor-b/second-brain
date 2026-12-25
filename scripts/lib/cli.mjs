@@ -15,7 +15,8 @@ export function printJson(value) {
 }
 
 export function fail(message, exitCode = 1) {
-  process.stderr.write(`second-brain: ${message}\n`);
+  // A message may echo input that holds line breaks.
+  process.stderr.write(`second-brain: ${message.replace(/[\r\n]+/g, " ")}\n`);
   process.exit(exitCode);
 }
 

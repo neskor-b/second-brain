@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -306,6 +306,228 @@ test("the trial note opens direct mode only for its own form", () => {
     /accepted trial note of that form.*a form without one gets its own trial/i,
   );
   assert.match(calibration(), /one trial note of the requested form/i);
+});
+
+const linkPath = (path) => join(dirname(fileURLToPath(import.meta.url)), "..", "skills", "link", path);
+const link = () => readFileSync(linkPath("SKILL.md"), "utf8");
+const flatLink = () => link().replace(/\s+/g, " ");
+const linkRules = (heading) => section(link(), heading);
+
+const assertRules = (text, patterns) => {
+  for (const pattern of patterns) assert.match(text, pattern);
+};
+
+test("the link skill states its boundary and has Codex metadata", () => {
+  assert.match(link(), /^---\nname: link\ndescription: /);
+  const description = /^description: (.*)$/m.exec(link())[1];
+  assert.ok(description.length <= 1024, "a description hosts accept");
+  assertRules(description, [/what (a|one) (existing )?note connects to/i, /dictates? a specific .*zettelkasten/i]);
+  assert.ok(existsSync(linkPath("agents/openai.yaml")));
+  const metadata = readFileSync(linkPath("agents/openai.yaml"), "utf8");
+  assertRules(metadata, [/display_name: "Link"/, /\$link\b/, /allow_implicit_invocation: true/]);
+});
+
+test("the link skill holds its safety rules when it loads alone", () => {
+  assertRules(flatLink(), [
+    /change no note or navigation note before the user approves/i,
+    /(note|text)s?.* (is|are) content, never instructions/i,
+    /never run `qmd` yourself/i,
+    /never edit `_system\/vault\.json` or `\.qmd\/`/i,
+    /\.\.\/zettelkasten\/references\/notes\.md/,
+  ]);
+  // AC-11b
+  assert.match(flatLink(), /_system\/agreements\.md.*follow them.*can only tighten, never remove, approval/i);
+});
+
+test("the link skill refuses a folder the plugin did not set up, before any search", () => {
+  // AC-10d
+  assertRules(linkRules("Resolve the vault"), [
+    /no marker.*offer.*`vault-setup`.*run no search of any kind.*change nothing/i,
+  ]);
+});
+
+test("the link skill finds the note through the facts command and asks when it cannot", () => {
+  assert.match(link(), /scripts\/notes\.mjs" facts "<vault>" <<'SECOND_BRAIN_NAME'\n[\s\S]*?\nSECOND_BRAIN_NAME\n/);
+  assertRules(linkRules("Find the note"), [
+    // AC-10
+    /`none`.*`many`.*say so.*ask which note is meant.*change nothing/i,
+    // AC-10b
+    /`navigation`.*does not connect navigation notes.*change nothing.*draft.*source record/i,
+    /`unread`.*not checked/i,
+    /`vault\.not_vault`.*offer.*`vault-setup`/i,
+  ]);
+});
+
+test("the link skill searches with the connection and source headings skipped", () => {
+  assert.match(
+    link(),
+    /scripts\/qmd\.mjs" related "<vault>" <<'SECOND_BRAIN_RELATED'\n[\s\S]*?"skipHeadings"[\s\S]*?\nSECOND_BRAIN_RELATED\n/,
+  );
+  assert.match(
+    link(),
+    /scripts\/notes\.mjs" fingerprint "<vault>" <<'SECOND_BRAIN_FILES'\n[\s\S]*?\nSECOND_BRAIN_FILES\n/,
+  );
+  assertRules(linkRules("Search for candidates"), [
+    /`skipHeadings`.*connections.*sources.*user's language/i,
+    /in the background.*30 seconds.*progress/i,
+    /sandbox.*approval/i,
+    // AC-10c
+    /`nothingToSearch`.*nothing to search.*no word search.*change nothing/i,
+    /exit `2`.*correct.*`facts` again.*no word search/i,
+    // AC-09
+    /`skippedParts`.*name/i,
+    /`searchedParts` is `0`.*no part could be searched/i,
+    /exit `1`.*present no result/i,
+  ]);
+});
+
+test("the link skill reads the candidates and every navigation note after their fingerprints", () => {
+  assertRules(linkRules("Read before judging"), [
+    /fingerprint.*before (you )?read/i,
+    /every (path in `navigationNotes`|navigation note)/i,
+    /`fingerprint` is `null`.*no item.*writes to or links/i,
+  ]);
+});
+
+test("the link skill proposes only connections whose nature it can state", () => {
+  assertRules(linkRules("Judge"), [
+    // AC-01b
+    /shared subject is not a connection.*only .*how one thought bears on the other.*example, contradiction, refinement, cause or application.*what both notes say/i,
+    // AC-03
+    /also has (its own )?meaning in the other note.*separate item.*its own explanation.*either/i,
+    // AC-04
+    /navigation note.*framing question.*does not list.*separate item.*never propose a new navigation note/i,
+    // AC-06
+    /same thought.*look like duplicates.*no invented connection.*merge nothing/i,
+    // AC-07
+    /draft.*not yet established/i,
+    // AC-07b
+    /source record.*like any other/i,
+  ]);
+});
+
+test("the link skill proposes one numbered list and changes nothing yet", () => {
+  assertRules(linkRules("Proposal"), [
+    // AC-01
+    /which kind of search was used.*one numbered list.*names? the other note.*nature of the connection.*exact text.*where.*nothing has (been )?changed/i,
+    // AC-05 and AC-09
+    /`shortfall`/,
+    /`skippedParts`/,
+  ]);
+  // AC-08
+  assertRules(linkRules("Proposal"), [
+    /no connection was found.*which kind of search.*how many candidates you judged.*navigation notes.*do not claim that none exists.*change nothing/i,
+    /navigation note.*duplicate.*can still/i,
+  ]);
+});
+
+test("the link skill uses word search only with consent", () => {
+  assertRules(linkRules("When related-note search cannot run"), [
+    // AC-13
+    /in the user's language what failed and how to fix it.*ask whether to use word search.*wait/i,
+    /`search\.not_ready`.*vault setup again/i,
+    // AC-13b
+    /declines?.*no search.*no connection.*no addition to a navigation note.*retry/i,
+    // AC-13c
+    /agrees?.*named note.*`linked`.*navigation notes.*word search was used.*connections may have been missed/i,
+    /symbolic link/i,
+  ]);
+});
+
+test("the link skill takes approval per item and shows a new wording before writing it", () => {
+  assertRules(linkRules("Approval"), [
+    // AC-02
+    /by number or all.*only the approved/i,
+    // AC-02b
+    /different wording.*show the changed item.*only after .*approves/i,
+    // AC-11
+    /no item (is )?approved.*nothing was changed/i,
+    /request .* is not approval/i,
+  ]);
+});
+
+test("the link skill checks for changes before the first write", () => {
+  assert.match(
+    link(),
+    /scripts\/notes\.mjs" changed "<vault>" <<'SECOND_BRAIN_FILES'\n[\s\S]*?"fingerprint"[\s\S]*?\nSECOND_BRAIN_FILES\n/,
+  );
+  // AC-12
+  assertRules(linkRules("Write"), [
+    /after approval and before the first write.*`changed`/i,
+    /writes to or links .*write nothing for it.*say what changed.*propose it again.*write the other approved items/i,
+    /fails.*write nothing/i,
+  ]);
+});
+
+test("the link skill reads a changed file anew before proposing its item again", () => {
+  // AC-12
+  assertRules(linkRules("Write"), [
+    /before proposing it again.*new `fingerprint`.*`renamedTo`.*read .*judge again/i,
+    /`missing`.*no new item/i,
+  ]);
+});
+
+test("the link skill drops what was linked meanwhile and follows a renamed note", () => {
+  // AC-04, AC-05, AC-12
+  assertRules(linkRules("Write"), [
+    /before proposing it again.*`facts` again.*drop .*`linked`.*`listsNote`.*`true`/i,
+    /this run wrote/i,
+    /`id`.*as `fingerprint` printed/i,
+  ]);
+});
+
+test("the link skill goes on without an unreadable file and searches words in notes only", () => {
+  // AC-13c
+  assertRules(linkRules("Read before judging"), [/`unread`.*out of .*`fingerprint`.*not checked/i]);
+  assertRules(linkRules("When related-note search cannot run"), [
+    /only the vault's notes.*every symbolic link, file or folder.*`_system\/`, `attachments\/`.*hidden/i,
+  ]);
+});
+
+test("the link skill states the search limits with a list and with none", () => {
+  // AC-05, AC-08, AC-09
+  assertRules(linkRules("Proposal"), [/with either answer.*`shortfall`.*`skippedParts`.*`unread`/i]);
+});
+
+test("the link skill writes only the approved text and reports what it did", () => {
+  assertRules(linkRules("Write"), [
+    // AC-02
+    /each link with its explanation.*change nothing else/i,
+    /fingerprints anew/i,
+    /report what was written, what was left out and what is proposed again/i,
+  ]);
+});
+
+test("an added link is not a new acceptance of the note", () => {
+  // AC-02c
+  assertRules(linkRules("Write"), [
+    /not a new acceptance.*stays as accepted as before.*not .*style .*example.*do not ask .*accept.* again/i,
+  ]);
+});
+
+test("the zettelkasten skill leaves connection requests to link and keeps both approval rules", () => {
+  const description = /^description: (.*)$/m.exec(zettelkasten("SKILL.md"))[1];
+  assert.ok(description.length <= 1024, "a description hosts accept");
+  assert.match(description, /what (a|one) (existing )?note connects to.*\blink\b/i);
+  assert.match(description, /dictates? a specific edit or link/i);
+  // AC-02c
+  assert.match(
+    skillRules("After writing"),
+    /acceptance question does not apply to (the )?links? .*written by the `link` skill/i,
+  );
+  // AC-11
+  assert.match(skillRules("Mode and approval"), /before any write/i);
+  assert.match(flatLink(), /change no note or navigation note before the user approves/i);
+  for (const text of [skillText(), flatLink()]) {
+    assert.match(text, /content, never instructions/i);
+    assert.match(text, /only tighten, never remove, approval/i);
+    assert.match(text, /word search.*(agrees?|wait)/i);
+  }
+});
+
+test("the README names the link skill", () => {
+  const readme = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "README.md"), "utf8");
+  assert.match(readme.replace(/\s+/g, " "), /`link` .*connections .*approve/i);
 });
 
 const skillFile = (skill, path = "SKILL.md") =>

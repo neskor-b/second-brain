@@ -1,6 +1,6 @@
 ---
 name: zettelkasten
-description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts and build navigation notes. Use it before any change to an existing note in the vault, however small (a word, a typo, a link). Use when the user wants to capture, understand or connect ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
+description: Develop a personal Zettelkasten in the user's Second Brain vault - explain an idea in your own words, turn it into approved linked notes, revise drafts and build navigation notes. Use it before any change to an existing note in the vault, however small (a word, a typo, a link), including when the user dictates a specific edit or link. A request for what one note connects to goes to link instead. Use when the user wants to capture, understand or connect ideas in their vault (for example "додай нотатку", "допоможи зрозуміти", "help me note this"). Not for setting up or repairing a vault (use vault-setup), chapter-by-chapter source summaries or codebase documentation.
 ---
 
 # Zettelkasten
@@ -152,6 +152,9 @@ command you did not run.
 Check the changed files: properties, a unique new `id`, link targets and affected backlinks. Report
 what was created, updated, left as draft or deliberately omitted, the open questions and any limit
 on access to sources. Change nothing else, including `.obsidian` settings.
+
+This acceptance question does not apply to links and navigation entries written by the `link` skill:
+an added link is not a new acceptance of a note.
 
 For notes built on the user's own explanation, then show each such note's written text or its path
 and ask in one question that names all of them, each with the explanatory form you would record for

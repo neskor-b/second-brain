@@ -23,7 +23,7 @@ The owner runs one Second Brain plugin from both Claude Code and Codex to set up
 | 2 | Zettelkasten skills in the plugin — `obsidian-zettelkasten` as the starting point, free to be extended, split into several skills, or complemented by new ones where that improves the plugin (e.g. style calibration around `_system/style-profile.md`); `obsidian-skills` declared as a plugin dependency | idea-brief.md §7 Recommendation | M | shipped |
 | 3 | New-vault setup — creates the vault layout and `_system/` (vault agreements, style profile), registers the QMD collection with Qwen3-Embedding-0.6B and makes the model actually apply (trust), no silent fallback | idea-brief.md §6 Risks · [spec](features/vault-setup/spec.md) | S | shipped |
 | 4 | Semantic search-before-create on a fresh index — the guided workflow's overlap search runs `qmd query` and finds paraphrased / English-mixed related notes; the index is refreshed before every search | idea-brief.md §2 Problem · [spec](features/semantic-search/spec.md) | S | shipped |
-| 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope | S | idea |
+| 5 | Link command — suggests meaningful connections for an existing note through QMD | idea-brief.md §5 Out of scope · [spec](features/link-command/spec.md) | S | shipped |
 | 6 | Review command — learning review (recall, prediction, application) over existing notes, in its own `review` skill | idea-brief.md §5 Out of scope · [spec](features/review-command/spec.md) | S | shipped |
 | 7 | Vault-health command — reports orphans and broken links | idea-brief.md §5 Out of scope · [spec](features/vault-health/spec.md) | S | shipped |
 | 8 | Capture & inbox → see [Not yet specified](#not-yet-specified) | idea-brief.md §5 Out of scope | fog | idea |
@@ -106,3 +106,4 @@ reconnoitred; step 9 waits for it too.
 | 4 · Semantic search-before-create | 2026-12-23 | [changelog](features/semantic-search/changelog.md) |
 | 6 · Review command | 2026-12-24 | [changelog](features/review-command/changelog.md) · [PR #4](https://github.com/neskor-b/second-brain/pull/4) |
 | 7 · Vault-health command | 2026-12-24 | [changelog](features/vault-health/changelog.md) · [PR #5](https://github.com/neskor-b/second-brain/pull/5) |
+| 5 · Link command | 2026-12-25 | [changelog](features/link-command/changelog.md) · [PR #6](https://github.com/neskor-b/second-brain/pull/6) |

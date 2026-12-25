@@ -1,0 +1,260 @@
+{
+  "slug": "link-command",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Read vault notes and match a name by path, file name or alias",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-10",
+        "AC-10b"
+      ],
+      "dod": "unit tests pass for note enumeration, headings outside code blocks, title, navigation type and name matching with none, one, many and navigation results",
+      "files_hint": [
+        "scripts/lib/notes.mjs",
+        "tests/notes.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/note-reading-and-name-matching.md",
+      "status": "done"
+    },
+    {
+      "id": "T2",
+      "title": "Find links in both directions and list navigation notes",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05"
+      ],
+      "dod": "unit tests find every supported link form in both directions, ambiguous names linked with every match, and each navigation note's listsNote value",
+      "files_hint": [
+        "scripts/lib/notes.mjs",
+        "tests/notes.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/links-both-ways-and-navigation-notes.md",
+      "status": "done"
+    },
+    {
+      "id": "T3",
+      "title": "Add the notes.mjs facts command",
+      "layer": "ports",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-10",
+        "AC-10b",
+        "AC-10d"
+      ],
+      "dod": "CLI tests return the contract's JSON for all four match values and each error code, and the vault snapshot is unchanged",
+      "files_hint": [
+        "scripts/notes.mjs",
+        "tests/notes-cli.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/notes-facts-command.md",
+      "status": "done"
+    },
+    {
+      "id": "T4",
+      "title": "Add the fingerprint and changed commands",
+      "layer": "ports",
+      "deps": [
+        "T3"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "CLI tests report modified, renamed (letter case included) and missing files, refuse paths outside the vault and leave the vault unchanged",
+      "files_hint": [
+        "scripts/notes.mjs",
+        "scripts/lib/notes.mjs",
+        "tests/notes-cli.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/fingerprint-and-changed-commands.md",
+      "status": "done"
+    },
+    {
+      "id": "T5",
+      "title": "Cut a note to its title and thought and split a long text",
+      "layer": "domain",
+      "deps": [
+        "T2"
+      ],
+      "acs": [
+        "AC-09",
+        "AC-09b",
+        "AC-10c"
+      ],
+      "dod": "unit tests cut properties and named sections, report an empty thought and split at headings before paragraphs without losing text",
+      "files_hint": [
+        "scripts/lib/notes.mjs",
+        "tests/notes.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/cut-thought-and-split-parts.md",
+      "status": "done"
+    },
+    {
+      "id": "T6",
+      "title": "Apply the result limit after exclusions",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-05"
+      ],
+      "dod": "unit tests show that excluded paths are dropped before the five-result limit and that search results are unchanged without exclusions",
+      "files_hint": [
+        "scripts/lib/search.mjs",
+        "tests/search.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/result-limit-after-exclusions.md",
+      "status": "done"
+    },
+    {
+      "id": "T7",
+      "title": "Add qmd.mjs related for a note searched whole",
+      "layer": "ports",
+      "deps": [
+        "T3",
+        "T5",
+        "T6"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-09b",
+        "AC-10c",
+        "AC-13"
+      ],
+      "dod": "stand-in tests show exclusions, shortfall, nothingToSearch without any qmd run, progress lines and no candidates after any failure",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "tests/qmd-related.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/related-command-whole-note.md",
+      "status": "done"
+    },
+    {
+      "id": "T8",
+      "title": "Search a too-long note in parts and name what is skipped",
+      "layer": "ports",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "stand-in tests show splitting on a too-long answer, merged candidates with the best score, named skipped parts and no result after any other failure",
+      "files_hint": [
+        "scripts/qmd.mjs",
+        "tests/qmd-related.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/related-long-note-parts.md",
+      "status": "done"
+    },
+    {
+      "id": "T9",
+      "title": "Write the link skill up to the numbered proposal",
+      "layer": "app",
+      "deps": [
+        "T4",
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-01b",
+        "AC-03",
+        "AC-04",
+        "AC-06",
+        "AC-07",
+        "AC-07b",
+        "AC-08",
+        "AC-09",
+        "AC-10",
+        "AC-10b",
+        "AC-10c",
+        "AC-10d",
+        "AC-11b",
+        "AC-13",
+        "AC-13b",
+        "AC-13c"
+      ],
+      "dod": "skill-text tests pin each rule of the listed criteria and the Codex metadata file exists",
+      "files_hint": [
+        "skills/link/SKILL.md",
+        "skills/link/agents/openai.yaml",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/link-skill-find-and-propose.md",
+      "status": "done"
+    },
+    {
+      "id": "T10",
+      "title": "Add approval, change check and writing to the link skill",
+      "layer": "app",
+      "deps": [
+        "T4",
+        "T9"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-02b",
+        "AC-02c",
+        "AC-11",
+        "AC-12"
+      ],
+      "dod": "skill-text tests pin approval per item, re-shown rewording, the changed check before the first write and that a link is not a new acceptance",
+      "files_hint": [
+        "skills/link/SKILL.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/link-skill-approve-and-write.md",
+      "status": "done"
+    },
+    {
+      "id": "T11",
+      "title": "State the boundary with link in the zettelkasten skill and README",
+      "layer": "app",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-02c",
+        "AC-11"
+      ],
+      "dod": "skill-text tests pin the boundary in both descriptions, the link-write exemption from the acceptance question and the shared safety rules in both skills",
+      "files_hint": [
+        "skills/zettelkasten/SKILL.md",
+        "README.md",
+        "tests/skill-references.test.mjs"
+      ],
+      "file": "docs/features/link-command/tasks/zettelkasten-boundary.md",
+      "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Test candidates on a linked fixture vault and time the search",
+      "layer": "tests",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-05",
+        "AC-09"
+      ],
+      "dod": "the integration test passes with real qmd or skips without it, and verification.md records the timings, the note files compared before and after, and what was not verified",
+      "files_hint": [
+        "tests/fixtures/link-command",
+        "tests/qmd-related.integration.test.mjs",
+        "experiments/link-command",
+        "docs/features/link-command/verification.md"
+      ],
+      "file": "docs/features/link-command/tasks/linked-fixture-and-timing.md",
+      "status": "done"
+    }
+  ]
+}
